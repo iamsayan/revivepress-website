@@ -1,0 +1,14 @@
+{
+  "name": "revivepress-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "astro": "^7.3.6"
+  }
+}

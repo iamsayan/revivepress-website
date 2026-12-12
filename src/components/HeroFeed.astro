@@ -1,0 +1,411 @@
+---
+/**
+ * The hero's one orchestrated moment: a blog's front page where an old post
+ * climbs back to the top, gets today's date, a "Republished" mark and a
+ * "Shared to" line. It repeats with another old post every few seconds.
+ *
+ * Fictional blog and posts. A pause button stops it (WCAG 2.2.2); with
+ * reduced motion the finished state is shown and nothing moves.
+ */
+const recent = [
+	{ title: 'A weeknight ramen you can make in 20 minutes', date: '2 days ago', tone: '#f6c9a8' },
+	{ title: 'What we cooked in Lisbon', date: 'Last week', tone: '#bcd7f5' },
+	{ title: 'Sourdough starter, the lazy way', date: '3 weeks ago', tone: '#d9e9c6' },
+];
+
+// Each cycle revives one of these.
+const old = [
+	{ title: 'The only banana bread recipe you need', date: 'March 3, 2019', tone: '#f3dd9b' },
+	{ title: 'How to stock a small pantry', date: 'August 21, 2020', tone: '#e7c8ef' },
+	{ title: 'Five soups for a cold week', date: 'May 9, 2018', tone: '#c9e8e1' },
+];
+---
+
+<div class="feed" data-feed data-old={JSON.stringify(old)}>
+	<div class="feed__chrome" aria-hidden="true">
+		<span></span><span></span><span></span>
+		<p>northfield-kitchen.blog</p>
+	</div>
+
+	<div class="feed__page">
+		<div class="feed__masthead" aria-hidden="true">
+			<strong>Northfield Kitchen</strong>
+			<span>Recipes, travel and kitchen notes</span>
+		</div>
+
+		<p class="feed__rule" data-rule aria-hidden="true">
+			<img src="/logo.png" alt="" width="18" height="18" />
+			Rule “Daily evergreen boost” picked an old post
+		</p>
+
+		<ol class="feed__list" aria-label="Latest posts on an example blog">
+			{recent.map((post, i) => (
+				<li class="post" style={`--pos:${i + 1}`} data-row>
+					<span class="post__thumb" style={`background:${post.tone}`} aria-hidden="true"></span>
+					<span class="post__body">
+						<span class="post__title" data-title>{post.title}</span>
+						<span class="post__meta">
+							<span data-date>{post.date}</span>
+						</span>
+					</span>
+				</li>
+			))}
+			<li class="post post--old" style="--pos:4" data-row data-old-row>
+				<span class="post__thumb" style={`background:${old[0].tone}`} aria-hidden="true" data-thumb></span>
+				<span class="post__body">
+					<span class="post__title" data-title>{old[0].title}</span>
+					<span class="post__meta">
+						<span data-date>{old[0].date}</span>
+						<span class="post__badge">Republished</span>
+					</span>
+					<span class="post__share">Shared to Facebook, X and LinkedIn</span>
+				</span>
+			</li>
+		</ol>
+	</div>
+
+	<button class="feed__pause" type="button" data-pause aria-pressed="false">Pause animation</button>
+</div>
+
+<style>
+	.feed {
+		--row: 5.6rem;
+		position: relative;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
+		background: #fff;
+		box-shadow: var(--shadow-screen);
+		overflow: hidden;
+	}
+
+	.feed__chrome {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid var(--line);
+		background: var(--mist);
+	}
+
+	.feed__chrome span {
+		width: 0.62rem;
+		height: 0.62rem;
+		border-radius: 50%;
+		background: #c7d2e2;
+	}
+
+	.feed__chrome p {
+		margin: 0 auto;
+		padding: 0.15rem 0.9rem;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--ink-3);
+		font-size: 0.8rem;
+	}
+
+	/* Leave room for the pause button on narrow screens. */
+	@media (max-width: 560px) {
+		.feed__chrome p {
+			display: none;
+		}
+
+		.feed__pause {
+			font-size: 0.75rem;
+		}
+	}
+
+	.feed__page {
+		padding: 1.4rem 1.4rem 1.2rem;
+	}
+
+	.feed__masthead {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-bottom: 1rem;
+		border-bottom: 2px solid var(--ink);
+	}
+
+	.feed__masthead strong {
+		color: var(--ink);
+		font-size: 1.3rem;
+		letter-spacing: -0.02em;
+	}
+
+	.feed__masthead span {
+		color: var(--ink-3);
+		font-size: 0.85rem;
+	}
+
+	/* The rule notice slides in just before the post moves. */
+	.feed__rule {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0.9rem 0 0.4rem;
+		padding: 0.45rem 0.75rem;
+		border-radius: 999px;
+		background: var(--blue-soft);
+		color: var(--blue-deep);
+		font-size: 0.85rem;
+		font-weight: 500;
+		width: fit-content;
+		opacity: 0;
+		transform: translateY(-4px);
+		transition: opacity 0.35s ease, transform 0.35s ease;
+	}
+
+	.feed__rule img {
+		border-radius: 4px;
+	}
+
+	.feed.is-picking .feed__rule,
+	.feed.is-revived .feed__rule {
+		opacity: 1;
+		transform: none;
+	}
+
+	.feed__list {
+		position: relative;
+		height: calc(var(--row) * 4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.post {
+		position: absolute;
+		inset-inline: 0;
+		top: 0;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		height: var(--row);
+		border-bottom: 1px solid var(--line);
+		background: #fff;
+		transform: translateY(calc((var(--pos) - 1) * var(--row)));
+		transition: transform 0.9s cubic-bezier(0.65, 0, 0.25, 1);
+	}
+
+	.feed.is-resetting .post {
+		transition: none;
+	}
+
+	.post__thumb {
+		flex: none;
+		width: 4.2rem;
+		height: 3.6rem;
+		border-radius: 10px;
+	}
+
+	.post__body {
+		display: grid;
+		gap: 0.2rem;
+		min-width: 0;
+	}
+
+	.post__title {
+		overflow: hidden;
+		color: var(--ink);
+		font-size: 1.02rem;
+		font-weight: 600;
+		line-height: 1.3;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.post__meta {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--ink-3);
+		font-size: 0.88rem;
+	}
+
+	.post--old {
+		z-index: 2;
+	}
+
+	/* Before: the old post looks old. */
+	.post--old .post__title {
+		color: var(--ink-3);
+	}
+
+	.feed.is-picking .post--old {
+		box-shadow: 0 10px 30px -12px rgb(13 27 51 / 0.35);
+		border-radius: 12px;
+		border-bottom-color: transparent;
+	}
+
+	.post__badge,
+	.post__share {
+		opacity: 0;
+		transition: opacity 0.4s ease;
+	}
+
+	.post__badge {
+		padding: 0.1rem 0.55rem;
+		border-radius: 999px;
+		background: var(--green-soft);
+		color: #136b48;
+		font-size: 0.78rem;
+		font-weight: 600;
+	}
+
+	.post__share {
+		color: var(--ink-3);
+		font-size: 0.8rem;
+		max-height: 0;
+	}
+
+	/* After: back on top, with today's date. */
+	.feed.is-revived .post--old .post__title {
+		color: var(--ink);
+	}
+
+	.feed.is-revived .post--old [data-date] {
+		color: var(--green);
+		font-weight: 600;
+	}
+
+	.feed.is-revived .post__badge,
+	.feed.is-revived .post__share {
+		opacity: 1;
+		max-height: none;
+	}
+
+	/* In the browser bar, so it never covers a post. */
+	.feed__pause {
+		position: absolute;
+		inset-block-start: 0.45rem;
+		inset-inline-end: 0.7rem;
+		padding: 0.3rem 0.7rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.92);
+		color: var(--ink-3);
+		font: inherit;
+		font-size: 0.78rem;
+		cursor: pointer;
+	}
+
+	.feed__pause:hover {
+		color: var(--ink);
+	}
+
+	@media (max-width: 520px) {
+		.feed {
+			--row: 5rem;
+		}
+
+		.feed__page {
+			padding: 1rem;
+		}
+
+		.feed__masthead span {
+			display: none;
+		}
+
+		.post__thumb {
+			width: 3.2rem;
+			height: 3rem;
+		}
+
+		.post__title {
+			font-size: 0.95rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.feed__pause {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	type Post = { title: string; date: string; tone: string };
+
+	const feed = document.querySelector<HTMLElement>('[data-feed]');
+
+	if (feed) {
+		const olds: Post[] = JSON.parse(feed.dataset.old ?? '[]');
+		const rows = [...feed.querySelectorAll<HTMLElement>('[data-row]')];
+		const oldRow = feed.querySelector<HTMLElement>('[data-old-row]')!;
+		const others = rows.filter((r) => r !== oldRow);
+		const pause = feed.querySelector<HTMLButtonElement>('[data-pause]')!;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		let cycle = 0;
+		let paused = false;
+		let timers: number[] = [];
+
+		const setPos = (el: HTMLElement, pos: number) => el.style.setProperty('--pos', String(pos));
+		const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+		const clear = () => {
+			timers.forEach(clearTimeout);
+			timers = [];
+		};
+
+		const fill = (post: Post) => {
+			oldRow.querySelector('[data-title]')!.textContent = post.title;
+			oldRow.querySelector('[data-date]')!.textContent = post.date;
+			(oldRow.querySelector('[data-thumb]') as HTMLElement).style.background = post.tone;
+		};
+
+		// Back to the "before" picture, without animating.
+		const reset = () => {
+			feed.classList.add('is-resetting');
+			feed.classList.remove('is-picking', 'is-revived');
+			fill(olds[cycle % olds.length]);
+			others.forEach((r, i) => setPos(r, i + 1));
+			setPos(oldRow, 4);
+			void feed.offsetWidth;
+			feed.classList.remove('is-resetting');
+		};
+
+		const finished = () => {
+			feed.classList.add('is-picking', 'is-revived');
+			oldRow.querySelector('[data-date]')!.textContent = 'Today, 9:00 am';
+			setPos(oldRow, 1);
+			others.forEach((r, i) => setPos(r, i + 2));
+		};
+
+		const run = () => {
+			reset();
+			later(1400, () => feed.classList.add('is-picking'));
+			later(2300, () => {
+				setPos(oldRow, 1);
+				others.forEach((r, i) => setPos(r, i + 2));
+			});
+			later(3300, () => {
+				feed.classList.add('is-revived');
+				oldRow.querySelector('[data-date]')!.textContent = 'Today, 9:00 am';
+			});
+			later(7200, () => {
+				cycle++;
+				if (!paused) run();
+			});
+		};
+
+		pause.addEventListener('click', () => {
+			paused = !paused;
+			pause.setAttribute('aria-pressed', String(paused));
+			pause.textContent = paused ? 'Play animation' : 'Pause animation';
+			if (paused) {
+				clear();
+				finished();
+			} else {
+				cycle++;
+				run();
+			}
+		});
+
+		if (reduce.matches) {
+			finished();
+		} else {
+			run();
+		}
+	}
+</script>

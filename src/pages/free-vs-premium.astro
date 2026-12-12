@@ -1,0 +1,233 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS } from '../data/site';
+
+type Row = [string, string | boolean, string | boolean];
+type Group = { title: string; rows: Row[] };
+
+// Condensed from the docs' option-by-option comparison.
+const groups: Group[] = [
+	{
+		title: 'Republish rules',
+		rows: [
+			['Number of rules', '1', 'Unlimited'],
+			['Repeating schedules with weekdays and a daily time window', true, true],
+			['One-time and custom-date schedules', false, true],
+			['End after a number of runs or on a date', false, true],
+			['Pick by post type, category, tag and age', true, true],
+			['Posts per run', '1', 'Any number'],
+			['Daily limit, author, status, featured image and sticky filters', false, true],
+			['Republish the original post', true, true],
+			['Publish a duplicate instead', false, true],
+			['Build a rule from a sentence with AI', true, true],
+		],
+	},
+	{
+		title: 'Single posts',
+		rows: [
+			['A schedule for one post in the editor', false, true],
+			['One-click republish, duplicate and share', false, true],
+			['Rewrite & Republish', false, true],
+			['Republish tags and post list columns', false, true],
+		],
+	},
+	{
+		title: 'Sharing and AI',
+		rows: [
+			['Share to 11 social networks', false, true],
+			['Image cards and AI captions', false, true],
+			['Evergreen re-share queue', false, true],
+			['Write with AI in the editor', true, true],
+			['AI refresh on republish, with undo', false, true],
+			['Refresh with AI in the editor', false, true],
+			['AI Assistant and MCP for AI apps', false, true],
+		],
+	},
+	{
+		title: 'Results and tools',
+		rows: [
+			['"Originally posted on" banner', true, true],
+			['Results: views before and after', false, true],
+			['Google Search Console and IndexNow', false, true],
+			['Calendar and event log', false, true],
+			['Email alerts and weekly report', false, true],
+			['WooCommerce, WPML and Polylang support', false, true],
+		],
+	},
+];
+---
+
+<Base title="Free vs Premium" description="Compare the free RevivePress plugin with RevivePress Premium: rules, schedules, social sharing, AI and Results.">
+	<section class="night page-hero">
+		<div class="wrap page-hero__inner">
+			<span class="chip chip--dark"><span class="chip__dot" aria-hidden="true"></span>Same plugin, more power</span>
+			<h1 class="glow-text">Free or Premium?</h1>
+			<p class="lede">The free plugin republishes old posts with one rule, and that is enough for many blogs. Premium adds more rules and control, social sharing, AI and reports.</p>
+			<div class="actions">
+				<a class="btn btn--primary btn--lg" href="/pricing/">See Premium plans</a>
+				<a class="btn btn--glass btn--lg" href={LINKS.free}>Get the free plugin</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="compare-wrap">
+		<div class="wrap">
+			<div class="compare-card">
+			<table class="compare">
+				<caption class="sr-only">Features in the free plugin and in Premium</caption>
+				<thead>
+					<tr>
+						<th scope="col"><span class="sr-only">Feature</span></th>
+						<th scope="col">Free</th>
+						<th scope="col">Premium</th>
+					</tr>
+				</thead>
+				{groups.map((group) => (
+					<tbody>
+						<tr class="compare__group">
+							<th scope="colgroup" colspan="3">{group.title}</th>
+						</tr>
+						{group.rows.map(([label, free, premium]) => (
+							<tr>
+								<th scope="row">{label}</th>
+								{[free, premium].map((value) => (
+									<td>
+										{value === true && <span class="yes"><span class="sr-only">Included</span></span>}
+										{value === false && <span class="no"><span class="sr-only">Not included</span></span>}
+										{typeof value === 'string' && value}
+									</td>
+								))}
+							</tr>
+						))}
+					</tbody>
+				))}
+			</table>
+			</div>
+			<p class="fine more">
+				Every option, setting by setting: <a href={LINKS.freeVsPremiumDocs}>the full comparison in the docs</a>.
+			</p>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.page-hero__inner .actions {
+		justify-content: center;
+	}
+
+	.compare-card {
+		margin-top: calc(-1 * clamp(2rem, 1rem + 3vw, 3.5rem));
+		position: relative;
+		padding: clamp(0.5rem, 0.2rem + 1.5vw, 1.8rem) clamp(0.5rem, 0.2rem + 2vw, 2.5rem) 1.5rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
+		background: #fff;
+		box-shadow: 0 40px 90px -50px rgb(11 23 48 / 0.45);
+	}
+
+	.compare thead th:last-child {
+		color: var(--blue);
+	}
+
+	.compare-wrap {
+		display: flow-root;
+		position: relative;
+		z-index: 1;
+		padding-bottom: clamp(4rem, 3rem + 4vw, 7rem);
+		background: var(--paper);
+	}
+
+	.page-hero {
+		padding-bottom: clamp(6rem, 4rem + 5vw, 9rem);
+	}
+
+	.compare {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 1.02rem;
+	}
+
+	.compare thead th {
+		position: sticky;
+		top: 4.75rem;
+		z-index: 1;
+		padding: 1rem;
+		background: #fff;
+		border-bottom: 2px solid var(--ink);
+		color: var(--ink);
+		font-size: 1.15rem;
+		text-align: center;
+	}
+
+	.compare :is(th, td) {
+		padding: 0.85rem 1rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.compare tbody th {
+		color: var(--ink-2);
+		font-weight: 400;
+		text-align: left;
+	}
+
+	.compare td {
+		width: 22%;
+		text-align: center;
+		color: var(--ink);
+		font-weight: 500;
+	}
+
+	.compare td:last-child {
+		background: rgb(0 90 224 / 0.04);
+	}
+
+	.compare__group th {
+		padding-top: 2.2rem;
+		color: var(--ink) !important;
+		font-size: 1.25rem;
+		font-weight: 650 !important;
+		letter-spacing: -0.01em;
+		border-bottom-color: var(--ink-3);
+	}
+
+	/* Tick and dash marks, so the table reads without colour too. */
+	.yes,
+	.no {
+		display: inline-block;
+		vertical-align: middle;
+	}
+
+	.yes {
+		width: 0.8rem;
+		height: 0.42rem;
+		border-left: 2.5px solid var(--green);
+		border-bottom: 2.5px solid var(--green);
+		transform: rotate(-45deg) translateY(-2px);
+	}
+
+	.no {
+		width: 0.8rem;
+		height: 2px;
+		background: #b7c2d3;
+	}
+
+	.more {
+		margin-top: 2rem;
+		text-align: center;
+	}
+
+	@media (max-width: 640px) {
+		.compare {
+			font-size: 0.95rem;
+		}
+
+		.compare :is(th, td) {
+			padding: 0.75rem 0.5rem;
+		}
+
+		.compare thead th {
+			top: 4.75rem;
+			font-size: 1rem;
+		}
+	}
+</style>

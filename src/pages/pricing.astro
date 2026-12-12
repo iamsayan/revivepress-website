@@ -1,0 +1,439 @@
+---
+import Base from '../layouts/Base.astro';
+import { CHECKOUT, LINKS, PLANS } from '../data/site';
+
+const checkoutUrl = (sites: number, cycle: 'annual' | 'lifetime') =>
+	`https://checkout.freemius.com/plugin/${CHECKOUT.pluginId}/plan/${CHECKOUT.planId}/licenses/${sites}/?billing_cycle=${cycle}`;
+
+const included = [
+	'Every Premium feature',
+	'Free license for local and staging sites',
+	'Priority email support',
+];
+
+// Answers as on the current pricing page, shortened.
+const faq = [
+	{ q: 'Can I try Premium before buying?', a: 'Yes. The 7-day trial includes every Premium feature and needs no credit card.' },
+	{ q: 'Do I need coding skills?', a: 'No. Everything is set up from screens in WordPress. You can manage the plugin without writing any code.' },
+	{ q: 'Is there a setup fee?', a: 'No. None of the plans has a setup fee.' },
+	{ q: 'What happens when an annual plan ends?', a: 'If you cancel, the plugin stops getting updates and support. Annual renewals are charged at the full price.' },
+	{ q: 'Can I change my plan later?', a: 'Yes. You can upgrade or downgrade at any time from your account.' },
+	{ q: 'Can I move my license to another site?', a: 'Yes. Deactivate the license on the old site and activate it on the new one, either from WordPress or from the Websites section of your account.' },
+	{ q: 'How do I get updates?', a: 'Once your license is active under RevivePress → Account, WordPress tells you when an update is ready and you install it with one click.' },
+	{ q: 'Which payment methods can I use?', a: 'All major credit cards, including Visa, Mastercard and American Express, and PayPal.' },
+	{ q: 'Can I get a refund?', a: 'Yes. If within 7 days you hit a problem that makes the plugin unusable and we cannot fix it, you get a full refund.' },
+	{ q: 'Do you offer support?', a: `Yes, by email at ${LINKS.supportEmail} or through a support ticket, before and after you buy.` },
+];
+---
+
+<Base title="Pricing" description="RevivePress Premium plans for 1, 5 or 100 websites, yearly or lifetime, with a 7-day free trial and no credit card required.">
+	<section class="night price-hero">
+		<div class="wrap page-hero__inner">
+			<span class="chip chip--dark"><span class="chip__dot" aria-hidden="true"></span>7-day free trial, no credit card</span>
+			<h1 class="glow-text">One plugin,<br /> three sizes.</h1>
+			<p class="lede">Every plan has every Premium feature. Pick by the number of sites, and pay yearly or once.</p>
+
+			<div class="cycle" role="radiogroup" aria-label="Billing">
+				<label>
+					<input type="radio" name="cycle" value="annual" checked data-cycle />
+					<span>Yearly</span>
+				</label>
+				<label>
+					<input type="radio" name="cycle" value="lifetime" data-cycle />
+					<span>Lifetime</span>
+				</label>
+			</div>
+		</div>
+
+		<div class="wrap plans" data-plans data-cycle-current="annual">
+			{PLANS.map((plan, i) => (
+				<article class:list={['plan', { 'plan--lit': i === 1 }]}>
+					<header>
+						<h2>{plan.name}</h2>
+						<p class="plan__sites">{plan.label}</p>
+						<p class="plan__note">{plan.note}</p>
+					</header>
+
+					<div class="plan__price" data-show="annual">
+						<span class="plan__now"><span class="sr-only">Now </span><sup>$</sup>{plan.annual.now}</span>
+						<span class="plan__per">per year<br /><s><span class="sr-only">Was </span>${plan.annual.was}</s></span>
+					</div>
+					<div class="plan__price" data-show="lifetime" hidden>
+						<span class="plan__now"><span class="sr-only">Now </span><sup>$</sup>{plan.lifetime.now}</span>
+						<span class="plan__per">one payment<br /><s><span class="sr-only">Was </span>${plan.lifetime.was}</s></span>
+					</div>
+
+					<a class:list={['btn', i === 1 ? 'btn--primary' : 'btn--glass']} href={checkoutUrl(plan.sites, 'annual')} data-buy data-sites={plan.sites} data-show="annual">Buy {plan.name}</a>
+					<a class:list={['btn', i === 1 ? 'btn--primary' : 'btn--glass']} href={checkoutUrl(plan.sites, 'lifetime')} data-buy data-sites={plan.sites} data-show="lifetime" hidden>Buy {plan.name} for life</a>
+
+					<ul class="ticks plan__list">
+						{included.map((item) => <li>{item}</li>)}
+						<li data-show="annual">Updates and support for a year</li>
+						<li data-show="lifetime" hidden>Updates and support for life</li>
+					</ul>
+				</article>
+			))}
+		</div>
+
+		<p class="wrap fine terms">
+			Prices in US dollars, without VAT or sales tax. Reduced prices apply to the first payment; yearly renewals are at the full price. The checkout shows the final price.
+		</p>
+	</section>
+
+	<section class="section section--paper assure-wrap" aria-label="Trial and guarantee">
+		<div class="wrap assure">
+			<article class="assure__card reveal">
+				<span class="assure__icon" aria-hidden="true">
+					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+				</span>
+				<h2>Try it for 7 days</h2>
+				<p>The trial unlocks every Premium feature and needs no credit card.</p>
+				<a class="btn btn--primary" href={LINKS.trial}>Start the free trial</a>
+			</article>
+			<article class="assure__card reveal" style="--delay:0.1s">
+				<span class="assure__icon assure__icon--mint" aria-hidden="true">
+					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3zM8.5 12l2.5 2.5 4.5-5" /></svg>
+				</span>
+				<h2>Money-back guarantee</h2>
+				<p>If in the first 7 days you hit a problem that makes the plugin unusable and we can’t fix it, you get your money back in full.</p>
+			</article>
+		</div>
+	</section>
+
+	<section class="section faq-wrap" aria-labelledby="faq">
+		<div class="wrap faq">
+			<div class="section__head faq__head">
+				<h2 id="faq">Questions before you buy.</h2>
+				<p class="lede">Something else? Email <a href={`mailto:${LINKS.supportEmail}`}>{LINKS.supportEmail}</a>.</p>
+			</div>
+			<div class="faq__list">
+				{faq.map((item) => (
+					<details>
+						<summary>{item.q}</summary>
+						<p>{item.a}</p>
+					</details>
+				))}
+			</div>
+		</div>
+	</section>
+</Base>
+
+<script is:inline src="https://checkout.freemius.com/js/v1/" defer></script>
+
+<script define:vars={{ CHECKOUT }}>
+	// Yearly / lifetime switch: show the matching prices, buttons and lines.
+	const plans = document.querySelector('[data-plans]');
+	const radios = document.querySelectorAll('[data-cycle]');
+	const apply = (cycle) => {
+		plans.dataset.cycleCurrent = cycle;
+		document.querySelectorAll('[data-show]').forEach((el) => {
+			el.hidden = el.dataset.show !== cycle;
+		});
+	};
+	radios.forEach((r) => r.addEventListener('change', () => r.checked && apply(r.value)));
+
+	// With Freemius' script loaded, open the checkout over the page.
+	// Without it the buttons are plain links to the same checkout.
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('[data-buy]');
+		if (!link || !window.FS || !window.FS.Checkout) return;
+		event.preventDefault();
+		const handler = new window.FS.Checkout({
+			product_id: CHECKOUT.pluginId,
+			plan_id: CHECKOUT.planId,
+			public_key: CHECKOUT.publicKey,
+			image: new URL('/logo.png', location.href).href,
+		});
+		handler.open({
+			name: 'RevivePress',
+			licenses: Number(link.dataset.sites),
+			billing_cycle: plans.dataset.cycleCurrent,
+		});
+	});
+</script>
+
+
+<style>
+	.price-hero {
+		padding-block: clamp(4.5rem, 3rem + 6vw, 7.5rem) clamp(3rem, 2rem + 3vw, 5rem);
+	}
+
+	/* Segmented switch built from two radios. */
+	.cycle {
+		display: inline-flex;
+		margin-top: 0.6rem;
+		padding: 0.3rem;
+		border: 1px solid rgb(255 255 255 / 0.12);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.05);
+	}
+
+	.cycle label {
+		position: relative;
+		cursor: pointer;
+	}
+
+	.cycle input {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	.cycle span {
+		display: block;
+		padding: 0.6rem 1.6rem;
+		border-radius: 999px;
+		color: var(--on-dark);
+		font-weight: 600;
+		transition: background-color 0.2s ease, color 0.2s ease;
+	}
+
+	.cycle input:checked + span {
+		background: #fff;
+		color: var(--ink);
+	}
+
+	.cycle input:focus-visible + span {
+		outline: 2.5px solid var(--sky);
+		outline-offset: 2px;
+	}
+
+	.plans {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem;
+		align-items: stretch;
+		margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+	}
+
+	.plan {
+		position: relative;
+		display: grid;
+		align-content: start;
+		gap: 1.5rem;
+		padding: 2.2rem 2rem 2.4rem;
+		border: 1px solid rgb(255 255 255 / 0.12);
+		border-radius: var(--radius-l);
+		background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+		backdrop-filter: blur(14px);
+		color: var(--on-dark);
+		transition: transform 0.4s var(--ease-out), border-color 0.3s ease;
+	}
+
+	.plan:hover {
+		transform: translateY(-6px);
+		border-color: rgb(255 255 255 / 0.25);
+	}
+
+	/* The middle plan: a gradient border and a glow behind it. */
+	.plan--lit {
+		border-color: transparent;
+		background:
+			linear-gradient(180deg, #0f2550, #0a1834) padding-box,
+			linear-gradient(160deg, var(--cyan), var(--sky) 40%, rgb(61 139 255 / 0.2)) border-box;
+		box-shadow: 0 30px 80px -20px rgb(61 139 255 / 0.6);
+	}
+
+	.plan h2 {
+		color: #fff;
+		font-size: 1.7rem;
+	}
+
+	.plan__sites {
+		margin-top: 0.3rem;
+		color: var(--cyan);
+		font-weight: 600;
+	}
+
+	.plan__note {
+		margin-top: 0.15rem;
+		color: #8fa2c4;
+		font-size: 1rem;
+	}
+
+	.plan__price {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+	}
+
+	.plan [hidden] {
+		display: none !important;
+	}
+
+	.plan__now {
+		color: #fff;
+		font-size: 3.6rem;
+		font-weight: 650;
+		letter-spacing: -0.045em;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.plan__now sup {
+		margin-right: 0.08em;
+		font-size: 0.45em;
+		vertical-align: 0.9em;
+		letter-spacing: 0;
+	}
+
+	.plan__per {
+		color: #8fa2c4;
+		font-size: 0.95rem;
+		line-height: 1.35;
+	}
+
+	.plan__per s {
+		color: #66789a;
+	}
+
+	.plan__list {
+		padding-top: 1.5rem;
+		border-top: 1px solid rgb(255 255 255 / 0.1);
+		font-size: 1rem;
+	}
+
+	.plan__list li::before {
+		background-color: rgb(52 211 153 / 0.16);
+	}
+
+	.terms {
+		margin-top: 2rem;
+		text-align: center;
+	}
+
+	/* Trial and guarantee. */
+	.assure-wrap {
+		padding-block: clamp(4rem, 3rem + 4vw, 6rem);
+	}
+
+	.assure {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.25rem;
+	}
+
+	.assure__card {
+		display: grid;
+		gap: 0.9rem;
+		align-content: start;
+		justify-items: start;
+		padding: clamp(1.8rem, 1.4rem + 1.5vw, 2.8rem);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
+		background: #fff;
+	}
+
+	.assure__card h2 {
+		font-size: 1.8rem;
+		letter-spacing: -0.03em;
+	}
+
+	.assure__card .btn {
+		margin-top: 0.6rem;
+	}
+
+	.assure__icon {
+		display: grid;
+		place-items: center;
+		width: 3.2rem;
+		height: 3.2rem;
+		margin-bottom: 0.4rem;
+		border-radius: 14px;
+		background: linear-gradient(160deg, var(--sky), var(--blue));
+		color: #fff;
+		box-shadow: 0 10px 30px -8px rgb(61 139 255 / 0.7);
+	}
+
+	.assure__icon--mint {
+		background: linear-gradient(160deg, var(--mint), var(--mint-deep));
+		box-shadow: 0 10px 30px -8px rgb(16 152 104 / 0.6);
+	}
+
+	/* FAQ. */
+	.faq {
+		display: grid;
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+		gap: 3rem;
+		align-items: start;
+	}
+
+	.faq__head {
+		position: sticky;
+		top: 7rem;
+		margin-bottom: 0;
+	}
+
+	.faq__list {
+		display: grid;
+		gap: 0.7rem;
+	}
+
+	.faq__list details {
+		border: 1px solid var(--line);
+		border-radius: var(--radius-m);
+		background: #fff;
+		transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.faq__list details[open] {
+		border-color: #b9cdf0;
+		box-shadow: 0 18px 40px -28px rgb(0 90 224 / 0.5);
+	}
+
+	.faq__list summary {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		padding: 1.15rem 1.4rem;
+		color: var(--ink);
+		font-size: 1.1rem;
+		font-weight: 600;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.faq__list summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* Plus that turns into a minus. */
+	.faq__list summary::after {
+		content: '+';
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 1.9rem;
+		height: 1.9rem;
+		border-radius: 50%;
+		background: var(--blue-soft);
+		color: var(--blue);
+		font-size: 1.3rem;
+		font-weight: 400;
+		line-height: 1;
+		transition: transform 0.3s var(--ease-out);
+	}
+
+	.faq__list details[open] summary::after {
+		transform: rotate(45deg);
+	}
+
+	.faq__list details p {
+		padding: 0 1.4rem 1.3rem;
+		max-width: 38rem;
+	}
+
+	@media (max-width: 900px) {
+		.plans,
+		.assure,
+		.faq {
+			grid-template-columns: 1fr;
+		}
+
+		.faq__head {
+			position: static;
+		}
+	}
+</style>

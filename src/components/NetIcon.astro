@@ -1,0 +1,15 @@
+---
+/** One social network's icon in its brand colour, from the plugin's own set. */
+import { NETWORKS } from '../data/networks';
+
+interface Props {
+	id: (typeof NETWORKS)[number]['id'];
+	size?: number;
+	class?: string;
+}
+
+const { id, size = 22, class: className } = Astro.props;
+const net = NETWORKS.find((n) => n.id === id)!;
+---
+
+<svg class={className} width={size} height={size} viewBox="0 0 24 24" fill={net.color} aria-hidden="true"><path d={net.path} /></svg>

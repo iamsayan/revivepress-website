@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found" description="This page does not exist on the RevivePress site.">
+	<section class="night page-hero lost-wrap">
+		<div class="wrap page-hero__inner">
+			<p class="lost__code" aria-hidden="true">404</p>
+			<h1 class="glow-text">This page isn’t here.</h1>
+			<p class="lede">It may have moved when the site was rebuilt. Try the home page, or look in the documentation.</p>
+			<div class="actions">
+				<a class="btn btn--primary" href="/">Go to the home page</a>
+				<a class="btn btn--glass" href="https://docs.wprevivepress.com/">Open the docs</a>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.lost-wrap {
+		min-height: 70vh;
+		display: grid;
+		align-items: center;
+	}
+
+	.lost-wrap .actions {
+		justify-content: center;
+	}
+
+	.lost__code {
+		font-size: clamp(5rem, 3rem + 10vw, 11rem);
+		font-weight: 750;
+		letter-spacing: -0.06em;
+		line-height: 0.9;
+		color: transparent;
+		-webkit-text-stroke: 2px rgb(103 211 255 / 0.6);
+	}
+</style>

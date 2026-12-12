@@ -1,0 +1,306 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS } from '../data/site';
+
+type Item = { text: string; premium?: boolean };
+type Area = {
+	id: string;
+	title: string;
+	intro: string;
+	image: { src: string; alt: string; w: number; h: number };
+	items: Item[];
+	docs: string;
+};
+
+// Facts come from the plugin and its documentation.
+const areas: Area[] = [
+	{
+		id: 'rules',
+		title: 'Republish rules',
+		intro: 'A rule picks posts and republishes them on a schedule. Build one from scratch, start from a template, or describe it in a sentence and let AI draft it.',
+		image: { src: '/screens/rule-builder.png', alt: 'The rule builder with the Schedule card and the upcoming runs.', w: 1600, h: 1333 },
+		items: [
+			{ text: 'Repeat every few minutes, hours, days, weeks or months, on chosen weekdays and inside a daily time window' },
+			{ text: 'Pick by post type, category or tag, post age and order; force posts in or out' },
+			{ text: 'A live preview lists the next runs while you edit' },
+			{ text: 'One-time and custom-date schedules, and an end date or run count', premium: true },
+			{ text: 'Any number of rules, several posts per run and a daily limit', premium: true },
+			{ text: 'Filter by author, post status, featured image or sticky posts', premium: true },
+		],
+		docs: 'rules/overview/',
+	},
+	{
+		id: 'single',
+		title: 'Single posts',
+		intro: 'Schedule one specific post from the editor, or act on it right away from the posts list.',
+		image: { src: '/screens/post-metabox.png', alt: 'The RevivePress box in the post editor with a schedule for this post.', w: 1600, h: 1247 },
+		items: [
+			{ text: 'A schedule for one post: after a wait, on a date, repeating, or on your own dates', premium: true },
+			{ text: 'One click to republish, duplicate or share a post', premium: true },
+			{ text: 'Rewrite & Republish: edit a copy while the original stays live, then swap it in', premium: true },
+			{ text: 'Republish tags and columns that show when each post last came back', premium: true },
+		],
+		docs: 'single-posts/post-metabox/',
+	},
+	{
+		id: 'social',
+		title: 'Social sharing',
+		intro: 'Share each republished post to your accounts as it goes live, with a message written for each network.',
+		image: { src: '/screens/social-networks.png', alt: 'The 11 social networks RevivePress can share to.', w: 1228, h: 790 },
+		items: [
+			{ text: 'Facebook, X, LinkedIn, Threads, Instagram, Pinterest, Tumblr, Mastodon, Bluesky, Telegram and Discord', premium: true },
+			{ text: 'One template per network with tags for the title, link, excerpt and custom fields', premium: true },
+			{ text: 'AI-written captions in the tone you choose', premium: true },
+			{ text: 'Generated image cards with the post title over its photo', premium: true },
+			{ text: 'An evergreen queue that keeps sharing older posts without republishing them', premium: true },
+			{ text: 'Click tracking per network with campaign parameters', premium: true },
+		],
+		docs: 'social/overview/',
+	},
+	{
+		id: 'ai',
+		title: 'AI',
+		intro: 'Connect the AI provider you already use in WordPress. RevivePress never stores AI keys, and nothing it suggests changes a post until you allow it.',
+		image: { src: '/screens/ai-refresh-box.png', alt: 'The Refresh with AI tab in the editor: outdated facts, broken links, a new section and the meta description.', w: 1600, h: 759 },
+		items: [
+			{ text: 'Write with AI: title ideas and an update note in the editor' },
+			{ text: 'Build a rule by describing it in your own words' },
+			{ text: 'Refresh on republish: a new title, "Updated on" note, excerpt, facts and meta description, with undo', premium: true },
+			{ text: 'Refresh with AI in the editor: finds outdated facts and broken links, proposes fixes you approve', premium: true },
+			{ text: 'Evergreen selection: the AI scores posts and skips ones that have aged badly', premium: true },
+			{ text: 'An Assistant you can chat with, and MCP access for apps such as Claude and ChatGPT', premium: true },
+		],
+		docs: 'ai/overview/',
+	},
+	{
+		id: 'results',
+		title: 'Results and search',
+		intro: 'See what each republish brought back, and point rules at the posts search engines are already noticing.',
+		image: { src: '/screens/results.png', alt: 'The Results screen with views before and after republishing.', w: 1600, h: 1733 },
+		items: [
+			{ text: 'View counting without cookies, IP addresses or user IDs', premium: true },
+			{ text: 'Views before and after each republish, top winners and where visitors came from', premium: true },
+			{ text: 'A weekly summary by email', premium: true },
+			{ text: 'Google Search Console: clicks, impressions and position per post', premium: true },
+			{ text: 'Rules that pick posts by search position, such as "page 2 of Google"', premium: true },
+			{ text: 'IndexNow: tell Bing and others about a republished post right away', premium: true },
+		],
+		docs: 'insights/results/',
+	},
+	{
+		id: 'tools',
+		title: 'Calendar, logs and more',
+		intro: 'Everything planned in one view, a record of everything that happened, and the extras that fit your site.',
+		image: { src: '/screens/calendar.png', alt: 'The republish calendar showing planned runs for the month.', w: 1600, h: 1264 },
+		items: [
+			{ text: 'A calendar of planned republishes; drag a run to another day', premium: true },
+			{ text: 'An event log of every republish, share and email', premium: true },
+			{ text: 'Email alerts to the author and admins', premium: true },
+			{ text: 'WooCommerce filters: in stock, on sale or highly rated products', premium: true },
+			{ text: 'LinkBoost: link suggestions from other posts to the one you republished', premium: true },
+			{ text: 'WPML and Polylang: keep translations in step', premium: true },
+		],
+		docs: 'tools/calendar/',
+	},
+];
+---
+
+
+<Base title="Features" description="Everything RevivePress does: republish rules, single-post schedules, sharing to 11 social networks, AI refresh, Results, Search Console, a calendar and more.">
+	<section class="night page-hero">
+		<div class="wrap page-hero__inner">
+			<span class="chip chip--dark"><span class="chip__dot" aria-hidden="true"></span>Six areas, one plugin</span>
+			<h1 class="glow-text">Everything it does.</h1>
+			<p class="lede">RevivePress starts with one job, putting your best older posts back in front of readers. Around it sit the tools to share, refresh and measure them.</p>
+			<nav class="jump" aria-label="On this page">
+				{areas.map((area, i) => (
+					<a href={`#${area.id}`}>
+						<span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+						{area.title}
+					</a>
+				))}
+			</nav>
+		</div>
+	</section>
+
+	{areas.map((area, i) => {
+		const allPremium = area.items.every((item) => item.premium);
+		return (
+			<section class:list={['section area', { 'section--paper': i % 2 === 1, 'area--flip': i % 2 === 1 }]} id={area.id} aria-labelledby={`${area.id}-title`}>
+				<div class="wrap area__grid">
+					<div class="area__copy reveal">
+						<p class="area__kicker">
+							<span class="area__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+							{allPremium ? <span class="chip">Premium</span> : <span class="chip chip--free">Free + Premium</span>}
+						</p>
+						<h2 id={`${area.id}-title`}>{area.title}</h2>
+						<p class="lede">{area.intro}</p>
+						<ul class="ticks">
+							{area.items.map((item) => (
+								<li>
+									{item.text}
+									{item.premium && !allPremium && <span class="pill">Premium</span>}
+								</li>
+							))}
+						</ul>
+						<a class="more" href={`${LINKS.docs}${area.docs}`}>Read the {area.title.toLowerCase()} guide</a>
+					</div>
+					<figure class="stage area__shot reveal" style="--delay:0.1s">
+						<img src={area.image.src} alt={area.image.alt} width={area.image.w} height={area.image.h} loading={i === 0 ? 'eager' : 'lazy'} />
+					</figure>
+				</div>
+			</section>
+		);
+	})}
+
+	<section class="section cta-wrap" aria-labelledby="cta-title">
+		<div class="wrap">
+			<div class="cta">
+				<h2 id="cta-title">Start free. Upgrade when you need more.</h2>
+				<p class="lede">The free plugin covers one rule. Premium unlocks everything on this page.</p>
+				<div class="actions">
+					<a class="btn btn--light btn--lg" href={LINKS.free}>Get the free plugin</a>
+					<a class="btn btn--glass btn--lg" href="/pricing/">See Premium plans</a>
+				</div>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.jump {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.6rem;
+		margin-top: 1rem;
+	}
+
+	.jump a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.55rem 1.1rem 0.55rem 0.6rem;
+		border: 1px solid rgb(255 255 255 / 0.14);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.05);
+		color: #dbe6fb;
+		font-size: 1rem;
+		text-decoration: none;
+		backdrop-filter: blur(8px);
+		transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out);
+	}
+
+	.jump a:hover {
+		border-color: rgb(255 255 255 / 0.35);
+		background: rgb(255 255 255 / 0.1);
+		color: #fff;
+		transform: translateY(-2px);
+	}
+
+	.jump a span {
+		display: grid;
+		place-items: center;
+		width: 1.9rem;
+		height: 1.9rem;
+		border-radius: 50%;
+		background: linear-gradient(160deg, var(--sky), var(--blue));
+		color: #fff;
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+
+	.area {
+		scroll-margin-top: 4.75rem;
+		overflow: hidden;
+	}
+
+	.area__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: clamp(2.5rem, 2rem + 4vw, 6rem);
+		align-items: center;
+	}
+
+	.area--flip .area__copy {
+		order: 2;
+	}
+
+	.area__copy {
+		display: grid;
+		gap: 1.3rem;
+		justify-items: start;
+	}
+
+	.area__kicker {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+	}
+
+	.area__index {
+		color: transparent;
+		font-size: 3.4rem;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.05em;
+		-webkit-text-stroke: 1.5px var(--sky);
+	}
+
+	.chip--free {
+		background: var(--green-soft);
+		color: var(--mint-deep);
+	}
+
+	.area__copy .ticks {
+		margin-top: 0.4rem;
+		color: var(--ink-2);
+	}
+
+	.pill {
+		display: inline-block;
+		margin-left: 0.4rem;
+		padding: 0.05rem 0.55rem;
+		border-radius: 999px;
+		background: var(--blue-soft);
+		color: var(--blue-deep);
+		font-size: 0.78rem;
+		font-weight: 600;
+		vertical-align: 0.1em;
+	}
+
+	.more {
+		font-weight: 600;
+	}
+
+	/* The screenshot sits on a tinted glow that bleeds off the edge. */
+	.area__shot {
+		max-height: 38rem;
+		overflow: hidden;
+	}
+
+	.area__shot::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: 5rem;
+		border-radius: 0 0 inherit inherit;
+		background: linear-gradient(180deg, transparent, rgb(229 239 255 / 0.95));
+		pointer-events: none;
+	}
+
+	.area__shot img {
+		object-fit: cover;
+		object-position: top;
+	}
+
+	@media (max-width: 960px) {
+		.area__grid {
+			grid-template-columns: 1fr;
+		}
+
+		.area--flip .area__copy {
+			order: 0;
+		}
+	}
+</style>
