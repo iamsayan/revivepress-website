@@ -2,40 +2,60 @@
 import Base from '../layouts/Base.astro';
 import { LINKS } from '../data/site';
 
-type Item = { text: string; premium?: boolean };
+type Shot = { src: string; alt: string; w: number; h: number; path: string };
+type Item = { text: string; premium?: boolean; shot?: string };
 type Area = {
 	id: string;
 	title: string;
+	short: string;
 	intro: string;
-	image: { src: string; alt: string; w: number; h: number };
+	icon: string;
+	shots: Record<string, Shot>;
 	items: Item[];
 	docs: string;
 };
 
-// Facts come from the plugin and its documentation.
+const shot = (name: string, w: number, h: number, path: string, alt: string): Shot => ({ src: `/screens/${name}.webp`, w, h, path, alt });
+
+// Facts come from the plugin and its documentation. Each item names the
+// screenshot of the screen where it lives; items without one have no
+// screen of their own yet.
 const areas: Area[] = [
 	{
 		id: 'rules',
 		title: 'Republish rules',
+		short: 'Pick posts and bring them back on a schedule.',
 		intro: 'A rule picks posts and republishes them on a schedule. Build one from scratch, start from a template, or describe it in a sentence and let AI draft it.',
-		image: { src: '/screens/rule-builder.png', alt: 'The rule builder with the Schedule card and the upcoming runs.', w: 1600, h: 1333 },
+		icon: 'M4 6h16M4 12h10M4 18h6M17 15l3 3-3 3',
+		shots: {
+			schedule: shot('rule-schedule', 1600, 1306, 'Rules › Schedule', 'The Schedule card of a rule: repeats every day, on every weekday, between 5:00 AM and 11:59 PM.'),
+			add: shot('rule-add', 1600, 767, 'Rules › Add Rule', 'The Add Rule screen: start blank, from a template, or build the rule with AI.'),
+			selection: shot('rule-selection', 1600, 2057, 'Rules › Post selection', 'The Post selection card: post types, statuses, taxonomies, authors, pick order, post age and posts per run.'),
+			action: shot('rule-action', 1600, 1183, 'Rules › Republish action', 'The Republish action card: republish the original or a duplicate, the post position and a random delay.'),
+		},
 		items: [
-			{ text: 'Repeat every few minutes, hours, days, weeks or months, on chosen weekdays and inside a daily time window' },
-			{ text: 'Pick by post type, category or tag, post age and order; force posts in or out' },
-			{ text: 'A live preview lists the next runs while you edit' },
-			{ text: 'One-time and custom-date schedules, and an end date or run count', premium: true },
-			{ text: 'Any number of rules, several posts per run and a daily limit', premium: true },
-			{ text: 'Filter by author, post status, featured image or sticky posts', premium: true },
+			{ text: 'Repeat every few minutes, hours, days, weeks or months, on chosen weekdays and inside a daily time window', shot: 'schedule' },
+			{ text: 'Start blank, from a template, or describe the rule and let AI fill it in', shot: 'add' },
+			{ text: 'Pick by post type, category or tag, post age and order; force posts in or out', shot: 'selection' },
+			{ text: 'Bring the post back to the top, or just below your newest post, with a random delay', shot: 'action' },
+			{ text: 'One-time and custom-date schedules, and an end date or run count', premium: true, shot: 'schedule' },
+			{ text: 'Any number of rules, several posts per run and a daily limit', premium: true, shot: 'selection' },
+			{ text: 'Filter by author, post status, featured image or sticky posts', premium: true, shot: 'selection' },
+			{ text: 'Publish a fresh duplicate instead, or republish silently', premium: true, shot: 'action' },
 		],
 		docs: 'rules/overview/',
 	},
 	{
 		id: 'single',
 		title: 'Single posts',
+		short: 'Schedule or act on one post from the editor.',
 		intro: 'Schedule one specific post from the editor, or act on it right away from the posts list.',
-		image: { src: '/screens/post-metabox.png', alt: 'The RevivePress box in the post editor with a schedule for this post.', w: 1600, h: 1247 },
+		icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',
+		shots: {
+			box: shot('post-metabox', 1600, 1247, 'Post editor › RevivePress', 'The RevivePress box in the post editor with a schedule for this post.'),
+		},
 		items: [
-			{ text: 'A schedule for one post: after a wait, on a date, repeating, or on your own dates', premium: true },
+			{ text: 'A schedule for one post: after a wait, on a date, repeating, or on your own dates', premium: true, shot: 'box' },
 			{ text: 'One click to republish, duplicate or share a post', premium: true },
 			{ text: 'Rewrite & Republish: edit a copy while the original stays live, then swap it in', premium: true },
 			{ text: 'Republish tags and columns that show when each post last came back', premium: true },
@@ -45,10 +65,14 @@ const areas: Area[] = [
 	{
 		id: 'social',
 		title: 'Social sharing',
+		short: 'Post each comeback to 11 networks.',
 		intro: 'Share each republished post to your accounts as it goes live, with a message written for each network.',
-		image: { src: '/screens/social-networks.png', alt: 'The 11 social networks RevivePress can share to.', w: 1228, h: 790 },
+		icon: 'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+		shots: {
+			networks: shot('social-networks', 1228, 790, 'Settings › Social Sharing', 'The 11 social networks RevivePress can share to, each with its own settings.'),
+		},
 		items: [
-			{ text: 'Facebook, X, LinkedIn, Threads, Instagram, Pinterest, Tumblr, Mastodon, Bluesky, Telegram and Discord', premium: true },
+			{ text: 'Facebook, X, LinkedIn, Threads, Instagram, Pinterest, Tumblr, Mastodon, Bluesky, Telegram and Discord', premium: true, shot: 'networks' },
 			{ text: 'One template per network with tags for the title, link, excerpt and custom fields', premium: true },
 			{ text: 'AI-written captions in the tone you choose', premium: true },
 			{ text: 'Generated image cards with the post title over its photo', premium: true },
@@ -60,42 +84,63 @@ const areas: Area[] = [
 	{
 		id: 'ai',
 		title: 'AI',
+		short: 'Write, refresh and plan with your own AI provider.',
 		intro: 'Connect the AI provider you already use in WordPress. RevivePress never stores AI keys, and nothing it suggests changes a post until you allow it.',
-		image: { src: '/screens/ai-refresh-box.png', alt: 'The Refresh with AI tab in the editor: outdated facts, broken links, a new section and the meta description.', w: 1600, h: 759 },
+		icon: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z',
+		shots: {
+			writer: shot('ai-writer-box', 1600, 759, 'Post editor › RevivePress AI', 'Write with AI in the editor: title ideas with a tone and focus keyword, and an update note.'),
+			add: shot('rule-add', 1600, 767, 'Rules › Add Rule', 'The Add Rule screen, where Build with AI drafts a rule from a description.'),
+			ruleai: shot('rule-ai', 1600, 2217, 'Rules › AI refresh & selection', 'The AI card of a rule: what to refresh on republish, and evergreen selection.'),
+			refresh: shot('ai-refresh-box', 1600, 759, 'Post editor › Refresh with AI', 'The Refresh with AI tab in the editor: outdated facts, broken links, a new section and the meta description.'),
+			assistant: shot('ai-assistant', 1600, 1091, 'RevivePress › AI › Assistant', 'The RevivePress Assistant chat inside WordPress.'),
+		},
 		items: [
-			{ text: 'Write with AI: title ideas and an update note in the editor' },
-			{ text: 'Build a rule by describing it in your own words' },
-			{ text: 'Refresh on republish: a new title, "Updated on" note, excerpt, facts and meta description, with undo', premium: true },
-			{ text: 'Refresh with AI in the editor: finds outdated facts and broken links, proposes fixes you approve', premium: true },
-			{ text: 'Evergreen selection: the AI scores posts and skips ones that have aged badly', premium: true },
-			{ text: 'An Assistant you can chat with, and MCP access for apps such as Claude and ChatGPT', premium: true },
+			{ text: 'Write with AI: title ideas and an update note in the editor', shot: 'writer' },
+			{ text: 'Build a rule by describing it in your own words', shot: 'add' },
+			{ text: 'MCP access, so AI apps such as Claude and ChatGPT can work with your rules' },
+			{ text: 'If your AI provider fails, the next one you connected steps in' },
+			{ text: 'Refresh on republish: a new title, "Updated on" note, excerpt, facts and meta description, with undo', premium: true, shot: 'ruleai' },
+			{ text: 'Refresh with AI in the editor: finds outdated facts and broken links, proposes fixes you approve', premium: true, shot: 'refresh' },
+			{ text: 'Evergreen selection: the AI scores posts and skips ones that have aged badly', premium: true, shot: 'ruleai' },
+			{ text: 'An Assistant you can chat with inside WordPress', premium: true, shot: 'assistant' },
 		],
 		docs: 'ai/overview/',
 	},
 	{
 		id: 'results',
 		title: 'Results and search',
+		short: 'See what each republish brought back.',
 		intro: 'See what each republish brought back, and point rules at the posts search engines are already noticing.',
-		image: { src: '/screens/results.png', alt: 'The Results screen with views before and after republishing.', w: 1600, h: 1733 },
+		icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+		shots: {
+			results: shot('results', 1600, 1733, 'RevivePress › Results', 'The Results screen with views before and after republishing.'),
+			seo: shot('search-seo', 1600, 1452, 'RevivePress › Search & SEO', 'The Search & SEO screen with Google Search Console clicks, impressions and position per post.'),
+		},
 		items: [
-			{ text: 'View counting without cookies, IP addresses or user IDs', premium: true },
-			{ text: 'Views before and after each republish, top winners and where visitors came from', premium: true },
-			{ text: 'A weekly summary by email', premium: true },
-			{ text: 'Google Search Console: clicks, impressions and position per post', premium: true },
-			{ text: 'Rules that pick posts by search position, such as "page 2 of Google"', premium: true },
-			{ text: 'IndexNow: tell Bing and others about a republished post right away', premium: true },
+			{ text: 'View counting without cookies, IP addresses or user IDs', premium: true, shot: 'results' },
+			{ text: 'Views before and after each republish, top winners and where visitors came from', premium: true, shot: 'results' },
+			{ text: 'A weekly summary by email', premium: true, shot: 'results' },
+			{ text: 'Google Search Console: clicks, impressions and position per post', premium: true, shot: 'seo' },
+			{ text: 'Rules that pick posts by search position, such as "page 2 of Google"', premium: true, shot: 'seo' },
+			{ text: 'IndexNow: tell Bing and others about a republished post right away', premium: true, shot: 'seo' },
 		],
 		docs: 'insights/results/',
 	},
 	{
 		id: 'tools',
 		title: 'Calendar, logs and more',
+		short: 'Plan ahead and keep a record of every run.',
 		intro: 'Everything planned in one view, a record of everything that happened, and the extras that fit your site.',
-		image: { src: '/screens/calendar.png', alt: 'The republish calendar showing planned runs for the month.', w: 1600, h: 1264 },
+		icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+		shots: {
+			calendar: shot('calendar', 1600, 1264, 'RevivePress › Calendar', 'The republish calendar showing planned runs for the month.'),
+			logs: shot('event-logs', 1600, 1200, 'RevivePress › Event Logs', 'The Event Logs: every republish, share and email, with filters and CSV export.'),
+			email: shot('settings-notifications', 1600, 1235, 'Settings › Notifications', 'The email notification settings: recipients, post types, subject and message template.'),
+		},
 		items: [
-			{ text: 'A calendar of planned republishes; drag a run to another day', premium: true },
-			{ text: 'An event log of every republish, share and email', premium: true },
-			{ text: 'Email alerts to the author and admins', premium: true },
+			{ text: 'A calendar of planned republishes; drag a run to another day', premium: true, shot: 'calendar' },
+			{ text: 'An event log of every republish, share and email', premium: true, shot: 'logs' },
+			{ text: 'Email alerts to the author and admins', premium: true, shot: 'email' },
 			{ text: 'WooCommerce filters: in stock, on sale or highly rated products', premium: true },
 			{ text: 'LinkBoost: link suggestions from other posts to the one you republished', premium: true },
 			{ text: 'WPML and Polylang: keep translations in step', premium: true },
@@ -103,51 +148,110 @@ const areas: Area[] = [
 		docs: 'tools/calendar/',
 	},
 ];
+
+// The first screenshot an item points to is shown first.
+const firstShot = (area: Area) => area.items.find((item) => item.shot)?.shot ?? Object.keys(area.shots)[0];
 ---
 
-
 <Base title="Features" description="Everything RevivePress does: republish rules, single-post schedules, sharing to 11 social networks, AI refresh, Results, Search Console, a calendar and more.">
-	<section class="night page-hero">
+	<section class="night page-hero feat-hero">
 		<div class="wrap page-hero__inner">
 			<span class="chip chip--dark"><span class="chip__dot" aria-hidden="true"></span>Six areas, one plugin</span>
 			<h1 class="glow-text">Everything it does.</h1>
 			<p class="lede">RevivePress starts with one job, putting your best older posts back in front of readers. Around it sit the tools to share, refresh and measure them.</p>
-			<nav class="jump" aria-label="On this page">
-				{areas.map((area, i) => (
-					<a href={`#${area.id}`}>
-						<span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-						{area.title}
-					</a>
-				))}
-			</nav>
 		</div>
+		<nav class="wrap atlas" aria-label="Feature areas">
+			{areas.map((area) => (
+				<a class="atlas__card" href={`#${area.id}`}>
+					<span class="atlas__icon" aria-hidden="true">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={area.icon} /></svg>
+					</span>
+					<span class="atlas__text">
+						<strong>{area.title}</strong>
+						<span>{area.short}</span>
+					</span>
+					<span class="atlas__count">{area.items.length} features</span>
+				</a>
+			))}
+		</nav>
 	</section>
+
+	<nav class="subnav" aria-label="Jump to an area" data-subnav>
+		<div class="wrap subnav__row">
+			{areas.map((area) => <a href={`#${area.id}`} data-for={area.id}>{area.title}</a>)}
+		</div>
+	</nav>
 
 	{areas.map((area, i) => {
 		const allPremium = area.items.every((item) => item.premium);
+		const start = firstShot(area);
+		const interactive = Object.keys(area.shots).length > 1;
 		return (
-			<section class:list={['section area', { 'section--paper': i % 2 === 1, 'area--flip': i % 2 === 1 }]} id={area.id} aria-labelledby={`${area.id}-title`}>
-				<div class="wrap area__grid">
-					<div class="area__copy reveal">
-						<p class="area__kicker">
-							<span class="area__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+			<section class:list={['section area', { 'section--paper': i % 2 === 1 }]} id={area.id} aria-labelledby={`${area.id}-title`}>
+				<div class="wrap">
+					<header class="area__head reveal">
+						<span class="area__icon" aria-hidden="true">
+							<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={area.icon} /></svg>
+						</span>
+						<div class="area__titles">
+							<h2 id={`${area.id}-title`}>{area.title}</h2>
+							<p class="lede">{area.intro}</p>
+						</div>
+						<div class="area__meta">
 							{allPremium ? <span class="chip">Premium</span> : <span class="chip chip--free">Free + Premium</span>}
-						</p>
-						<h2 id={`${area.id}-title`}>{area.title}</h2>
-						<p class="lede">{area.intro}</p>
-						<ul class="ticks">
+							<a class="more" href={`${LINKS.docs}${area.docs}`}>Read the guide</a>
+						</div>
+					</header>
+
+					<div class="explorer" data-explorer>
+						<ul class="feats" role="list">
 							{area.items.map((item) => (
 								<li>
-									{item.text}
-									{item.premium && !allPremium && <span class="pill">Premium</span>}
+									{interactive && item.shot ? (
+										<button type="button" class="feat" data-shot={item.shot} aria-pressed={item.shot === start && item === area.items.find((it) => it.shot === start) ? 'true' : 'false'} aria-controls={`${area.id}-window`}>
+											<span class:list={['feat__mark', { 'feat__mark--free': !item.premium }]} aria-hidden="true"></span>
+											<span class="feat__text">
+												{item.text}
+												{item.premium && !allPremium && <span class="pill">Premium</span>}
+											</span>
+											<span class="feat__go" aria-hidden="true"></span>
+										</button>
+									) : (
+										<div class="feat feat--static">
+											<span class:list={['feat__mark', { 'feat__mark--free': !item.premium }]} aria-hidden="true"></span>
+											<span class="feat__text">
+												{item.text}
+												{item.premium && !allPremium && <span class="pill">Premium</span>}
+											</span>
+										</div>
+									)}
 								</li>
 							))}
 						</ul>
-						<a class="more" href={`${LINKS.docs}${area.docs}`}>Read the {area.title.toLowerCase()} guide</a>
+
+						<figure class="window" id={`${area.id}-window`}>
+							<div class="window__bar" aria-hidden="true">
+								<span class="window__dots"><i></i><i></i><i></i></span>
+								<span class="window__path" data-path>{area.shots[start].path}</span>
+							</div>
+							<div class="window__view">
+								{Object.entries(area.shots).map(([key, s]) => (
+									<img
+										src={s.src}
+										alt={s.alt}
+										width={s.w}
+										height={s.h}
+										loading={i === 0 && key === start ? 'eager' : 'lazy'}
+										decoding="async"
+										data-key={key}
+										data-path={s.path}
+										class:list={{ 'is-on': key === start }}
+										hidden={key !== start}
+									/>
+								))}
+							</div>
+						</figure>
 					</div>
-					<figure class="stage area__shot reveal" style="--delay:0.1s">
-						<img src={area.image.src} alt={area.image.alt} width={area.image.w} height={area.image.h} loading={i === 0 ? 'eager' : 'lazy'} />
-					</figure>
 				</div>
 			</section>
 		);
@@ -167,84 +271,219 @@ const areas: Area[] = [
 	</section>
 </Base>
 
+<script>
+	// Feature explorer: each feature shows the screen where it lives.
+	document.querySelectorAll<HTMLElement>('[data-explorer]').forEach((explorer) => {
+		const buttons = [...explorer.querySelectorAll<HTMLButtonElement>('button[data-shot]')];
+		const images = [...explorer.querySelectorAll<HTMLImageElement>('.window__view img')];
+		const path = explorer.querySelector<HTMLElement>('[data-path]');
+		const view = explorer.querySelector<HTMLElement>('.window__view');
+
+		const show = (button: HTMLButtonElement) => {
+			const key = button.dataset.shot;
+			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+
+			const next = images.find((img) => img.dataset.key === key);
+			const current = images.find((img) => img.classList.contains('is-on'));
+			if (path && next) path.textContent = next.dataset.path ?? '';
+			if (!next || next === current) return;
+
+			next.hidden = false;
+			// Next frame, so the fade runs from the hidden state.
+			requestAnimationFrame(() => {
+				current?.classList.remove('is-on');
+				next.classList.add('is-on');
+				view?.scrollTo({ top: 0 });
+			});
+			if (current) {
+				window.setTimeout(() => {
+					if (!current.classList.contains('is-on')) current.hidden = true;
+				}, 350);
+			}
+		};
+
+		buttons.forEach((button) => button.addEventListener('click', () => show(button)));
+	});
+
+	// Highlight the area in view in the sticky bar.
+	const links = new Map<string, HTMLAnchorElement>();
+	document.querySelectorAll<HTMLAnchorElement>('[data-subnav] a').forEach((a) => links.set(a.dataset.for!, a));
+	if ('IntersectionObserver' in window) {
+		const spy = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (!entry.isIntersecting) return;
+					links.forEach((a) => a.removeAttribute('aria-current'));
+					const link = links.get(entry.target.id);
+					if (link) {
+						link.setAttribute('aria-current', 'true');
+						link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+					}
+				});
+			},
+			{ rootMargin: '-45% 0px -50% 0px' }
+		);
+		links.forEach((_, id) => {
+			const el = document.getElementById(id);
+			if (el) spy.observe(el);
+		});
+	}
+</script>
+
 <style>
-	.jump {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.6rem;
-		margin-top: 1rem;
+	/* ---------------- Hero: the six areas as a map ---------------- */
+	.feat-hero {
+		padding-bottom: clamp(3.5rem, 2.5rem + 4vw, 5.5rem);
 	}
 
-	.jump a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.55rem 1.1rem 0.55rem 0.6rem;
-		border: 1px solid rgb(255 255 255 / 0.14);
-		border-radius: 999px;
-		background: rgb(255 255 255 / 0.05);
-		color: #dbe6fb;
-		font-size: 1rem;
+	.atlas {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.9rem;
+		margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+	}
+
+	.atlas__card {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		grid-template-rows: 1fr auto;
+		gap: 0.3rem 1rem;
+		padding: 1.25rem 1.3rem;
+		border: 1px solid rgb(255 255 255 / 0.12);
+		border-radius: var(--radius-m);
+		background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+		color: var(--on-dark);
 		text-decoration: none;
-		backdrop-filter: blur(8px);
-		transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out);
+		backdrop-filter: blur(10px);
+		transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.25s var(--ease-out);
 	}
 
-	.jump a:hover {
-		border-color: rgb(255 255 255 / 0.35);
-		background: rgb(255 255 255 / 0.1);
-		color: #fff;
-		transform: translateY(-2px);
+	.atlas__card:hover {
+		border-color: rgb(103 211 255 / 0.45);
+		background-color: rgb(255 255 255 / 0.06);
+		transform: translateY(-3px);
 	}
 
-	.jump a span {
+	.atlas__card:focus-visible {
+		outline: 2.5px solid var(--cyan);
+		outline-offset: 3px;
+	}
+
+	.atlas__icon {
+		grid-row: span 2;
 		display: grid;
 		place-items: center;
-		width: 1.9rem;
-		height: 1.9rem;
-		border-radius: 50%;
+		width: 2.8rem;
+		height: 2.8rem;
+		border-radius: 12px;
 		background: linear-gradient(160deg, var(--sky), var(--blue));
 		color: #fff;
-		font-size: 0.8rem;
+		box-shadow: 0 10px 24px -10px rgb(61 139 255 / 0.8);
+	}
+
+	.atlas__text {
+		display: grid;
+		gap: 0.2rem;
+		min-width: 0;
+	}
+
+	.atlas__text strong {
+		color: #fff;
+		font-size: 1.1rem;
 		font-weight: 600;
 	}
 
-	.area {
-		scroll-margin-top: 4.75rem;
-		overflow: hidden;
+	.atlas__text span {
+		font-size: 0.95rem;
+		line-height: 1.4;
 	}
 
-	.area__grid {
-		display: grid;
-		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-		gap: clamp(2.5rem, 2rem + 4vw, 6rem);
-		align-items: center;
+	.atlas__count {
+		color: var(--cyan);
+		font-size: 0.85rem;
+		font-weight: 500;
 	}
 
-	.area--flip .area__copy {
-		order: 2;
+	/* ---------------- Sticky jump bar ---------------- */
+	.subnav {
+		position: sticky;
+		top: 4.75rem;
+		z-index: 40;
+		border-bottom: 1px solid var(--line);
+		background: rgb(255 255 255 / 0.88);
+		backdrop-filter: saturate(1.5) blur(14px);
+		-webkit-backdrop-filter: saturate(1.5) blur(14px);
 	}
 
-	.area__copy {
-		display: grid;
-		gap: 1.3rem;
-		justify-items: start;
-	}
-
-	.area__kicker {
+	.subnav__row {
 		display: flex;
-		align-items: center;
-		gap: 0.9rem;
+		gap: 0.3rem;
+		padding-block: 0.6rem;
+		overflow-x: auto;
+		scrollbar-width: none;
 	}
 
-	.area__index {
-		color: transparent;
-		font-size: 3.4rem;
-		font-weight: 700;
-		line-height: 1;
-		letter-spacing: -0.05em;
-		-webkit-text-stroke: 1.5px var(--sky);
+	.subnav__row::-webkit-scrollbar {
+		display: none;
+	}
+
+	.subnav a {
+		flex: none;
+		padding: 0.45rem 0.95rem;
+		border-radius: 999px;
+		color: var(--ink-2);
+		font-size: 0.98rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: background-color 0.2s ease, color 0.2s ease;
+	}
+
+	.subnav a:hover {
+		background: var(--paper);
+		color: var(--ink);
+	}
+
+	.subnav a[aria-current] {
+		background: var(--night);
+		color: #fff;
+	}
+
+	/* ---------------- Area ---------------- */
+	.area {
+		scroll-margin-top: 8rem;
+	}
+
+	.area__head {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 1.25rem 1.5rem;
+		margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
+	}
+
+	.area__icon {
+		display: grid;
+		place-items: center;
+		width: 3.4rem;
+		height: 3.4rem;
+		border-radius: 16px;
+		background: var(--night);
+		color: var(--cyan);
+		box-shadow: 0 14px 30px -14px rgb(5 13 31 / 0.7);
+	}
+
+	.area__titles {
+		display: grid;
+		gap: 0.6rem;
+		max-width: 46rem;
+	}
+
+	.area__meta {
+		display: grid;
+		justify-items: end;
+		gap: 0.7rem;
+		padding-top: 0.4rem;
 	}
 
 	.chip--free {
@@ -252,9 +491,94 @@ const areas: Area[] = [
 		color: var(--mint-deep);
 	}
 
-	.area__copy .ticks {
-		margin-top: 0.4rem;
+	.more {
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	/* ---------------- Explorer: features on the left, the screen on the right ---------------- */
+	.explorer {
+		display: grid;
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+		gap: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+		align-items: start;
+	}
+
+	.feats {
+		display: grid;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.feat {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 0.85rem;
+		width: 100%;
+		padding: 0.85rem 1rem;
+		border: 1px solid transparent;
+		border-radius: var(--radius-m);
+		background: transparent;
 		color: var(--ink-2);
+		font: inherit;
+		font-size: 1.02rem;
+		line-height: 1.45;
+		text-align: left;
+	}
+
+	button.feat {
+		cursor: pointer;
+		transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	button.feat:hover {
+		border-color: var(--line);
+		background: rgb(255 255 255 / 0.7);
+		color: var(--ink);
+	}
+
+	button.feat:focus-visible {
+		outline: 2.5px solid var(--sky);
+		outline-offset: 2px;
+	}
+
+	/* The feature on screen: a white card with a blue edge, not colour alone. */
+	button.feat[aria-pressed='true'] {
+		border-color: var(--line);
+		background: #fff;
+		color: var(--ink);
+		box-shadow: 0 14px 30px -20px rgb(11 23 48 / 0.45), inset 3px 0 0 var(--blue);
+	}
+
+	.feat__mark {
+		width: 1.4rem;
+		height: 1.4rem;
+		margin-top: 0.05rem;
+		border-radius: 50%;
+		background: var(--blue-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23005ae0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5'/%3E%3C/svg%3E") center / 0.85rem no-repeat;
+	}
+
+	.feat__mark--free {
+		background-color: var(--green-soft);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23109868' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5'/%3E%3C/svg%3E");
+	}
+
+	.feat__go {
+		width: 1.1rem;
+		height: 1.4rem;
+		opacity: 0;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23005ae0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5L10.5 8 6 12.5'/%3E%3C/svg%3E") center / 0.9rem no-repeat;
+		transition: opacity 0.2s ease, transform 0.25s var(--ease-out);
+	}
+
+	button.feat:hover .feat__go,
+	button.feat[aria-pressed='true'] .feat__go {
+		opacity: 1;
+		transform: translateX(2px);
 	}
 
 	.pill {
@@ -269,38 +593,133 @@ const areas: Area[] = [
 		vertical-align: 0.1em;
 	}
 
-	.more {
-		font-weight: 600;
-	}
-
-	/* The screenshot sits on a tinted glow that bleeds off the edge. */
-	.area__shot {
-		max-height: 38rem;
+	/* The screen, in a quiet browser frame. */
+	.window {
+		position: sticky;
+		top: 9rem;
+		margin: 0;
 		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
+		background: #fff;
+		box-shadow: var(--shadow-screen);
 	}
 
-	.area__shot::after {
+	.window__bar {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.75rem 1.1rem;
+		border-bottom: 1px solid var(--line);
+		background: var(--paper);
+	}
+
+	.window__dots {
+		display: flex;
+		gap: 0.4rem;
+	}
+
+	.window__dots i {
+		width: 0.65rem;
+		height: 0.65rem;
+		border-radius: 50%;
+		background: #cdd7e6;
+	}
+
+	.window__path {
+		overflow: hidden;
+		color: var(--ink-3);
+		font-size: 0.9rem;
+		font-weight: 500;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.window__view {
+		position: relative;
+		aspect-ratio: 16 / 12;
+		overflow: hidden;
+		background: #f0f2f5;
+	}
+
+	/* Long screens fade out at the bottom edge of the frame. */
+	.window__view::after {
 		content: '';
 		position: absolute;
 		inset: auto 0 0;
-		height: 5rem;
-		border-radius: 0 0 inherit inherit;
-		background: linear-gradient(180deg, transparent, rgb(229 239 255 / 0.95));
+		height: 4.5rem;
+		background: linear-gradient(180deg, transparent, rgb(240 242 245 / 0.95));
 		pointer-events: none;
 	}
 
-	.area__shot img {
-		object-fit: cover;
-		object-position: top;
+	.window__view img {
+		position: absolute;
+		inset: 0 0 auto;
+		width: 100%;
+		height: auto;
+		opacity: 0;
+		transform: translateY(6px);
+		transition: opacity 0.3s ease, transform 0.35s var(--ease-out);
+	}
+
+	.window__view img.is-on {
+		opacity: 1;
+		transform: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.window__view img {
+			transform: none;
+			transition: none;
+		}
+	}
+
+	/* ---------------- Responsive ---------------- */
+	@media (max-width: 1020px) {
+		.atlas {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	@media (max-width: 960px) {
-		.area__grid {
+		.explorer {
 			grid-template-columns: 1fr;
 		}
 
-		.area--flip .area__copy {
-			order: 0;
+		/* The screen goes first and stays in view while the list scrolls under it. */
+		.window {
+			order: -1;
+			top: 8.2rem;
+			z-index: 5;
+		}
+
+		.window__view {
+			aspect-ratio: 16 / 10;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.area__head {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+
+		.area__meta {
+			grid-column: 1 / -1;
+			grid-auto-flow: column;
+			justify-content: start;
+			align-items: center;
+			padding-top: 0;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.atlas {
+			grid-template-columns: 1fr;
+		}
+
+		.area__icon {
+			width: 2.8rem;
+			height: 2.8rem;
 		}
 	}
 </style>

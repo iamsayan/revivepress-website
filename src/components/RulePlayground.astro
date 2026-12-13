@@ -1,0 +1,505 @@
+---
+/**
+ * "Try a rule": pick how often, when, how many and how big the archive is,
+ * and see the next five runs (real dates, the visitor's own time) and how
+ * often every old post comes back. Plain arithmetic, no tracking.
+ */
+const often = [
+	{ value: 'daily', label: 'Every day' },
+	{ value: 'weekdays', label: 'Weekdays' },
+	{ value: 'twice', label: 'Twice a week' },
+	{ value: 'weekly', label: 'Once a week' },
+];
+const times = [
+	{ value: '7', label: '7:00 am' },
+	{ value: '9', label: '9:00 am' },
+	{ value: '12', label: '12:00 pm' },
+	{ value: '18', label: '6:00 pm' },
+];
+---
+
+<div class="play" data-play>
+	<form class="play__controls" aria-label="Try a rule" data-form>
+		<fieldset>
+			<legend>How often</legend>
+			<div class="seg seg--wrap">
+				{often.map((o, i) => (
+					<label>
+						<input type="radio" name="often" value={o.value} checked={i === 1} />
+						<span>{o.label}</span>
+					</label>
+				))}
+			</div>
+		</fieldset>
+
+		<fieldset>
+			<legend>At what time</legend>
+			<div class="seg">
+				{times.map((t, i) => (
+					<label>
+						<input type="radio" name="time" value={t.value} checked={i === 1} />
+						<span>{t.label}</span>
+					</label>
+				))}
+			</div>
+		</fieldset>
+
+		<fieldset>
+			<legend>Posts per run</legend>
+			<div class="seg">
+				{[1, 2, 3].map((n) => (
+					<label>
+						<input type="radio" name="ppr" value={n} checked={n === 1} />
+						<span>{n}{n > 1 && <small>Premium</small>}</span>
+					</label>
+				))}
+			</div>
+		</fieldset>
+
+		<div class="range">
+			<label for="archive">Old posts in your archive <output for="archive" data-archive-out>300</output></label>
+			<input id="archive" name="archive" type="range" min="20" max="2000" step="10" value="300" />
+			<div class="range__ends" aria-hidden="true"><span>20</span><span>2,000</span></div>
+		</div>
+	</form>
+
+	<div class="play__out" aria-live="polite">
+		<div class="win">
+			<div class="win__bar" aria-hidden="true"><span></span><span></span><span></span><p>Schedule preview</p></div>
+			<div class="win__body">
+				<p class="win__label">Next 5 runs</p>
+				<ol class="runs" data-runs>
+					<li>Mon, 9:00 am</li>
+				</ol>
+			</div>
+		</div>
+
+		<div class="result">
+			<p class="result__big">Each old post comes back about <strong data-cycle>every 14 months</strong>.</p>
+			<p class="result__small"><strong data-month>22</strong> older posts back on your front page every month.</p>
+		</div>
+	</div>
+</div>
+
+<style>
+	.play {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+		align-items: center;
+		padding: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+		border-radius: var(--radius-xl);
+		background: var(--night);
+		color: var(--on-dark);
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+	}
+
+	.play::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background:
+			radial-gradient(45% 60% at 85% 20%, rgb(61 139 255 / 0.45), transparent 70%),
+			radial-gradient(35% 50% at 0% 100%, rgb(52 211 153 / 0.18), transparent 70%);
+	}
+
+	.play__controls {
+		display: grid;
+		gap: 1.6rem;
+	}
+
+	fieldset {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+
+	legend,
+	.range > label {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		width: 100%;
+		margin-bottom: 0.7rem;
+		padding: 0;
+		color: #fff;
+		font-weight: 600;
+	}
+
+	/* Segmented radios. */
+	.seg {
+		display: flex;
+		gap: 0.25rem;
+		padding: 0.3rem;
+		border: 1px solid rgb(255 255 255 / 0.12);
+		border-radius: 16px;
+		background: rgb(255 255 255 / 0.04);
+	}
+
+	.seg--wrap {
+		flex-wrap: wrap;
+	}
+
+	.seg label {
+		position: relative;
+		flex: 1 1 auto;
+		cursor: pointer;
+	}
+
+	.seg input {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	.seg span {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		min-height: 2.6rem;
+		padding: 0.35rem 0.8rem;
+		border-radius: 12px;
+		color: var(--on-dark);
+		font-size: 0.98rem;
+		font-weight: 500;
+		white-space: nowrap;
+		transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.seg span small {
+		padding: 0.05rem 0.45rem;
+		border-radius: 999px;
+		background: rgb(61 139 255 / 0.25);
+		color: #bcd6ff;
+		font-size: 0.7rem;
+		font-weight: 600;
+	}
+
+	.seg label:hover span {
+		color: #fff;
+	}
+
+	.seg input:checked + span {
+		background: #fff;
+		color: var(--ink);
+		box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.5);
+	}
+
+	.seg input:checked + span small {
+		background: var(--blue-soft);
+		color: var(--blue-deep);
+	}
+
+	.seg input:focus-visible + span {
+		outline: 2.5px solid var(--sky);
+		outline-offset: 2px;
+	}
+
+	/* Archive size. */
+	.range output {
+		color: var(--cyan);
+		font-size: 1.4rem;
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.range input {
+		width: 100%;
+		height: 2rem;
+		margin: 0;
+		background: transparent;
+		appearance: none;
+		-webkit-appearance: none;
+		cursor: pointer;
+	}
+
+	.range input::-webkit-slider-runnable-track {
+		height: 6px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, var(--sky) var(--fill, 14%), rgb(255 255 255 / 0.14) var(--fill, 14%));
+	}
+
+	.range input::-moz-range-track {
+		height: 6px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, var(--sky) var(--fill, 14%), rgb(255 255 255 / 0.14) var(--fill, 14%));
+	}
+
+	.range input::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		width: 1.5rem;
+		height: 1.5rem;
+		margin-top: calc(3px - 0.75rem);
+		border: 4px solid var(--sky);
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 0 0 6px rgb(61 139 255 / 0.25);
+	}
+
+	.range input::-moz-range-thumb {
+		width: 1rem;
+		height: 1rem;
+		border: 4px solid var(--sky);
+		border-radius: 50%;
+		background: #fff;
+	}
+
+	.range input:focus-visible {
+		outline: 2.5px solid var(--sky);
+		outline-offset: 4px;
+	}
+
+	.range__ends {
+		display: flex;
+		justify-content: space-between;
+		color: #6f82a6;
+		font-size: 0.85rem;
+	}
+
+	/* Output: a little app window and the result. */
+	.play__out {
+		display: grid;
+		gap: 1.5rem;
+	}
+
+	.win {
+		border-radius: 20px;
+		background: #fff;
+		color: var(--ink);
+		box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.1);
+		overflow: hidden;
+	}
+
+	.win__bar {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.7rem 1rem;
+		border-bottom: 1px solid var(--line);
+		background: var(--paper);
+	}
+
+	.win__bar span {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+		background: #c7d2e2;
+	}
+
+	.win__bar p {
+		margin-left: 0.6rem;
+		color: var(--ink-3);
+		font-size: 0.85rem;
+		font-weight: 500;
+	}
+
+	.win__body {
+		padding: 1.2rem 1.3rem 1.4rem;
+	}
+
+	.win__label {
+		margin-bottom: 0.7rem;
+		color: var(--ink-3);
+		font-size: 0.85rem;
+	}
+
+	.runs {
+		display: grid;
+		gap: 0.45rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: run;
+	}
+
+	.runs :global(li) {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		padding: 0.6rem 0.85rem;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		font-size: 1rem;
+		font-variant-numeric: tabular-nums;
+		counter-increment: run;
+		animation: run-in 0.5s var(--ease-out) both;
+		animation-delay: calc(var(--i, 0) * 0.05s);
+	}
+
+	.runs :global(li)::before {
+		content: counter(run);
+		display: grid;
+		place-items: center;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 50%;
+		background: var(--blue-soft);
+		color: var(--blue-deep);
+		font-size: 0.8rem;
+		font-weight: 650;
+	}
+
+	.runs :global(li:first-child) {
+		border-color: var(--sky);
+		box-shadow: 0 8px 22px -10px rgb(61 139 255 / 0.7);
+	}
+
+	.runs :global(li:first-child)::before {
+		background: var(--blue);
+		color: #fff;
+	}
+
+	.runs :global(li em) {
+		flex: none;
+		white-space: nowrap;
+		margin-left: auto;
+		color: var(--ink-3);
+		font-size: 0.85rem;
+		font-style: normal;
+	}
+
+	@keyframes run-in {
+		from {
+			opacity: 0;
+			transform: translateX(10px);
+		}
+	}
+
+	.result__big {
+		color: #fff;
+		font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.8rem);
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: -0.02em;
+	}
+
+	.result__big strong {
+		color: var(--mint);
+		font-weight: 650;
+	}
+
+	.result__small {
+		margin-top: 0.4rem;
+		color: var(--on-dark);
+	}
+
+	.result__small strong {
+		color: #fff;
+	}
+
+	@media (max-width: 900px) {
+		.play {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.seg:not(.seg--wrap) span {
+			padding-inline: 0.4rem;
+			font-size: 0.9rem;
+		}
+
+		.seg--wrap label {
+			flex-basis: calc(50% - 0.25rem);
+		}
+
+		.win__body {
+			padding: 1rem 0.8rem 1.1rem;
+		}
+
+		.runs :global(li) {
+			gap: 0.6rem;
+			padding: 0.55rem 0.65rem;
+			font-size: 0.92rem;
+			white-space: nowrap;
+		}
+	}
+</style>
+
+<script>
+	const root = document.querySelector<HTMLElement>('[data-play]');
+	if (root) {
+		const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+		const runsEl = root.querySelector<HTMLOListElement>('[data-runs]')!;
+		const cycleEl = root.querySelector<HTMLElement>('[data-cycle]')!;
+		const monthEl = root.querySelector<HTMLElement>('[data-month]')!;
+		const archiveOut = root.querySelector<HTMLOutputElement>('[data-archive-out]')!;
+		const range = form.querySelector<HTMLInputElement>('input[type=range]')!;
+
+		// Days of the week each choice runs on (0 = Sunday).
+		const DAYS: Record<string, number[]> = {
+			daily: [0, 1, 2, 3, 4, 5, 6],
+			weekdays: [1, 2, 3, 4, 5],
+			twice: [2, 5],
+			weekly: [1],
+		};
+
+		const fmtDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+		const fmtTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+		const nf = new Intl.NumberFormat('en-US');
+
+		const nextRuns = (days: number[], hour: number, count: number) => {
+			const out: Date[] = [];
+			const now = new Date();
+			const d = new Date(now);
+			d.setHours(hour, 0, 0, 0);
+			for (let i = 0; out.length < count && i < 30; i++) {
+				if (days.includes(d.getDay()) && d > now) out.push(new Date(d));
+				d.setDate(d.getDate() + 1);
+			}
+			return out;
+		};
+
+		const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+		const cycleText = (days: number) => {
+			if (days < 14) return `every ${plural(Math.max(1, Math.round(days)), 'day')}`;
+			const weeks = days / 7;
+			if (weeks < 9) return `every ${plural(Math.round(weeks), 'week')}`;
+			const months = days / 30.44;
+			if (months < 24) return `every ${plural(Math.round(months), 'month')}`;
+			const years = Math.round((days / 365.25) * 10) / 10;
+			return `every ${years} years`;
+		};
+
+		const update = () => {
+			const data = new FormData(form);
+			const often = String(data.get('often'));
+			const hour = Number(data.get('time'));
+			const ppr = Number(data.get('ppr'));
+			const archive = Number(data.get('archive'));
+			const days = DAYS[often];
+
+			archiveOut.value = nf.format(archive);
+			range.style.setProperty('--fill', `${((archive - 20) / (2000 - 20)) * 100}%`);
+
+			const today = new Date().toDateString();
+			const tomorrow = new Date(Date.now() + 864e5).toDateString();
+			runsEl.innerHTML = '';
+			nextRuns(days, hour, 5).forEach((date, i) => {
+				const li = document.createElement('li');
+				li.style.setProperty('--i', String(i));
+				const label = date.toDateString() === today ? 'Today' : date.toDateString() === tomorrow ? 'Tomorrow' : fmtDay.format(date);
+				li.append(`${label}, ${fmtTime.format(date).toLowerCase()}`);
+				const em = document.createElement('em');
+				em.textContent = plural(ppr, 'post');
+				li.append(em);
+				runsEl.append(li);
+			});
+
+			const perWeek = days.length * ppr;
+			cycleEl.textContent = cycleText((archive / perWeek) * 7);
+			monthEl.textContent = nf.format(Math.round(perWeek * 4.345));
+		};
+
+		form.addEventListener('input', update);
+		form.addEventListener('submit', (e) => e.preventDefault());
+		update();
+	}
+</script>

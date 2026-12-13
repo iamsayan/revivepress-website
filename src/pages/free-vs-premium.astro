@@ -1,233 +1,994 @@
 ---
 import Base from '../layouts/Base.astro';
-import { LINKS } from '../data/site';
+import { LINKS, PLANS } from '../data/site';
 
-type Row = [string, string | boolean, string | boolean];
-type Group = { title: string; rows: Row[] };
+type Value = string | boolean;
+type Row = [string, Value, Value];
+type Group = { id: string; title: string; icon: string; rows: Row[] };
 
-// Condensed from the docs' option-by-option comparison.
+// From the docs' option-by-option comparison (getting-started/free-vs-premium).
 const groups: Group[] = [
 	{
+		id: 'rules',
 		title: 'Republish rules',
+		icon: 'M4 6h16M4 12h10M4 18h6M17 15l3 3-3 3',
 		rows: [
 			['Number of rules', '1', 'Unlimited'],
-			['Repeating schedules with weekdays and a daily time window', true, true],
+			['Templates, Build with AI and the live schedule preview', true, true],
+			['Recurring schedules with weekdays, a monthly pattern and a daily window', true, true],
 			['One-time and custom-date schedules', false, true],
 			['End after a number of runs or on a date', false, true],
-			['Pick by post type, category, tag and age', true, true],
+			['Post types, categories, tags, age window and pick order', true, true],
+			['Force include and force exclude posts', true, true],
 			['Posts per run', '1', 'Any number'],
-			['Daily limit, author, status, featured image and sticky filters', false, true],
-			['Republish the original post', true, true],
+			['Post statuses', 'Published only', 'Any status'],
+			['Author, featured image, sticky and "published before" filters', false, true],
+			['Daily limit', false, true],
+			['Republish the original, with post position and random delay', true, true],
 			['Publish a duplicate instead', false, true],
-			['Build a rule from a sentence with AI', true, true],
+			['Silent publishing and keep the post GUID', false, true],
+			['Import a rule', 'When you have no rule yet', true],
 		],
 	},
 	{
+		id: 'single',
 		title: 'Single posts',
+		icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',
 		rows: [
-			['A schedule for one post in the editor', false, true],
-			['One-click republish, duplicate and share', false, true],
-			['Rewrite & Republish', false, true],
-			['Republish tags and post list columns', false, true],
+			['A republish schedule for one post, in the editor', false, true],
+			['One-click Republish, Clone, Rewrite & Republish and Share', false, true],
+			['Republish Tags', false, true],
+			['Republish info column and filters on the Posts screen', false, true],
+			['Alternate titles and a custom URL on republish', false, true],
 		],
 	},
 	{
-		title: 'Sharing and AI',
+		id: 'social',
+		title: 'Social sharing',
+		icon: 'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
 		rows: [
-			['Share to 11 social networks', false, true],
-			['Image cards and AI captions', false, true],
+			['Share to Facebook, X, LinkedIn, Threads, Instagram, Pinterest, Tumblr, Mastodon, Bluesky, Telegram and Discord', false, true],
+			['A message template for each network', false, true],
+			['AI captions', false, true],
+			['Image cards with the post title over its photo', false, true],
 			['Evergreen re-share queue', false, true],
-			['Write with AI in the editor', true, true],
-			['AI refresh on republish, with undo', false, true],
-			['Refresh with AI in the editor', false, true],
-			['AI Assistant and MCP for AI apps', false, true],
+			['Click tracking', false, true],
 		],
 	},
 	{
+		id: 'ai',
+		title: 'AI',
+		icon: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z',
+		rows: [
+			['Choose your AI provider and model', true, true],
+			['Build a rule by describing it', true, true],
+			['Write with AI in the editor: titles and "Updated on" notes', true, true],
+			['MCP access for Claude, ChatGPT and other AI apps', 'Most abilities', 'All abilities'],
+			['AI Assistant', false, true],
+			['AI refresh on republish and evergreen selection', false, true],
+			['Refresh with AI in the editor, with a review queue', false, true],
+			['Social caption suggestions in the editor', false, true],
+		],
+	},
+	{
+		id: 'results',
 		title: 'Results and tools',
+		icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
 		rows: [
 			['"Originally posted on" banner', true, true],
-			['Results: views before and after', false, true],
-			['Google Search Console and IndexNow', false, true],
-			['Calendar and event log', false, true],
-			['Email alerts and weekly report', false, true],
-			['WooCommerce, WPML and Polylang support', false, true],
+			['Results dashboard', 'Preview with sample data', true],
+			['View counting and the weekly email report', false, true],
+			['Google Search Console and search targeting', false, true],
+			['IndexNow', false, true],
+			['Content Calendar', false, true],
+			['Event Logs and email notifications', false, true],
+			['WooCommerce mode', false, true],
+			['LinkBoost internal link suggestions', false, true],
+			['Keep WPML and Polylang translations in step', false, true],
+		],
+	},
+	{
+		id: 'behind',
+		title: 'Behind the scenes',
+		icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
+		rows: [
+			['Background tasks, retries and self-repair', true, true],
+			['Permalink tags that keep date-based URLs stable', true, true],
+			['Cache purge after a republish', 'Whole site cache', 'Only the republished post'],
+			['Support', 'WordPress.org forums', 'Priority email'],
 		],
 	},
 ];
+
+const allRows = groups.flatMap((g) => g.rows);
+const inFree = allRows.filter((r) => r[1] !== false).length;
+const premiumOnly = allRows.filter((r) => r[1] === false).length;
+
+// "Which one fits you?": each need, and whether the free plugin covers it.
+const needs = [
+	{ id: 'one-rule', label: 'Republish old posts on a schedule', free: true },
+	{ id: 'ai-write', label: 'Get AI title ideas in the editor', free: true },
+	{ id: 'more-rules', label: 'Run more than one rule', free: false },
+	{ id: 'more-posts', label: 'Bring back several posts per run', free: false },
+	{ id: 'single', label: 'Schedule one specific post', free: false },
+	{ id: 'social', label: 'Share republished posts to social networks', free: false },
+	{ id: 'ai-refresh', label: 'Let AI refresh posts as they come back', free: false },
+	{ id: 'results', label: 'See the views each republish brought back', free: false },
+	{ id: 'woo', label: 'Republish WooCommerce products', free: false },
+	{ id: 'calendar', label: 'See and move runs on a calendar', free: false },
+];
+
+const starter = PLANS[0];
+const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not included' : v);
 ---
 
-<Base title="Free vs Premium" description="Compare the free RevivePress plugin with RevivePress Premium: rules, schedules, social sharing, AI and Results.">
-	<section class="night page-hero">
+<Base title="Free vs Premium" description="Compare the free RevivePress plugin with RevivePress Premium: rules, schedules, social sharing, AI, Results and support.">
+	<!-- ============================== Hero with the two editions ============================== -->
+	<section class="night fvp-hero" aria-labelledby="fvp-title">
 		<div class="wrap page-hero__inner">
-			<span class="chip chip--dark"><span class="chip__dot" aria-hidden="true"></span>Same plugin, more power</span>
-			<h1 class="glow-text">Free or Premium?</h1>
-			<p class="lede">The free plugin republishes old posts with one rule, and that is enough for many blogs. Premium adds more rules and control, social sharing, AI and reports.</p>
-			<div class="actions">
-				<a class="btn btn--primary btn--lg" href="/pricing/">See Premium plans</a>
-				<a class="btn btn--glass btn--lg" href={LINKS.free}>Get the free plugin</a>
+			<span class="chip chip--dark"><span class="chip__dot" aria-hidden="true"></span>One plugin, two editions</span>
+			<h1 id="fvp-title" class="glow-text">Free or Premium?</h1>
+			<p class="lede">The free plugin republishes old posts with one rule, and that is enough for many blogs. Premium is the same plugin with everything unlocked.</p>
+		</div>
+
+		<div class="wrap editions">
+			<article class="edition">
+				<header>
+					<h2>Free</h2>
+					<p class="edition__for">For one steady schedule</p>
+				</header>
+				<p class="edition__price"><strong>$0</strong><span>forever, on WordPress.org</span></p>
+				<ul class="ticks">
+					<li>One republish rule, with weekdays and time windows</li>
+					<li>Post types, categories, tags and age</li>
+					<li>Write with AI and MCP for AI apps</li>
+					<li>"Originally posted on" banner</li>
+				</ul>
+				<a class="btn btn--glass" href={LINKS.free}>Get it on WordPress.org</a>
+				<p class="edition__count"><strong>{inFree}</strong> of the {allRows.length} items below</p>
+			</article>
+
+			<div class="editions__plus" aria-hidden="true">+</div>
+
+			<article class="edition edition--premium">
+				<header>
+					<h2>Premium</h2>
+					<p class="edition__for">For reach, control and proof</p>
+				</header>
+				<p class="edition__price"><strong>${starter.annual.now}</strong><span>a year for 1 site, or pay once</span></p>
+				<ul class="ticks">
+					<li>Everything in Free, with unlimited rules</li>
+					<li>Sharing to 11 social networks</li>
+					<li>AI refresh, the Assistant and evergreen picks</li>
+					<li>Results, Search Console, calendar and logs</li>
+				</ul>
+				<div class="actions">
+					<a class="btn btn--primary" href="/pricing/">See plans</a>
+					<a class="btn btn--glass" href={LINKS.trial}>Try free for 7 days</a>
+				</div>
+				<p class="edition__count"><strong>+{premiumOnly}</strong> Premium-only items, and higher limits</p>
+			</article>
+		</div>
+	</section>
+
+	<!-- ============================== Fit finder ============================== -->
+	<section class="section section--paper" aria-labelledby="fit-title">
+		<div class="wrap">
+			<div class="section__head section__head--center">
+				<h2 id="fit-title">Which one fits you?</h2>
+				<p class="lede">Tick what you want RevivePress to do.</p>
+			</div>
+
+			<div class="fit" data-fit>
+				<fieldset class="fit__needs">
+					<legend class="sr-only">What you want RevivePress to do</legend>
+					{needs.map((n) => (
+						<label class="need">
+							<input type="checkbox" value={n.id} data-free={n.free ? '1' : '0'} data-label={n.label} />
+							<span class="need__box" aria-hidden="true"></span>
+							<span class="need__text">{n.label}</span>
+							<span class:list={['need__tag', { 'need__tag--free': n.free }]}>{n.free ? 'Free' : 'Premium'}</span>
+						</label>
+					))}
+				</fieldset>
+
+				<div class="verdict" aria-live="polite" data-verdict data-state="empty">
+					<div class="verdict__empty">
+						<p class="verdict__kicker">Your match</p>
+						<p class="verdict__title">Tick a few things on the left.</p>
+						<p>We’ll tell you which edition covers them.</p>
+					</div>
+					<div class="verdict__free">
+						<p class="verdict__kicker">Your match</p>
+						<p class="verdict__title">The free plugin is all you need.</p>
+						<p>Everything you ticked is in the free edition. You can upgrade later if your needs grow.</p>
+						<a class="btn btn--light" href={LINKS.free}>Get the free plugin</a>
+					</div>
+					<div class="verdict__premium">
+						<p class="verdict__kicker">Your match</p>
+						<p class="verdict__title">Premium fits you.</p>
+						<p><strong data-premium-count>0</strong> of the things you ticked need Premium.</p>
+						<ul class="verdict__list" data-list></ul>
+						<div class="actions">
+							<a class="btn btn--light" href={LINKS.trial}>Try free for 7 days</a>
+							<a class="btn btn--glass" href="/pricing/">See plans</a>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 	</section>
 
-	<section class="compare-wrap">
+	<!-- ============================== Full comparison ============================== -->
+	<section class="section compare-section" aria-labelledby="compare-title">
 		<div class="wrap">
-			<div class="compare-card">
-			<table class="compare">
-				<caption class="sr-only">Features in the free plugin and in Premium</caption>
-				<thead>
-					<tr>
-						<th scope="col"><span class="sr-only">Feature</span></th>
-						<th scope="col">Free</th>
-						<th scope="col">Premium</th>
-					</tr>
-				</thead>
-				{groups.map((group) => (
-					<tbody>
-						<tr class="compare__group">
-							<th scope="colgroup" colspan="3">{group.title}</th>
-						</tr>
-						{group.rows.map(([label, free, premium]) => (
-							<tr>
-								<th scope="row">{label}</th>
-								{[free, premium].map((value) => (
-									<td>
-										{value === true && <span class="yes"><span class="sr-only">Included</span></span>}
-										{value === false && <span class="no"><span class="sr-only">Not included</span></span>}
-										{typeof value === 'string' && value}
-									</td>
-								))}
-							</tr>
-						))}
-					</tbody>
-				))}
-			</table>
+			<div class="section__head">
+				<h2 id="compare-title">Everything, side by side.</h2>
+				<p class="lede">Premium-only controls show a lock in the free plugin, so you can see what each one does before you upgrade.</p>
 			</div>
+		</div>
+
+		<div class="filters" data-filters>
+			<div class="wrap filters__row">
+				<div class="tabs" role="group" aria-label="Show a category">
+					<button type="button" aria-pressed="true" data-tab="all">All</button>
+					{groups.map((g) => (
+						<button type="button" aria-pressed="false" data-tab={g.id}>{g.title}</button>
+					))}
+				</div>
+				<label class="diff-switch">
+					<input type="checkbox" data-diff />
+					<span class="diff-switch__track" aria-hidden="true"></span>
+					Only show differences
+				</label>
+			</div>
+		</div>
+
+		<div class="wrap groups">
+			{groups.map((g) => (
+				<article class="group" id={`cmp-${g.id}`} data-group={g.id}>
+					<header class="group__head">
+						<span class="group__icon" aria-hidden="true">
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={g.icon} /></svg>
+						</span>
+						<h3 id={`cmp-${g.id}-title`}>{g.title}</h3>
+					</header>
+					<table aria-labelledby={`cmp-${g.id}-title`}>
+						<thead>
+							<tr>
+								<th scope="col"><span class="sr-only">Feature</span></th>
+								<th scope="col">Free</th>
+								<th scope="col">Premium</th>
+							</tr>
+						</thead>
+						<tbody>
+							{g.rows.map(([label, free, premium]) => (
+								<tr data-same={free === premium ? '1' : '0'}>
+									<th scope="row">{label}</th>
+									{[free, premium].map((v, i) => (
+										<td data-col={i === 0 ? 'Free' : 'Premium'}>
+											{v === true && <span class="mark mark--yes"><span class="sr-only">{valueLabel(v)}</span></span>}
+											{v === false && <span class="mark mark--no"><span class="sr-only">{valueLabel(v)}</span></span>}
+											{typeof v === 'string' && <span class="val">{v}</span>}
+										</td>
+									))}
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</article>
+			))}
+
 			<p class="fine more">
 				Every option, setting by setting: <a href={LINKS.freeVsPremiumDocs}>the full comparison in the docs</a>.
 			</p>
 		</div>
 	</section>
+
+	<section class="section cta-wrap" aria-labelledby="cta-title">
+		<div class="wrap">
+			<div class="cta">
+				<h2 id="cta-title">Start free. Upgrade when you’re ready.</h2>
+				<p class="lede">Try every Premium feature for 7 days. The trial needs no credit card.</p>
+				<div class="actions">
+					<a class="btn btn--light btn--lg" href={LINKS.trial}>Start the free trial</a>
+					<a class="btn btn--glass btn--lg" href={LINKS.free}>Get the free plugin</a>
+				</div>
+			</div>
+		</div>
+	</section>
 </Base>
 
-<style>
-	.page-hero__inner .actions {
-		justify-content: center;
+<script>
+	// Fit finder.
+	const fit = document.querySelector<HTMLElement>('[data-fit]');
+	if (fit) {
+		const verdict = fit.querySelector<HTMLElement>('[data-verdict]')!;
+		const list = fit.querySelector<HTMLUListElement>('[data-list]')!;
+		const count = fit.querySelector<HTMLElement>('[data-premium-count]')!;
+		const boxes = [...fit.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+		const update = () => {
+			const ticked = boxes.filter((b) => b.checked);
+			const premium = ticked.filter((b) => b.dataset.free === '0');
+			verdict.dataset.state = ticked.length === 0 ? 'empty' : premium.length === 0 ? 'free' : 'premium';
+			count.textContent = String(premium.length);
+			list.replaceChildren(
+				...premium.map((b) => {
+					const li = document.createElement('li');
+					li.textContent = b.dataset.label ?? '';
+					return li;
+				})
+			);
+		};
+		boxes.forEach((b) => b.addEventListener('change', update));
+		update();
 	}
 
-	.compare-card {
-		margin-top: calc(-1 * clamp(2rem, 1rem + 3vw, 3.5rem));
+	// Comparison filters: one category, and/or only the rows that differ.
+	const filters = document.querySelector<HTMLElement>('[data-filters]');
+	if (filters) {
+		const tabs = [...filters.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+		const diff = filters.querySelector<HTMLInputElement>('[data-diff]')!;
+		const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+		let current = 'all';
+
+		const apply = () => {
+			tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === current)));
+			groups.forEach((g) => {
+				const rows = [...g.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+				rows.forEach((r) => (r.hidden = diff.checked && r.dataset.same === '1'));
+				const anyRow = rows.some((r) => !r.hidden);
+				g.hidden = !(current === 'all' || g.dataset.group === current) || !anyRow;
+			});
+		};
+
+		tabs.forEach((t) =>
+			t.addEventListener('click', () => {
+				current = t.dataset.tab!;
+				apply();
+				const top = (document.querySelector('.compare-section') as HTMLElement).offsetTop;
+				if (window.scrollY > top + 200) window.scrollTo({ top: top + 120 });
+			})
+		);
+		diff.addEventListener('change', apply);
+	}
+</script>
+
+<style>
+	/* ---------------- Hero ---------------- */
+	.fvp-hero {
+		padding-block: clamp(4.5rem, 3rem + 6vw, 7.5rem) clamp(4rem, 3rem + 4vw, 6rem);
+	}
+
+	.editions {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: stretch;
+		gap: 1rem;
+		max-width: 64rem;
+		margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+	}
+
+	.editions__plus {
+		align-self: center;
+		display: grid;
+		place-items: center;
+		width: 3rem;
+		height: 3rem;
+		border: 1px solid rgb(255 255 255 / 0.16);
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.06);
+		color: #fff;
+		font-size: 1.5rem;
+		font-weight: 300;
+	}
+
+	.edition {
+		display: grid;
+		align-content: start;
+		gap: 1.4rem;
+		padding: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem);
+		border: 1px solid rgb(255 255 255 / 0.12);
+		border-radius: var(--radius-l);
+		background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+		backdrop-filter: blur(14px);
+		color: var(--on-dark);
+	}
+
+	.edition--premium {
+		border-color: transparent;
+		background:
+			linear-gradient(180deg, #0f2550, #0a1834) padding-box,
+			linear-gradient(160deg, var(--cyan), var(--sky) 40%, rgb(61 139 255 / 0.2)) border-box;
+		box-shadow: 0 30px 80px -20px rgb(61 139 255 / 0.55);
+	}
+
+	.edition h2 {
+		color: #fff;
+		font-size: 1.8rem;
+	}
+
+	.edition__for {
+		margin-top: 0.3rem;
+		color: var(--cyan);
+		font-weight: 600;
+	}
+
+	.edition__price {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.7rem;
+	}
+
+	.edition__price strong {
+		color: #fff;
+		font-size: 3rem;
+		font-weight: 650;
+		letter-spacing: -0.045em;
+		line-height: 1;
+	}
+
+	.edition__price span {
+		color: #8fa2c4;
+		font-size: 0.98rem;
+	}
+
+	.edition .ticks {
+		font-size: 1rem;
+	}
+
+	.edition .ticks li::before {
+		background-color: rgb(52 211 153 / 0.16);
+	}
+
+	.edition > .btn,
+	.edition .actions {
+		justify-self: start;
+	}
+
+	.edition__count {
+		padding-top: 1.2rem;
+		border-top: 1px solid rgb(255 255 255 / 0.1);
+		color: #8fa2c4;
+		font-size: 0.95rem;
+	}
+
+	.edition__count strong {
+		color: #fff;
+		font-size: 1.15rem;
+	}
+
+	/* ---------------- Fit finder ---------------- */
+	.fit {
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: start;
+	}
+
+	.fit__needs {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.7rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+
+	.need {
 		position: relative;
-		padding: clamp(0.5rem, 0.2rem + 1.5vw, 1.8rem) clamp(0.5rem, 0.2rem + 2vw, 2.5rem) 1.5rem;
+		display: grid;
+		grid-template-columns: auto 1fr;
+		grid-template-rows: auto 1fr;
+		align-items: start;
+		gap: 0.35rem 0.85rem;
+		padding: 1rem 1.1rem;
+		border: 1.5px solid var(--line);
+		border-radius: var(--radius-m);
+		background: #fff;
+		cursor: pointer;
+		transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease-out);
+	}
+
+	.need:hover {
+		transform: translateY(-2px);
+		border-color: #b9cdf0;
+	}
+
+	.need input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.need__box {
+		grid-row: span 2;
+		width: 1.4rem;
+		height: 1.4rem;
+		margin-top: 0.1rem;
+		border: 2px solid #b8c6dc;
+		border-radius: 7px;
+		background: #fff center / 0.9rem no-repeat;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.need__text {
+		color: var(--ink);
+		font-weight: 500;
+		line-height: 1.35;
+	}
+
+	.need__tag {
+		justify-self: start;
+		align-self: start;
+		padding: 0.05rem 0.55rem;
+		border-radius: 999px;
+		background: var(--blue-soft);
+		color: var(--blue-deep);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+
+	.need__tag--free {
+		background: var(--green-soft);
+		color: var(--mint-deep);
+	}
+
+	.need:has(input:checked) {
+		border-color: var(--blue);
+		box-shadow: 0 14px 30px -18px rgb(0 90 224 / 0.6);
+	}
+
+	.need input:checked + .need__box {
+		border-color: var(--blue);
+		background-color: var(--blue);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3L12.5 5'/%3E%3C/svg%3E");
+	}
+
+	.need input:focus-visible + .need__box {
+		outline: 2.5px solid var(--sky);
+		outline-offset: 3px;
+	}
+
+	.verdict {
+		position: sticky;
+		top: 6.5rem;
+		isolation: isolate;
+		overflow: hidden;
+		min-height: 20rem;
+		padding: clamp(1.8rem, 1.4rem + 1.5vw, 2.6rem);
+		border-radius: var(--radius-l);
+		background: var(--night);
+		color: var(--on-dark);
+		transition: box-shadow 0.4s ease;
+	}
+
+	.verdict::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: radial-gradient(70% 60% at 100% 0%, rgb(61 139 255 / 0.5), transparent 70%);
+		transition: background 0.4s ease;
+	}
+
+	.verdict[data-state='free']::before {
+		background: radial-gradient(70% 60% at 100% 0%, rgb(52 211 153 / 0.4), transparent 70%);
+	}
+
+	.verdict > div {
+		display: none;
+		gap: 1rem;
+		justify-items: start;
+		animation: verdict-in 0.45s var(--ease-out);
+	}
+
+	.verdict[data-state='empty'] .verdict__empty,
+	.verdict[data-state='free'] .verdict__free,
+	.verdict[data-state='premium'] .verdict__premium {
+		display: grid;
+	}
+
+	@keyframes verdict-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+
+	.verdict__kicker {
+		color: #8fa2c4;
+		font-size: 0.92rem;
+		font-weight: 500;
+	}
+
+	.verdict__title {
+		color: #fff;
+		font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.4rem);
+		font-weight: 650;
+		letter-spacing: -0.035em;
+		line-height: 1.1;
+	}
+
+	.verdict__free .verdict__title {
+		color: var(--mint);
+	}
+
+	.verdict strong {
+		color: #fff;
+	}
+
+	.verdict__list {
+		display: grid;
+		gap: 0.45rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.verdict__list :global(li) {
+		position: relative;
+		padding-left: 1.4rem;
+		color: #dbe6fb;
+	}
+
+	.verdict__list :global(li)::before {
+		content: '';
+		position: absolute;
+		left: 0.2rem;
+		top: 0.6em;
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: var(--sky);
+		box-shadow: 0 0 0 3px rgb(61 139 255 / 0.25);
+	}
+
+	/* ---------------- Comparison ---------------- */
+	.compare-section {
+		padding-bottom: clamp(4rem, 3rem + 4vw, 6rem);
+	}
+
+	.compare-section .section__head {
+		margin-bottom: 2rem;
+	}
+
+	.filters {
+		position: sticky;
+		top: 4.75rem;
+		z-index: 30;
+		margin-bottom: 2rem;
+		border-block: 1px solid var(--line);
+		background: rgb(255 255 255 / 0.9);
+		backdrop-filter: saturate(1.5) blur(14px);
+		-webkit-backdrop-filter: saturate(1.5) blur(14px);
+	}
+
+	.filters__row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 0.65rem;
+	}
+
+	.tabs {
+		display: flex;
+		gap: 0.3rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.tabs::-webkit-scrollbar {
+		display: none;
+	}
+
+	.tabs button {
+		flex: none;
+		padding: 0.45rem 0.95rem;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--ink-2);
+		font: inherit;
+		font-size: 0.98rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: background-color 0.2s ease, color 0.2s ease;
+	}
+
+	.tabs button:hover {
+		background: var(--paper);
+		color: var(--ink);
+	}
+
+	.tabs button[aria-pressed='true'] {
+		background: var(--night);
+		color: #fff;
+	}
+
+	.diff-switch {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		color: var(--ink);
+		font-size: 0.98rem;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.diff-switch input {
+		position: absolute;
+		opacity: 0;
+	}
+
+	.diff-switch__track {
+		position: relative;
+		width: 2.6rem;
+		height: 1.5rem;
+		border-radius: 999px;
+		background: #c9d4e5;
+		transition: background-color 0.2s ease;
+	}
+
+	.diff-switch__track::after {
+		content: '';
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: calc(1.5rem - 6px);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+		transition: transform 0.25s var(--ease-out);
+	}
+
+	.diff-switch input:checked + .diff-switch__track {
+		background: var(--blue);
+	}
+
+	.diff-switch input:checked + .diff-switch__track::after {
+		transform: translateX(1.1rem);
+	}
+
+	.diff-switch input:focus-visible + .diff-switch__track {
+		outline: 2.5px solid var(--sky);
+		outline-offset: 3px;
+	}
+
+	.groups {
+		display: grid;
+		gap: 1.25rem;
+	}
+
+	.group {
+		scroll-margin-top: 9rem;
 		border: 1px solid var(--line);
 		border-radius: var(--radius-l);
 		background: #fff;
-		box-shadow: 0 40px 90px -50px rgb(11 23 48 / 0.45);
+		overflow: hidden;
 	}
 
-	.compare thead th:last-child {
-		color: var(--blue);
+	.group[hidden] {
+		display: none;
 	}
 
-	.compare-wrap {
-		display: flow-root;
-		position: relative;
-		z-index: 1;
-		padding-bottom: clamp(4rem, 3rem + 4vw, 7rem);
-		background: var(--paper);
+	.group__head {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		padding: 1.3rem clamp(1rem, 0.6rem + 1.5vw, 1.8rem);
+		border-bottom: 1px solid var(--line);
+		background: linear-gradient(180deg, #fff, var(--paper));
 	}
 
-	.page-hero {
-		padding-bottom: clamp(6rem, 4rem + 5vw, 9rem);
+	.group__icon {
+		display: grid;
+		place-items: center;
+		width: 2.6rem;
+		height: 2.6rem;
+		border-radius: 12px;
+		background: linear-gradient(160deg, var(--sky), var(--blue));
+		color: #fff;
+		box-shadow: 0 8px 20px -8px rgb(61 139 255 / 0.7);
 	}
 
-	.compare {
+	.group h3 {
+		font-size: 1.35rem;
+	}
+
+	.group table {
 		width: 100%;
 		border-collapse: collapse;
 		font-size: 1.02rem;
 	}
 
-	.compare thead th {
-		position: sticky;
-		top: 4.75rem;
-		z-index: 1;
-		padding: 1rem;
-		background: #fff;
-		border-bottom: 2px solid var(--ink);
-		color: var(--ink);
-		font-size: 1.15rem;
+	.group thead th {
+		padding: 0.7rem 1rem;
+		color: var(--ink-3);
+		font-size: 0.85rem;
+		font-weight: 600;
 		text-align: center;
 	}
 
-	.compare :is(th, td) {
-		padding: 0.85rem 1rem;
-		border-bottom: 1px solid var(--line);
+	.group thead th:last-child {
+		color: var(--blue);
 	}
 
-	.compare tbody th {
+	.group :is(tbody th, td) {
+		padding: 0.85rem 1rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.group tbody th {
+		padding-left: clamp(1rem, 0.6rem + 1.5vw, 1.8rem);
 		color: var(--ink-2);
 		font-weight: 400;
 		text-align: left;
 	}
 
-	.compare td {
-		width: 22%;
+	.group td {
+		width: 20%;
 		text-align: center;
 		color: var(--ink);
 		font-weight: 500;
 	}
 
-	.compare td:last-child {
+	.group td:last-child {
 		background: rgb(0 90 224 / 0.04);
 	}
 
-	.compare__group th {
-		padding-top: 2.2rem;
-		color: var(--ink) !important;
-		font-size: 1.25rem;
-		font-weight: 650 !important;
-		letter-spacing: -0.01em;
-		border-bottom-color: var(--ink-3);
+	.group tbody tr {
+		transition: background-color 0.15s ease;
 	}
 
-	/* Tick and dash marks, so the table reads without colour too. */
-	.yes,
-	.no {
-		display: inline-block;
+	.group tbody tr:hover {
+		background: rgb(245 248 253 / 0.8);
+	}
+
+	.group tr[hidden] {
+		display: none;
+	}
+
+	.val {
+		font-size: 0.95rem;
+	}
+
+	.mark {
+		display: inline-grid;
+		place-items: center;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 50%;
 		vertical-align: middle;
 	}
 
-	.yes {
-		width: 0.8rem;
-		height: 0.42rem;
-		border-left: 2.5px solid var(--green);
-		border-bottom: 2.5px solid var(--green);
-		transform: rotate(-45deg) translateY(-2px);
+	.mark--yes {
+		background: var(--green-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23109868' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5'/%3E%3C/svg%3E") center / 0.95rem no-repeat;
 	}
 
-	.no {
-		width: 0.8rem;
-		height: 2px;
-		background: #b7c2d3;
+	.mark--no {
+		background: #f1f4f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239aa8bf' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 8h6'/%3E%3C/svg%3E") center / 0.95rem no-repeat;
 	}
 
 	.more {
-		margin-top: 2rem;
+		margin-top: 1rem;
 		text-align: center;
 	}
 
-	@media (max-width: 640px) {
-		.compare {
+	/* ---------------- Responsive ---------------- */
+	@media (max-width: 980px) {
+		.fit {
+			grid-template-columns: 1fr;
+		}
+
+		/* Pinned to the bottom of the screen while the list is in view. */
+		.verdict {
+			position: sticky;
+			top: auto;
+			bottom: 0.75rem;
+			z-index: 5;
+			min-height: 0;
+			padding: 1.1rem 1.2rem;
+			box-shadow: 0 20px 50px -10px rgb(5 13 31 / 0.6);
+		}
+
+		.verdict > div {
+			gap: 0.6rem;
+		}
+
+		.verdict__kicker,
+		.verdict__empty p:last-child,
+		.verdict__free p:not(.verdict__title),
+		.verdict__list {
+			display: none;
+		}
+
+		.verdict__title {
+			font-size: 1.3rem;
+		}
+
+		.verdict .btn {
+			min-height: 2.6rem;
+			padding: 0 1.1rem;
 			font-size: 0.95rem;
 		}
+	}
 
-		.compare :is(th, td) {
-			padding: 0.75rem 0.5rem;
+	@media (max-width: 860px) {
+		.editions {
+			grid-template-columns: 1fr;
 		}
 
-		.compare thead th {
-			top: 4.75rem;
-			font-size: 1rem;
+		.editions__plus {
+			justify-self: center;
+		}
+
+		.filters__row {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.diff-switch {
+			align-self: flex-start;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.fit__needs {
+			grid-template-columns: 1fr;
+		}
+
+		/* Rows become small cards: label on top, Free and Premium below. */
+		.group thead {
+			display: none;
+		}
+
+		.group tbody tr {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			border-top: 1px solid var(--line);
+		}
+
+		.group tbody tr[hidden] {
+			display: none;
+		}
+
+		.group tbody th {
+			grid-column: 1 / -1;
+			padding: 0.9rem 1rem 0.3rem;
+			border: 0;
+			color: var(--ink);
+			font-weight: 500;
+		}
+
+		.group tbody td {
+			width: auto;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			padding: 0.5rem 1rem 0.9rem;
+			border: 0;
+			text-align: left;
+		}
+
+		.group td::before {
+			content: attr(data-col);
+			color: var(--ink-3);
+			font-size: 0.82rem;
+			font-weight: 600;
+		}
+
+		.group td:last-child {
+			background: none;
+		}
+
+		.group td:last-child::before {
+			color: var(--blue);
 		}
 	}
 </style>

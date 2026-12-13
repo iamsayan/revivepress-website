@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HeroFeed from '../components/HeroFeed.astro';
 import NetIcon from '../components/NetIcon.astro';
+import RulePlayground from '../components/RulePlayground.astro';
 import { NETWORKS } from '../data/networks';
 import { LINKS, PROOF, PLANS, REVIEWS } from '../data/site';
 
@@ -23,6 +24,9 @@ const runs = ['Mon, 9:00 am', 'Tue, 9:00 am', 'Wed, 9:00 am', 'Thu, 9:00 am', 'F
 const before = [32, 28, 35, 30, 26, 33, 29];
 const after = [58, 74, 88, 70, 81, 92, 77];
 const starter = PLANS[0];
+
+// Plugins and services RevivePress works with (from the plugin's own integrations).
+const works = ['WooCommerce', 'WPML', 'Polylang', 'Yoast SEO', 'Rank Math', 'SEOPress', 'All in One SEO', 'Google Search Console', 'IndexNow', 'Claude and ChatGPT via MCP'];
 ---
 
 <Base title="RevivePress: republish your best old WordPress posts automatically" description="RevivePress republishes your older WordPress posts on a schedule, shares them to 11 social networks, refreshes them with AI and shows the views each republish brought back.">
@@ -145,8 +149,22 @@ const starter = PLANS[0];
 			</ol>
 
 			<figure class="stage tilt">
-				<img src="/screens/rule-builder.png" alt="The rule builder: the Schedule card on the left and the list of upcoming runs on the right." width="1600" height="1333" loading="lazy" />
+				<img src="/screens/rule-builder.png" alt="The rule builder: the Schedule card on the left, and the Rule summary with the upcoming runs on the right." width="1600" height="1333" loading="lazy" />
 			</figure>
+		</div>
+	</section>
+
+	<!-- ============================== Playground ============================== -->
+	<section class="section play-wrap" aria-labelledby="play-title">
+		<div class="wrap">
+			<div class="section__head section__head--center">
+				<span class="chip"><span class="chip__dot" aria-hidden="true"></span>Try it here</span>
+				<h2 id="play-title">See your archive come back.</h2>
+				<p class="lede">Pick a schedule and the size of your archive. These are the real next runs in your time zone.</p>
+			</div>
+			<div class="reveal">
+				<RulePlayground />
+			</div>
 		</div>
 	</section>
 
@@ -273,6 +291,13 @@ const starter = PLANS[0];
 				</article>
 			</div>
 
+			<div class="works">
+				<p class="works__title">Works with</p>
+				<ul>
+					{works.map((w) => <li>{w}</li>)}
+				</ul>
+			</div>
+
 			<p class="bento__more"><a class="btn btn--ghost" href="/features/">See every feature</a></p>
 		</div>
 	</section>
@@ -377,6 +402,15 @@ const starter = PLANS[0];
 </Base>
 
 <script>
+	// Cards: a soft light follows the pointer.
+	document.querySelectorAll<HTMLElement>('.tile').forEach((tile) => {
+		tile.addEventListener('pointermove', (e) => {
+			const r = tile.getBoundingClientRect();
+			tile.style.setProperty('--px', `${e.clientX - r.left}px`);
+			tile.style.setProperty('--py', `${e.clientY - r.top}px`);
+		});
+	});
+
 	// Hero: the floating cards drift a little with the pointer.
 	const hero = document.querySelector<HTMLElement>('[data-hero]');
 	const scene = document.querySelector<HTMLElement>('[data-scene]');
@@ -1305,6 +1339,103 @@ const starter = PLANS[0];
 		}
 	}
 
+	.play-wrap {
+		padding-top: 0;
+	}
+
+	.works {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem 1.5rem;
+		margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+		padding: 1.6rem 1.5rem;
+		border: 1px dashed #c8d5ea;
+		border-radius: var(--radius-l);
+	}
+
+	.works__title {
+		color: var(--ink-3);
+		font-size: 0.95rem;
+	}
+
+	.works ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.works li {
+		padding: 0.4rem 0.9rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--ink);
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+
+	/* A light that follows the pointer across a card (set by the script). */
+	.tile::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: radial-gradient(320px circle at var(--px, 50%) var(--py, -40%), rgb(61 139 255 / 0.12), transparent 60%);
+		opacity: 0;
+		transition: opacity 0.3s ease;
+		pointer-events: none;
+	}
+
+	.tile--dark::after {
+		background: radial-gradient(320px circle at var(--px, 50%) var(--py, -40%), rgb(103 211 255 / 0.18), transparent 60%);
+	}
+
+	.tile:hover::after {
+		opacity: 1;
+	}
+
+	/* Glowing, slowly turning border around the hero blog. */
+	@property --spin {
+		syntax: '<angle>';
+		initial-value: 0deg;
+		inherits: false;
+	}
+
+	.scene__feed {
+		position: relative;
+	}
+
+	.scene__feed::before,
+	.scene__feed::after {
+		content: '';
+		position: absolute;
+		inset: -2px;
+		z-index: -1;
+		border-radius: calc(var(--radius-l) + 2px);
+		background: conic-gradient(from var(--spin), transparent 0 55%, var(--cyan) 70%, var(--sky) 80%, transparent 95%);
+		animation: spin-border 6s linear infinite;
+	}
+
+	/* The same light, blurred, as a glow behind the card. */
+	.scene__feed::after {
+		z-index: -2;
+		inset: -6px;
+		filter: blur(22px);
+		opacity: 0.75;
+	}
+
+	@keyframes spin-border {
+		to {
+			--spin: 360deg;
+		}
+	}
+
 	.bento__more {
 		margin-top: 2.5rem;
 		text-align: center;
@@ -1577,6 +1708,8 @@ const starter = PLANS[0];
 		.viz-rule__runs li,
 		.viz-cal .is-moving::after,
 		.viz-copy .is-draft,
+		.scene__feed::before,
+		.scene__feed::after,
 		.tilt {
 			animation: none !important;
 		}
