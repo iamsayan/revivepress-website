@@ -10,7 +10,10 @@
 import { CHECKOUT } from '../data/site';
 ---
 
-<div hidden data-checkout-config data-product={CHECKOUT.pluginId} data-plan={CHECKOUT.planId} data-key={CHECKOUT.publicKey}></div>
+<!-- The logo goes to Freemius as an absolute https address on the real
+     site: the checkout runs on https and loads the image itself, so a
+     relative or http address (localhost, previews) shows a broken image. -->
+<div hidden data-checkout-config data-product={CHECKOUT.pluginId} data-plan={CHECKOUT.planId} data-key={CHECKOUT.publicKey} data-image={new URL('/logo.png', Astro.site).href}></div>
 
 <script>
 	const cfg = document.querySelector<HTMLElement>('[data-checkout-config]')!.dataset;
@@ -70,7 +73,7 @@ import { CHECKOUT } from '../data/site';
 			product_id: cfg.product,
 			plan_id: plan,
 			public_key: cfg.key,
-			image: new URL('/logo.png', location.href).href,
+			image: cfg.image,
 			show_reviews: true,
 			show_refund_badge: true,
 		});
