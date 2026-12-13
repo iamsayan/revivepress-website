@@ -316,15 +316,16 @@ a.sr-only:focus {
 	position: sticky;
 	top: 0;
 	z-index: 50;
+	/* No backdrop-filter: the header sits over the hero's endless
+	   animations, and a blur there is redrawn every frame, which
+	   flickers in Safari and Chrome. A near-solid background looks the same. */
 	background: var(--night);
-	backdrop-filter: saturate(1.6) blur(16px);
-	-webkit-backdrop-filter: saturate(1.6) blur(16px);
 	border-bottom: 1px solid transparent;
 	transition: border-color 0.3s ease, background-color 0.3s ease;
 }
 
 .site-head.is-scrolled {
-	background: rgb(5 13 31 / 0.94);
+	background: rgb(5 13 31 / 0.98);
 	border-bottom-color: var(--line-dark);
 }
 
