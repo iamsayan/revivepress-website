@@ -118,38 +118,17 @@ const faq = [
 	</section>
 </Base>
 
-<script is:inline src="https://checkout.freemius.com/js/v1/" defer></script>
-
-<script define:vars={{ CHECKOUT }}>
+<script>
 	// Yearly / lifetime switch: show the matching prices, buttons and lines.
-	const plans = document.querySelector('[data-plans]');
-	const radios = document.querySelectorAll('[data-cycle]');
-	const apply = (cycle) => {
+	// The checkout overlay itself is sitewide (components/Checkout.astro).
+	const plans = document.querySelector<HTMLElement>('[data-plans]')!;
+	const apply = (cycle: string) => {
 		plans.dataset.cycleCurrent = cycle;
-		document.querySelectorAll('[data-show]').forEach((el) => {
+		document.querySelectorAll<HTMLElement>('[data-show]').forEach((el) => {
 			el.hidden = el.dataset.show !== cycle;
 		});
 	};
-	radios.forEach((r) => r.addEventListener('change', () => r.checked && apply(r.value)));
-
-	// With Freemius' script loaded, open the checkout over the page.
-	// Without it the buttons are plain links to the same checkout.
-	document.addEventListener('click', (event) => {
-		const link = event.target.closest('[data-buy]');
-		if (!link || !window.FS || !window.FS.Checkout) return;
-		event.preventDefault();
-		const handler = new window.FS.Checkout({
-			product_id: CHECKOUT.pluginId,
-			plan_id: CHECKOUT.planId,
-			public_key: CHECKOUT.publicKey,
-			image: new URL('/logo.png', location.href).href,
-		});
-		handler.open({
-			name: 'RevivePress',
-			licenses: Number(link.dataset.sites),
-			billing_cycle: plans.dataset.cycleCurrent,
-		});
-	});
+	document.querySelectorAll<HTMLInputElement>('[data-cycle]').forEach((r) => r.addEventListener('change', () => r.checked && apply(r.value)));
 </script>
 
 

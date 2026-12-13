@@ -6,6 +6,7 @@
 import '@fontsource-variable/outfit';
 import '../styles/global.css';
 import { LINKS } from '../data/site';
+import Checkout from '../components/Checkout.astro';
 
 interface Props {
 	title: string;
@@ -22,7 +23,7 @@ const nav = [
 	{ href: '/pricing/', label: 'Pricing' },
 	{ href: '/free-vs-premium/', label: 'Free vs Premium' },
 	{ href: LINKS.docs, label: 'Docs' },
-	{ href: LINKS.account, label: 'My Account' },
+	{ href: LINKS.accountPage, label: 'My Account' },
 ];
 ---
 
@@ -109,7 +110,7 @@ const nav = [
 					<div>
 						<h2>Company</h2>
 						<ul>
-							<li><a href={LINKS.account}>My Account</a></li>
+							<li><a href={LINKS.accountPage}>My Account</a></li>
 							<li><a href={LINKS.ideas}>Feature requests</a></li>
 							<li><a href={LINKS.affiliate}>Affiliate program</a></li>
 							<li><a href={LINKS.terms}>Terms of service</a></li>
@@ -125,6 +126,8 @@ const nav = [
 				</div>
 			</div>
 		</footer>
+
+		<Checkout />
 
 		<script>
 			// Mobile menu and the header's hairline once the page scrolls.

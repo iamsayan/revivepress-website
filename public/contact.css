@@ -1,0 +1,13 @@
+/* RevivePress contact form inside the plugin (Freemius' contact page). */
+#pframe,
+#fs_promo_tab {
+	display: none !important;
+}
+
+.message footer button.primary.large.button-primary {
+	border-color: #005ae0 !important;
+	border-radius: 999px !important;
+	background: #005ae0 !important;
+	box-shadow: none !important;
+	color: #fff !important;
+}

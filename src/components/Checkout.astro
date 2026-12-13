@@ -1,0 +1,84 @@
+---
+/**
+ * Freemius checkout over the page, for every checkout link on the site.
+ *
+ * Links stay plain links to checkout.freemius.com (they work without
+ * JavaScript and before the script loads). Once Freemius' script is ready,
+ * a click opens the same checkout as an overlay instead, reading the plan,
+ * license count, billing cycle and trial from the link itself.
+ */
+import { CHECKOUT } from '../data/site';
+---
+
+<div hidden data-checkout-config data-product={CHECKOUT.pluginId} data-plan={CHECKOUT.planId} data-key={CHECKOUT.publicKey}></div>
+
+<script>
+	const cfg = document.querySelector<HTMLElement>('[data-checkout-config]')!.dataset;
+	const SELECTOR = 'a[href^="https://checkout.freemius.com/"]';
+	const w = window as any;
+
+	// Load Freemius' script only on pages with a checkout link, after the
+	// page itself has finished loading.
+	const load = () => {
+		const script = document.createElement('script');
+		script.src = 'https://checkout.freemius.com/js/v1/';
+		script.async = true;
+		document.head.appendChild(script);
+	};
+	if (document.querySelector(SELECTOR)) {
+		const idle = w.requestIdleCallback || ((fn: () => void) => setTimeout(fn, 1200));
+		if (document.readyState === 'complete') idle(load);
+		else window.addEventListener('load', () => idle(load), { once: true });
+	}
+
+	// Purchase tracking for whichever analytics the site loads (GA4 through
+	// gtag, Meta Pixel through fbq). Nothing is sent when neither exists.
+	const track = (response: any) => {
+		const p = response && response.purchase;
+		if (!p) return;
+		const isTrial = p.trial_ends != null;
+		const isSubscription = p.initial_amount != null;
+		const value = isTrial ? 0 : Number(isSubscription ? p.initial_amount : p.gross) || 0;
+		const currency = String(p.currency || 'usd').toUpperCase();
+
+		if (typeof w.gtag === 'function') {
+			w.gtag('event', isTrial ? 'start_trial' : 'purchase', {
+				transaction_id: String(p.id),
+				value,
+				currency,
+				items: [{ item_id: String(p.plan_id), item_name: 'RevivePress Premium', item_category: 'Plugin', price: value, quantity: 1 }],
+			});
+		}
+		if (typeof w.fbq === 'function') {
+			w.fbq('track', isTrial ? 'StartTrial' : 'Purchase', { currency, value });
+		}
+	};
+
+	document.addEventListener('click', (event) => {
+		const link = (event.target as Element).closest<HTMLAnchorElement>(SELECTOR);
+		if (!link || !w.FS || !w.FS.Checkout) return;
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+
+		const url = new URL(link.href);
+		const plan = url.pathname.match(/\/plan\/(\d+)/)?.[1] || cfg.plan;
+		const licenses = url.pathname.match(/\/licenses\/(\d+)/)?.[1];
+		const cycle = url.searchParams.get('billing_cycle');
+		const trial = url.searchParams.get('trial');
+
+		event.preventDefault();
+		const handler = new w.FS.Checkout({
+			product_id: cfg.product,
+			plan_id: plan,
+			public_key: cfg.key,
+			image: new URL('/logo.png', location.href).href,
+			show_reviews: true,
+			show_refund_badge: true,
+		});
+
+		const options: Record<string, unknown> = { name: 'RevivePress', purchaseCompleted: track };
+		if (licenses) options.licenses = Number(licenses);
+		if (cycle) options.billing_cycle = cycle;
+		if (trial) options.trial = trial;
+		handler.open(options);
+	});
+</script>

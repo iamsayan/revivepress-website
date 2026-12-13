@@ -8,7 +8,9 @@ export const LINKS = {
 	free: 'https://wordpress.org/plugins/wp-auto-republish/',
 	docs: 'https://docs.wprevivepress.com/',
 	freeVsPremiumDocs: 'https://docs.wprevivepress.com/getting-started/free-vs-premium/',
+	/** The portal on Freemius' own site: the fallback when /account/ cannot embed it. */
 	account: 'https://users.freemius.com/store/523?public_key=pk_90179057504ea843f10a6c043caa2',
+	accountPage: '/account/',
 	trial: 'https://checkout.freemius.com/mode/dialog/plugin/5789/plan/9470/?trial=free',
 	demo: 'https://api.wprevivepress.com/premium-demo',
 	support: 'https://help.wprevivepress.com/index.php?a=add',
@@ -17,6 +19,23 @@ export const LINKS = {
 	changelog: 'https://docs.wprevivepress.com/help/changelog/',
 	affiliate: 'https://wprevivepress.com/affiliate-program/',
 	terms: 'https://wprevivepress.com/terms-of-service/',
+};
+
+/**
+ * Customer portal embedded on /account/ (Freemius' dashboard.js).
+ *
+ * Freemius also loads four stylesheets from this site by URL, so keep their
+ * names and place (public/, served from the root, as on the old site):
+ * /freemius.css (portal), /custom-fs-checkout.css, /custom-fs-pricing.css
+ * and /contact.css (the plugin's pricing and contact pages).
+ */
+export const PORTAL = {
+	storeId: '523',
+	productId: '5789',
+	publicKey: 'pk_90179057504ea843f10a6c043caa2',
+	/** Must match the dashboard URL set in Freemius: the portal refuses to
+	 * talk to any other page, so previews and localhost get the link. */
+	pageUrl: 'https://wprevivepress.com/account/',
 };
 
 export const CHECKOUT = {

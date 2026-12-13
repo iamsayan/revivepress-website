@@ -1,0 +1,267 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS, PORTAL } from '../data/site';
+---
+
+<Base title="My Account" description="Sign in to download RevivePress Premium, manage your licenses and sites, and get your invoices.">
+	<section class="night page-hero account-hero">
+		<div class="wrap page-hero__inner">
+			<h1 class="glow-text">My Account</h1>
+			<p class="lede">Download RevivePress Premium, see your license keys and sites, update your payment method and get your invoices.</p>
+		</div>
+	</section>
+
+	<section class="account" aria-label="Customer portal">
+		<div class="wrap">
+			<!-- Freemius' portal is a page on users.freemius.com in an iframe; it
+			     is inserted after this anchor. data-state follows the sign-in. -->
+			<div class="account__card" data-portal data-state="loading" data-store={PORTAL.storeId} data-product={PORTAL.productId} data-key={PORTAL.publicKey} data-page={PORTAL.pageUrl}>
+				<div id="fs_dashboard_anchor" hidden></div>
+
+				<div class="account__wait" data-portal-wait>
+					<span class="spin" aria-hidden="true"></span>
+					<p>Loading your account…</p>
+				</div>
+
+				<div class="account__fallback" data-portal-fallback hidden>
+					<p data-portal-reason><strong>Your account could not load here.</strong> A browser extension or a privacy setting may be blocking it.</p>
+					<a class="btn btn--primary" href={LINKS.account}>Open your account on Freemius</a>
+				</div>
+
+				<noscript>
+					<div class="account__fallback">
+						<p><strong>Your account needs JavaScript on this page.</strong></p>
+						<a class="btn btn--primary" href={LINKS.account}>Open your account on Freemius</a>
+					</div>
+				</noscript>
+			</div>
+
+			<ul class="account__help" role="list">
+				<li>
+					<strong>Can't sign in?</strong>
+					Use the email address you bought with, or choose "Forgot password" on the sign-in form.
+				</li>
+				<li>
+					<strong>Where is the Premium download?</strong>
+					After you sign in, open Downloads. Install it like any plugin, then activate your license.
+				</li>
+				<li>
+					<strong>Still stuck?</strong>
+					<a href={LINKS.support}>Submit a ticket</a> and we'll help.
+				</li>
+			</ul>
+		</div>
+	</section>
+</Base>
+
+<script>
+	// Freemius' customer portal, embedded. Payments, logins and licenses all
+	// stay on Freemius' side; this page only hosts the frame. Its script
+	// expects a global jQuery (the old WordPress site always had one), so
+	// it gets this page's bundled copy.
+	import jQuery from 'jquery';
+
+	const w = window as any;
+	const card = document.querySelector<HTMLElement>('[data-portal]')!;
+	const wait = card.querySelector<HTMLElement>('[data-portal-wait]')!;
+	const fallback = card.querySelector<HTMLElement>('[data-portal-fallback]')!;
+	const reason = card.querySelector<HTMLElement>('[data-portal-reason]');
+	const { store, product, key, page } = card.dataset;
+
+	const fail = () => {
+		card.dataset.state = 'failed';
+		wait.hidden = true;
+		fallback.hidden = false;
+		document.getElementById('fs_dashboard_container')?.remove();
+	};
+
+	const setState = (state: 'in' | 'out') => {
+		card.dataset.state = state;
+		wait.hidden = true;
+	};
+
+	const open = () => {
+		if (!w.FS || !w.FS.Members) return fail();
+		// If the portal never says it loaded, offer the direct link.
+		const timer = window.setTimeout(fail, 20000);
+		try {
+			w.FS.Members.configure({ public_key: key, store_id: store, product_id: product }).open({
+				afterLoad() {
+					clearTimeout(timer);
+					w.FS.Members.getUser((user: unknown) => setState(user ? 'in' : 'out'));
+				},
+				afterLogin() {
+					setState('in');
+				},
+				afterLogout() {
+					setState('out');
+				},
+			});
+		} catch (e) {
+			clearTimeout(timer);
+			fail();
+		}
+	};
+
+	// Freemius only talks to the dashboard URL set in its settings. On any
+	// other address (a preview, localhost) the frame would stay blank.
+	if (!page || new URL(page).origin !== location.origin) {
+		if (reason) reason.textContent = 'The account portal opens inside this page only on wprevivepress.com.';
+		fail();
+	} else {
+		w.jQuery = w.jQuery || jQuery;
+		const script = document.createElement('script');
+		script.src = 'https://users.freemius.com/dashboard.js';
+		script.async = true;
+		script.onerror = fail;
+		script.onload = open;
+		document.head.appendChild(script);
+	}
+</script>
+
+<style>
+	.account-hero {
+		padding-bottom: clamp(7rem, 5rem + 6vw, 9.5rem);
+	}
+
+	.account {
+		position: relative;
+		z-index: 2;
+		margin-top: clamp(-6.5rem, -4rem - 4vw, -4.5rem);
+		padding-bottom: clamp(4rem, 3rem + 4vw, 6rem);
+	}
+
+	/* The portal sits in a white card lifted over the hero, so it reads as
+	   part of the site. Signed out it is a narrow sign-in form; signed in
+	   it gets the room of a dashboard and scrolls inside the frame. */
+	.account__card {
+		position: relative;
+		max-width: 100%;
+		margin-inline: auto;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
+		background: #fff;
+		box-shadow: var(--shadow-screen);
+		transition: max-width 0.35s var(--ease-out);
+	}
+
+	.account__card[data-state='loading'],
+	.account__card[data-state='out'] {
+		max-width: 34rem;
+	}
+
+	.account__card[data-state='failed'] {
+		max-width: 40rem;
+	}
+
+	/* Freemius builds this container and its iframe; they are not in Astro's
+	   scope. The script pins the iframe absolutely at 100% height. */
+	.account__card :global(#fs_dashboard_container) {
+		position: relative;
+		height: 36rem;
+	}
+
+	.account__card[data-state='in'] :global(#fs_dashboard_container) {
+		height: max(44rem, calc(100vh - 9rem));
+	}
+
+	.account__card[data-state='failed'] :global(#fs_dashboard_container) {
+		display: none;
+	}
+
+	/* Freemius' own loader is a dark overlay with a GIF; ours shows instead. */
+	.account__card :global([id^='loader_']) {
+		display: none !important;
+	}
+
+	.account__wait {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 1rem;
+		color: var(--ink-3);
+	}
+
+	.account__wait[hidden],
+	.account__fallback[hidden] {
+		display: none;
+	}
+
+	.account__wait p {
+		margin: 0;
+	}
+
+	.spin {
+		width: 2rem;
+		height: 2rem;
+		border: 3px solid var(--blue-soft);
+		border-top-color: var(--blue);
+		border-radius: 50%;
+		animation: spin 0.9s linear infinite;
+	}
+
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.spin {
+			animation-duration: 2s;
+		}
+	}
+
+	.account__fallback {
+		display: grid;
+		justify-items: start;
+		gap: 1.1rem;
+		padding: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+		color: var(--ink-2);
+	}
+
+	.account__fallback p {
+		margin: 0;
+	}
+
+	.account__fallback strong {
+		color: var(--ink);
+	}
+
+	.account__help {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem 2rem;
+		max-width: 62rem;
+		margin: clamp(2.5rem, 2rem + 2vw, 3.5rem) auto 0;
+		padding: 0;
+		list-style: none;
+		color: var(--ink-2);
+		font-size: 0.98rem;
+		line-height: 1.5;
+	}
+
+	.account__help strong {
+		display: block;
+		margin-bottom: 0.25rem;
+		color: var(--ink);
+	}
+
+	@media (max-width: 760px) {
+		.account__help {
+			grid-template-columns: 1fr;
+		}
+
+		.account__card :global(#fs_dashboard_container) {
+			height: 38rem;
+		}
+
+		.account__card[data-state='in'] :global(#fs_dashboard_container) {
+			height: calc(100vh - 7rem);
+		}
+	}
+</style>
