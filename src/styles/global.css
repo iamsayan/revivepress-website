@@ -236,7 +236,6 @@ a.sr-only:focus {
 	border-color: rgb(255 255 255 / 0.18);
 	background: rgb(255 255 255 / 0.06);
 	color: #fff;
-	backdrop-filter: blur(10px);
 }
 
 .btn--glass:hover,
@@ -292,7 +291,6 @@ a.sr-only:focus {
 	border: 1px solid rgb(255 255 255 / 0.14);
 	background: rgb(255 255 255 / 0.06);
 	color: #d7e4ff;
-	backdrop-filter: blur(8px);
 }
 
 .chip--dark:hover {
@@ -467,8 +465,10 @@ a.sr-only:focus {
 		radial-gradient(40% 45% at 72% 18%, rgb(61 139 255 / 0.45), transparent 70%),
 		radial-gradient(30% 35% at 18% 8%, rgb(103 211 255 / 0.2), transparent 70%),
 		radial-gradient(45% 40% at 50% 100%, rgb(0 90 224 / 0.35), transparent 70%);
-	filter: blur(10px);
+	/* No filter: blur here. The gradients are already soft, and a blurred,
+	   moving layer this size repaints every frame and flickers on scroll. */
 	animation: aurora 18s ease-in-out infinite alternate;
+	will-change: transform;
 }
 
 .night::after {

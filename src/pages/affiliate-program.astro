@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS } from '../data/site';
+
+// The terms of the program as they stood on the old site.
+const terms = [
+	{ value: '25%', label: 'of every sale you refer', text: 'On every Premium plan, yearly and lifetime.' },
+	{ value: '30 days', label: 'to buy', text: 'A visitor who buys within 30 days of clicking your link counts as your sale.' },
+	{ value: '$100', label: 'minimum payout', text: 'Paid by PayPal on the 10th of each month, less PayPal’s fees.' },
+];
+
+const subject = 'Affiliate application';
+const body = [
+	'Full name:',
+	'Website:',
+	'PayPal email for payouts:',
+	'How you will promote RevivePress:',
+	'',
+].join('\n');
+const apply = `mailto:${LINKS.supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+const faq = [
+	{ q: 'Do I need to use RevivePress myself?', a: 'No, but it is easier to recommend a plugin you know. The free version is a good place to start.' },
+	{ q: 'How long does approval take?', a: 'We review applications on business days and reply by email, usually the next business day. The approval email has the link to your affiliate dashboard.' },
+	{ q: 'Where do I see my referrals and earnings?', a: 'In your affiliate dashboard. Sign in with the email address you applied with.' },
+	{ q: 'Can I promote coupons or list RevivePress on coupon sites?', a: 'No. Coupon sites and coupon codes are not allowed in the program.' },
+];
+---
+
+<Base title="Affiliate program" description="Earn 25% of every RevivePress Premium sale you refer, with a 30-day cookie and monthly PayPal payouts.">
+	<section class="night page-hero">
+		<div class="wrap page-hero__inner">
+			<h1 class="glow-text">Recommend RevivePress,<br /> earn 25%.</h1>
+			<p class="lede">If your readers run WordPress sites, share your link. You earn a quarter of every Premium plan they buy.</p>
+			<div class="actions">
+				<a class="btn btn--light btn--lg" href={apply}>Apply by email</a>
+				<a class="btn btn--glass btn--lg" href={LINKS.affiliateLogin}>Affiliate sign-in</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="terms-title">
+		<div class="wrap">
+			<div class="section__head">
+				<h2 id="terms-title">How the program works</h2>
+			</div>
+			<dl class="aff-terms">
+				{terms.map((t) => (
+					<div class="aff-terms__item">
+						<dt><span class="aff-terms__value">{t.value}</span> {t.label}</dt>
+						<dd>{t.text}</dd>
+					</div>
+				))}
+			</dl>
+
+			<div class="aff-apply">
+				<h3>Applying</h3>
+				<p>Click <strong>Apply by email</strong>. Your email app opens a message to {LINKS.supportEmail} with four lines to fill in: your name, your website, the PayPal address for payouts and how you will promote RevivePress.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="section section--paper" aria-labelledby="faq-title">
+		<div class="wrap aff-faq">
+			<h2 id="faq-title">Questions</h2>
+			<div class="aff-faq__list">
+				{faq.map((item) => (
+					<details>
+						<summary>{item.q}</summary>
+						<p>{item.a}</p>
+					</details>
+				))}
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.page-hero .actions {
+		justify-content: center;
+	}
+
+	.aff-terms {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.25rem;
+		margin: 0;
+	}
+
+	.aff-terms__item {
+		display: grid;
+		gap: 0.6rem;
+		align-content: start;
+		padding: 1.8rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
+	}
+
+	.aff-terms dt {
+		color: var(--ink);
+		font-weight: 500;
+	}
+
+	.aff-terms__value {
+		display: block;
+		color: var(--blue);
+		font-size: clamp(2.2rem, 1.8rem + 1.5vw, 3rem);
+		font-weight: 650;
+		line-height: 1.1;
+	}
+
+	.aff-terms dd {
+		margin: 0;
+		color: var(--ink-2);
+	}
+
+	.aff-apply {
+		max-width: 44rem;
+		margin-top: 3rem;
+	}
+
+	.aff-apply h3 {
+		margin-bottom: 0.5rem;
+	}
+
+	.aff-faq {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: 2rem 4rem;
+		align-items: start;
+	}
+
+	.aff-faq__list {
+		display: grid;
+		gap: 0.7rem;
+	}
+
+	.aff-faq details {
+		padding: 1.1rem 1.3rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-m);
+		background: #fff;
+	}
+
+	.aff-faq summary {
+		cursor: pointer;
+		font-weight: 550;
+	}
+
+	.aff-faq details p {
+		margin: 0.7rem 0 0;
+	}
+
+	@media (max-width: 52rem) {
+		.aff-terms,
+		.aff-faq {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

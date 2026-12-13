@@ -15,10 +15,14 @@ export const LINKS = {
 	demo: 'https://api.wprevivepress.com/premium-demo',
 	support: 'https://help.wprevivepress.com/index.php?a=add',
 	supportEmail: 'support@wprevivepress.com',
-	ideas: 'https://app.loopedin.io/revivepress#/ideas',
+	/** The public roadmap. Its Ideas tab is off on LoopedIn, so link the board itself. */
+	ideas: 'https://app.loopedin.io/revivepress#/roadmap',
 	changelog: 'https://docs.wprevivepress.com/help/changelog/',
-	affiliate: 'https://wprevivepress.com/affiliate-program/',
-	terms: 'https://wprevivepress.com/terms-of-service/',
+	affiliate: '/affiliate-program/',
+	/** Where existing affiliates see their stats and payouts (Freemius sign-in). */
+	affiliateLogin: 'https://users.freemius.com/store/523/affiliation',
+	/** The old site's Terms of service page is gone; the docs hold the licensing terms. */
+	terms: 'https://docs.wprevivepress.com/account/licensing-terms/',
 };
 
 /**

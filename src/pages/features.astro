@@ -355,7 +355,6 @@ const firstShot = (area: Area) => area.items.find((item) => item.shot)?.shot ?? 
 		background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
 		color: var(--on-dark);
 		text-decoration: none;
-		backdrop-filter: blur(10px);
 		transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.25s var(--ease-out);
 	}
 
@@ -411,9 +410,9 @@ const firstShot = (area: Area) => area.items.find((item) => item.shot)?.shot ?? 
 		top: 4.75rem;
 		z-index: 40;
 		border-bottom: 1px solid var(--line);
-		background: rgb(255 255 255 / 0.88);
-		backdrop-filter: saturate(1.5) blur(14px);
-		-webkit-backdrop-filter: saturate(1.5) blur(14px);
+		/* Solid, not frosted: a blur on a sticky bar is redrawn on every
+		   scroll frame and flickers. */
+		background: rgb(255 255 255 / 0.97);
 	}
 
 	.subnav__row {
