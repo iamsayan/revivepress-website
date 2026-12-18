@@ -20,7 +20,6 @@ export const ANALYTICS = {
 
 export const LINKS = {
 	free: 'https://wordpress.org/plugins/wp-auto-republish/',
-	freeReviews: 'https://wordpress.org/support/plugin/wp-auto-republish/reviews/',
 	github: 'https://github.com/iamsayan/wp-auto-republish',
 	docs: '/docs/',
 	freeVsPremiumDocs: '/docs/getting-started/free-vs-premium/',
@@ -73,15 +72,6 @@ export const CHECKOUT = {
 	publicKey: 'pk_94e7891c5190ae1f9af5110b0f6eb',
 };
 
-/**
- * Sites using RevivePress (free and Premium together). Check before publishing:
- * WordPress.org alone lists the free version's active installs. The rating
- * and review count come from WordPress.org at build time (wporg.ts).
- */
-export const PROOF = {
-	sites: '8,000',
-};
-
 export type Plan = {
 	name: string;
 	sites: number;
@@ -118,7 +108,11 @@ export const PLANS: Plan[] = [
 	},
 ];
 
-export const REVIEWS = [
+/**
+ * Hand-picked five-star reviews from WordPress.org, shown on the home page
+ * after any newer ones the build finds there (data/reviews.ts).
+ */
+export const REVIEWS: { name: string; text: string; title?: string; date?: string }[] = [
 	{
 		name: 'Clara Bush',
 		text: 'This plugin has allowed me to bring forward, revise, and refresh older blog posts, saving me much time.',

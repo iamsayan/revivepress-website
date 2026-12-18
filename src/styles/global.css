@@ -213,86 +213,95 @@ a:hover {
 	color: var(--ink);
 }
 
-.site-foot__grid {
+.site-foot__top {
 	display: grid;
-	grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
-	gap: clamp(2.5rem, 6vw, 6rem);
+	grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+	align-items: center;
+	gap: 2.5rem clamp(2.5rem, 6vw, 6rem);
+	padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
 }
 
 .site-foot__about > p {
-	max-width: 21rem;
-	margin: 1rem 0 0;
+	max-width: 24rem;
+	margin: 1.1rem 0 0;
 	color: var(--ink-2);
-	line-height: 1.55;
+	font-size: 1.125rem;
+	line-height: 1.5;
 }
 
-/* The free plugin's WordPress.org facts. */
-.site-foot .wporg {
+/* "What's new": the latest release, from the docs changelog. */
+.site-foot .release {
 	display: grid;
-	gap: 0.7rem;
-	margin-top: 1.75rem;
-	padding: 1rem 1.1rem;
+	gap: 0.55rem;
+	padding: 1.05rem 1.15rem 1rem;
 	border: 1px solid var(--line);
 	border-radius: var(--r-sm);
 	background: rgba(255, 255, 255, 0.025);
+	color: var(--ink-3);
 	transition: border-color 0.15s, background-color 0.15s;
 }
 
-.site-foot .wporg:hover {
+.site-foot .release:hover {
 	border-color: var(--line-2);
 	background: rgba(255, 255, 255, 0.04);
+	color: var(--ink-3);
 }
 
-.wporg__rating {
+.release__top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	font-size: 0.8rem;
+}
+
+.release__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	color: var(--brand-text);
+	font-weight: 560;
+}
+
+.release__dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #3ddc97;
+	box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.18);
+}
+
+.release strong {
+	color: var(--ink);
+	font-size: 1.05rem;
+	font-weight: 600;
+}
+
+.release__summary {
+	color: var(--ink-2);
+	font-size: 0.875rem;
+	line-height: 1.55;
+}
+
+.release__foot {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.35rem 0.6rem;
-}
-
-.wporg__stars {
-	position: relative;
-	display: block;
-	width: 90px;
-	height: 18px;
-	flex: none;
-}
-
-.wporg__stars svg {
-	display: block;
-	width: 90px;
-	height: 18px;
-	fill: rgba(255, 255, 255, 0.14);
-}
-
-.wporg__fill {
-	position: absolute;
-	inset: 0 auto 0 0;
-	overflow: hidden;
-}
-
-.wporg__fill svg {
-	fill: #f6b93b;
-}
-
-.wporg__rating strong {
-	color: var(--ink);
-	font-size: 1rem;
-	font-weight: 620;
-}
-
-.wporg__count {
-	color: var(--ink-2);
-	font-size: 0.875rem;
-}
-
-.wporg__facts {
-	display: grid;
-	gap: 0.15rem;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+	margin-top: 0.3rem;
 	padding-top: 0.7rem;
 	border-top: 1px solid var(--line);
-	font-size: 0.8125rem;
-	line-height: 1.5;
+	font-size: 0.8rem;
+}
+
+.release__more {
+	color: var(--ink);
+	font-weight: 540;
+}
+
+.release:hover .release__more {
+	color: var(--brand-text);
 }
 
 .site-foot__social {
@@ -321,7 +330,9 @@ a:hover {
 .site-foot__links {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 2rem;
+	gap: 2.25rem 2rem;
+	padding-top: clamp(2.5rem, 5vw, 3.5rem);
+	border-top: 1px solid var(--line);
 }
 
 .site-foot h2 {
@@ -388,34 +399,18 @@ a:hover {
 	opacity: 0.8;
 }
 
-@media (max-width: 1000px) {
-	.site-foot__grid {
+@media (max-width: 860px) {
+	.site-foot__top {
 		grid-template-columns: 1fr;
-	}
-
-	.site-foot__about {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-		column-gap: 2.5rem;
 		align-items: start;
 	}
 
-	.site-foot__about > .wporg {
-		grid-column: 2;
-		grid-row: 1 / span 3;
-		margin-top: 0;
+	.site-foot .release {
+		max-width: 34rem;
 	}
 }
 
 @media (max-width: 720px) {
-	.site-foot__about {
-		display: block;
-	}
-
-	.site-foot__about > .wporg {
-		margin-top: 1.5rem;
-	}
-
 	.site-foot__links {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 2.25rem 1.5rem;

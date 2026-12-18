@@ -1,0 +1,48 @@
+---
+/**
+ * A row of five stars filled to `rating` (out of 5), e.g. 4.6 fills four and
+ * most of the fifth. Announced to screen readers as "Rated 4.6 out of 5".
+ */
+type Props = { rating: number | string; size?: number; class?: string };
+
+const { rating, size = 18, class: className } = Astro.props;
+const value = Number(rating);
+const fill = `${Math.max(0, Math.min(5, value)) * 20}%`;
+const star = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.3 1.3-6.5-4.9-4.6 6.6-.8z';
+const row = [0, 1, 2, 3, 4];
+---
+
+<span class:list={['stars', className]} role="img" aria-label={`Rated ${value} out of 5`} style={`--stars-h: ${size}px`}>
+	<svg viewBox="0 0 120 24" aria-hidden="true">{row.map((i) => <path d={star} transform={`translate(${i * 24} 0)`} />)}</svg>
+	<span class="stars__fill" style={`width: ${fill}`}>
+		<svg viewBox="0 0 120 24" aria-hidden="true">{row.map((i) => <path d={star} transform={`translate(${i * 24} 0)`} />)}</svg>
+	</span>
+</span>
+
+<style>
+	.stars {
+		position: relative;
+		display: inline-block;
+		flex: none;
+		width: calc(var(--stars-h) * 5);
+		height: var(--stars-h);
+		vertical-align: middle;
+	}
+
+	.stars svg {
+		display: block;
+		width: calc(var(--stars-h) * 5);
+		height: var(--stars-h);
+		fill: rgba(255, 255, 255, 0.14);
+	}
+
+	.stars__fill {
+		position: absolute;
+		inset: 0 auto 0 0;
+		overflow: hidden;
+	}
+
+	.stars__fill svg {
+		fill: #f6b93b;
+	}
+</style>
