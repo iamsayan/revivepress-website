@@ -3,19 +3,19 @@ import Base from '../layouts/Base.astro';
 import { LINKS, PORTAL } from '../data/site';
 ---
 
-<Base title="My Account" description="Sign in to download RevivePress Premium, manage your licenses and sites, and get your invoices.">
-	<section class="night page-hero account-hero">
-		<div class="wrap page-hero__inner">
-			<h1 class="glow-text">My Account</h1>
+<Base title="My account" description="Sign in to download RevivePress Premium, manage your licenses and sites, and get your invoices.">
+	<section class="page-hero account-hero">
+		<div class="wrap">
+			<h1>My account</h1>
 			<p class="lede">Download RevivePress Premium, see your license keys and sites, update your payment method and get your invoices.</p>
 		</div>
 	</section>
 
-	<section class="account" aria-label="Customer portal">
+	<section class="account hero-follow" aria-label="Customer portal">
 		<div class="wrap">
 			<!-- Freemius' portal is a page on users.freemius.com in an iframe; it
 			     is inserted after this anchor. data-state follows the sign-in. -->
-			<div class="account__card" data-portal data-state="loading" data-store={PORTAL.storeId} data-product={PORTAL.productId} data-key={PORTAL.publicKey} data-page={PORTAL.pageUrl}>
+			<div class="account__card theme-light" data-portal data-state="loading" data-store={PORTAL.storeId} data-product={PORTAL.productId} data-key={PORTAL.publicKey} data-page={PORTAL.pageUrl}>
 				<div id="fs_dashboard_anchor" hidden></div>
 
 				<div class="account__wait" data-portal-wait>
@@ -38,16 +38,20 @@ import { LINKS, PORTAL } from '../data/site';
 
 			<ul class="account__help" role="list">
 				<li>
-					<strong>Can't sign in?</strong>
-					Use the email address you bought with, or choose "Forgot password" on the sign-in form.
+					<h2>Can’t sign in?</h2>
+					<p>Use the email address you bought with, or choose “Forgot password” on the sign-in form.</p>
 				</li>
 				<li>
-					<strong>Where is the Premium download?</strong>
-					After you sign in, open Downloads. Install it like any plugin, then activate your license.
+					<h2>Where is the Premium download?</h2>
+					<p>After you sign in, open Downloads. Install it like any plugin, then <a href="/docs/account/activate-your-license/">activate your license</a>.</p>
 				</li>
 				<li>
-					<strong>Still stuck?</strong>
-					<a href={LINKS.support}>Submit a ticket</a> and we'll help.
+					<h2>Want a refund or to cancel?</h2>
+					<p>Purchases come with a 7-day money-back guarantee, and you can cancel a subscription here at any time so it does not renew. See the <a href="/docs/account/refund-policy/">refund policy</a>.</p>
+				</li>
+				<li>
+					<h2>Still stuck?</h2>
+					<p><a href={LINKS.support}>Submit a ticket</a> and we’ll help.</p>
 				</li>
 			</ul>
 		</div>
@@ -120,30 +124,19 @@ import { LINKS, PORTAL } from '../data/site';
 </script>
 
 <style>
-	.account-hero {
-		padding-bottom: clamp(7rem, 5rem + 6vw, 9.5rem);
-	}
-
-	.account {
-		position: relative;
-		z-index: 2;
-		margin-top: clamp(-6.5rem, -4rem - 4vw, -4.5rem);
-		padding-bottom: clamp(4rem, 3rem + 4vw, 6rem);
-	}
-
-	/* The portal sits in a white card lifted over the hero, so it reads as
-	   part of the site. Signed out it is a narrow sign-in form; signed in
-	   it gets the room of a dashboard and scrolls inside the frame. */
+	/* The portal is light (Freemius draws it), so its card keeps the light theme. It sits in a white card, centred under the heading. Signed out
+	   it is a narrow sign-in form; signed in it gets the room of a
+	   dashboard and scrolls inside the frame. */
 	.account__card {
 		position: relative;
 		max-width: 100%;
 		margin-inline: auto;
 		overflow: hidden;
 		border: 1px solid var(--line);
-		border-radius: var(--radius-l);
+		border-radius: var(--r-lg);
 		background: #fff;
-		box-shadow: var(--shadow-screen);
-		transition: max-width 0.35s var(--ease-out);
+		box-shadow: var(--shadow-lg);
+		transition: max-width 0.35s var(--ease);
 	}
 
 	.account__card[data-state='loading'],
@@ -191,15 +184,11 @@ import { LINKS, PORTAL } from '../data/site';
 		display: none;
 	}
 
-	.account__wait p {
-		margin: 0;
-	}
-
 	.spin {
 		width: 2rem;
 		height: 2rem;
-		border: 3px solid var(--blue-soft);
-		border-top-color: var(--blue);
+		border: 3px solid var(--brand-wash);
+		border-top-color: var(--brand);
 		border-radius: 50%;
 		animation: spin 0.9s linear infinite;
 	}
@@ -207,12 +196,6 @@ import { LINKS, PORTAL } from '../data/site';
 	@keyframes spin {
 		to {
 			transform: rotate(360deg);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.spin {
-			animation-duration: 2s;
 		}
 	}
 
@@ -224,44 +207,78 @@ import { LINKS, PORTAL } from '../data/site';
 		color: var(--ink-2);
 	}
 
-	.account__fallback p {
-		margin: 0;
-	}
-
 	.account__fallback strong {
 		color: var(--ink);
 	}
 
 	.account__help {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.25rem 2rem;
-		max-width: 62rem;
-		margin: clamp(2.5rem, 2rem + 2vw, 3.5rem) auto 0;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0;
+		margin: clamp(3rem, 6vw, 4.5rem) 0 0;
 		padding: 0;
 		list-style: none;
-		color: var(--ink-2);
-		font-size: 0.98rem;
-		line-height: 1.5;
+		border-top: 1px solid var(--line);
 	}
 
-	.account__help strong {
-		display: block;
-		margin-bottom: 0.25rem;
-		color: var(--ink);
+	.account__help li {
+		display: grid;
+		align-content: start;
+		gap: 0.5rem;
+		padding: 1.5rem 1.5rem 0 0;
+	}
+
+	.account__help li + li {
+		padding-left: 1.5rem;
+		border-left: 1px solid var(--line);
+	}
+
+	.account__help h2 {
+		font-size: var(--step-0);
+		font-weight: 620;
+		line-height: 1.35;
+		letter-spacing: -0.01em;
+	}
+
+	.account__help p {
+		color: var(--ink-2);
+		font-size: 0.975rem;
+	}
+
+	@media (max-width: 960px) {
+		.account__help {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.account__help li:nth-child(odd) {
+			padding-left: 0;
+			border-left: 0;
+		}
 	}
 
 	@media (max-width: 760px) {
-		.account__help {
-			grid-template-columns: 1fr;
-		}
-
 		.account__card :global(#fs_dashboard_container) {
 			height: 38rem;
 		}
 
 		.account__card[data-state='in'] :global(#fs_dashboard_container) {
 			height: calc(100vh - 7rem);
+		}
+	}
+
+	@media (max-width: 560px) {
+		.account__help {
+			grid-template-columns: 1fr;
+		}
+
+		.account__help li,
+		.account__help li + li {
+			padding: 1.25rem 0;
+			border-left: 0;
+		}
+
+		.account__help li + li {
+			border-top: 1px solid var(--line);
 		}
 	}
 </style>

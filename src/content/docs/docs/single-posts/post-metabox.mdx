@@ -1,0 +1,190 @@
+---
+title: Post metabox
+description: Schedule republishing for one post from the editor with the RevivePress metabox, and set alternate titles, overrides and social sharing for that post.
+sidebar:
+  order: 1
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+The **RevivePress** box under your post content lets you plan when one particular post comes back, for example every January, or on one exact date. It also lets you rotate titles and choose how this post is shared.
+</Aside>
+
+A *metabox* is a box of extra settings on the post edit screen. The **RevivePress** metabox gives one post its own [republish](/docs/getting-started/glossary/#republish) schedule, separate from your [rules](/docs/rules/overview/). Use it when a post needs special timing, such as:
+
+- a yearly guide,
+- an event page,
+- a post you want to bring back on an exact date.
+
+The same box also sets what happens when the post republishes: the republish action, alternate titles, display and email overrides, and social sharing.
+
+## Turn on the metabox
+
+The metabox is off until you enable it.
+
+<Steps>
+
+1. Open **RevivePress → Settings** and select the **Editor & Actions** tab.
+2. In the **Post editor metabox** card, turn on **Enable single post republish metabox**.
+3. Choose the **Allowed post types** that show the metabox. The default is Posts.
+4. Choose the **Allowed user roles** that can use it. The default is Administrator.
+5. Click **Save Changes** in the save bar.
+
+</Steps>
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable single post republish metabox** | Shows the **RevivePress** box in the block editor and the classic editor. | Off |
+| **Allowed post types** | Post types whose editor shows the box. Per-post schedules only run for these types. | Posts |
+| **Allowed user roles** | Only users with one of these roles see the box and can save its fields. The user must also be allowed to publish posts (the `publish_posts` capability). | Administrator |
+
+See [Editor & Actions settings](/docs/settings/editor-and-actions/) for the rest of this tab.
+
+<Aside type="note">
+A pending Rewrite & Republish copy never shows the metabox. The copy follows its original post. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
+</Aside>
+
+## Block editor and classic editor
+
+The metabox works the same way in both editors:
+
+- In the **classic editor**, it appears below the content area.
+- In the **block editor**, it appears in the meta box area below the content.
+
+Your choices are saved when you save or update the post. The schedule is only worked out again when you change one of its fields. In the classic editor, clicking **Publish** also works it out again.
+
+<Screenshot src="/screenshots/post-metabox.png" caption="The RevivePress metabox below the post content in the classic editor: When to republish set to Disable with Rules active and the last run, and Republish behavior with Republish action and Alternate titles" />
+
+## When to republish
+
+The first card, **When to republish**, sets the schedule mode. The labels in its header show the current state:
+
+- A summary of the schedule, or **Excluded**, **Rules active** or **Not scheduled**.
+- **Next:** with the date of the next run, when one is planned. Hover over it to see the time.
+- **Last:** with the date of the last republish and the number of runs. When there is more than one run, click the run count to open the **Earlier republishes** list (the last 15).
+
+When you change a schedule field, the card checks your settings and shows **Upcoming runs** (the next five) and any warnings, before you save. All dates and times use the site timezone.
+
+### Schedule modes
+
+| Mode | Shown as | What it does |
+| --- | --- | --- |
+| **One-time** | After an interval or on a date | Republishes the post once. |
+| **Recurring** | Repeats until it ends | Republishes the post again and again on an interval. |
+| **Custom dates** | Your own ordered list | Republishes the post once on each date in your list. |
+| **Disable** | Single off, republish rules active | No per-post schedule. Your rules can still pick this post. This choice only appears while at least one rule is turned on. |
+| **Off** | Completely off for this post | The post is excluded from all republishing: per-post schedules, rules and the one-click actions. |
+
+<Aside type="caution" title="Off excludes the post everywhere">
+**Off** is stronger than **Disable**. With **Off**, rules skip the post and the **Republish**, **Clone** and **Rewrite & Republish** actions refuse to run on it. Use **Disable** if you only want to stop the per-post schedule.
+</Aside>
+
+For example, to bring back a "Holiday gift guide" every year on 1 November, choose **Recurring**, set **Repeats every** to 1 **Years**, and set **Starts on** to 1 November at 09:00.
+
+### One-time fields
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| **Run trigger** | **After interval** republishes relative to the time you save. **On date** republishes on a date you pick. | After interval |
+| **Republish after** | A number (1 to 365) and a unit: minutes, hours, days, weeks, months or years. Runs once, this long after saving. Shown for **After interval**. | 1 day |
+| **Republish on** | The exact local date and time of the run. Shown for **On date**. | Empty |
+
+If the **Republish on** date is already in the past, the card warns you. The post then republishes right away once you save.
+
+### Recurring fields
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| **Repeats every** | A number (1 to 365) and a unit: **Minutes**, **Hours**, **Days**, **Weeks**, **Months** or **Years**. | Every 1 day |
+| **Run on weekdays** | Runs only on the days you tick. Leave all unticked for every day. Shown for **Minutes**, **Hours** and **Days**. | Every day |
+| **Monthly pattern** | **Same day** repeats on the same day of the month. **Same weekday** repeats on the same weekday of the month (for example, the second Tuesday). Shown for **Months**. | Same day |
+| **Daily window** | Two times. Runs stay inside this window. Leave empty for no limit. | Empty |
+| **Starts on** | The first run does not happen before this local date and time. A recurring schedule needs a start date. | Empty |
+
+### Custom dates
+
+**Dates & times** takes one date per line in the format `YYYY-MM-DD HH:MM:SS`, for example `2026-05-15 09:30:00`. The dates run in order, once each. RevivePress sorts the list and removes duplicates and lines it cannot read. If every date is in the past, the card warns you.
+
+### Ending a schedule
+
+These fields appear for recurring and custom schedules:
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| **Ends** | **Never**, **After N runs** (enter the number of runs) or **On a date** (pick the last day). | Never |
+| **When finished** | The post status after the schedule completes all its runs: **Keep the post as is**, or **Set the post to** a status such as Draft or Private. Also shown for one-time schedules. | Keep the post as is |
+
+Changing a schedule resets its run counter, so **After N runs** counts from the new schedule. For example, with **After N runs** set to 3 on a weekly schedule, the post comes back three times, then the schedule stops.
+
+<Aside type="note">
+A per-post schedule only republishes the post while it is published. Times follow the site timezone, including daylight saving time changes. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+</Aside>
+
+## Republish behavior
+
+The second card, **Republish behavior**, controls what happens when the post republishes. It is hidden when the mode is **Off**.
+
+### Republish action
+
+| Choice | What it does |
+| --- | --- |
+| **Site default** | Uses the action of the rule that covers this post. Default. |
+| **Republish this post** | Moves this post's publish date forward. |
+| **Duplicate as a new post** | Publishes a copy of the post and leaves the original as it is. |
+
+This choice also applies when a rule picks the post. See [Rewrite & Republish and Duplicate](/docs/single-posts/rewrite-and-republish/) for what a duplicate copies, and [Republish actions](/docs/rules/republish-actions/) for the rule options.
+
+### Alternate titles
+
+Turn on **Alternate titles** to give the post a different title each time it republishes. Then fill in **Candidate titles**:
+
+- Type a title and press Enter to add it as a tag. Add as many as you like.
+- At each republish, RevivePress picks one title at random. It never picks the title the post already has.
+- **Use each title once** removes a title from the list after it is used.
+- **Update URL slug** also changes the post's [slug](/docs/getting-started/glossary/#slug) (the part of the web address made from the title) to match the new title. If another post already has that title, a random number is added to the slug.
+
+<Aside type="caution" title="Changing the slug changes the URL">
+**Update URL slug** gives the post a new address each time. Links to the old URL then depend on WordPress redirecting them. Leave it off unless you want new URLs.
+</Aside>
+
+### Display & notification overrides
+
+This section opens and closes when you click its title. Its switches apply only to this post. Each switch shows only while its feature is in use:
+
+| Switch | What it does | Shown when |
+| --- | --- | --- |
+| **Hide original publish info** | Hides the original publish date banner on the front end for this post. | The banner is turned on and this post type is one of its target post types. See [Display & Ordering](/docs/settings/display-and-ordering/). |
+| **Disable email notification** | Sends no email alert when this post republishes. | Email notifications are on and this post type is in the email post type filter. See [Notifications](/docs/tools/notifications/). |
+
+Both are off by default.
+
+### Social sharing
+
+This section (click its title to open it) sets how this post is shared when it republishes:
+
+| Choice | What it does |
+| --- | --- |
+| **Default** | Shares to the accounts the applicable rule selected. Nothing else to set. |
+| **Custom** | Shares only to the accounts you tick here. Leave all unticked to skip sharing for this post. |
+| **Off** | Never shares this post, whatever the rules select. |
+
+If no account is connected yet, the section says so and points you to **Settings → Social**. Accounts that are expired keep their place in a custom selection and are used again once you reconnect them. With [Write with AI](/docs/ai/write-with-ai/), this section also offers AI captions.
+
+See [Social sharing overview](/docs/social/overview/) and [Connect accounts](/docs/social/connect-accounts/).
+
+## Multilingual sites
+
+If **Synchronize translated posts (WPML / Polylang)** is on in [System & Diagnostics](/docs/settings/system-and-diagnostics/), saving the metabox writes the same settings to every translation of the post that you are allowed to edit.
+
+## Related pages
+
+- [Republish now](/docs/single-posts/republish-now/): run a post right away.
+- [Post list columns](/docs/single-posts/post-list-columns/): see per-post schedules on the Posts screen.
+- [Content Calendar](/docs/tools/calendar/): see and move per-post runs.

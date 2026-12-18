@@ -1,0 +1,145 @@
+---
+title: Provider and model
+description: Choose which connected AI provider and model RevivePress uses, and cap how many AI requests each user can make per hour.
+sidebar:
+  order: 2
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+If you connected more than one AI service, you can choose which one RevivePress uses, and which of its models. You can also limit how many AI requests each person can make per hour, so a long chat can't run up your AI bill.
+</Aside>
+
+An **AI provider** is the company that runs the AI, such as Anthropic, Google or OpenAI. A **model** is one of the AI "engines" that provider offers; some are faster or cheaper than others. If these words are new, start with the [AI overview](/docs/ai/overview/).
+
+By default, RevivePress uses whichever provider WordPress picks first. You only need this page if you want to change that, or change the hourly limit.
+
+## Choose a provider and model
+
+<Steps>
+
+1. Go to **RevivePress → AI** and select **AI Provider** on the left.
+2. In **Provider for RevivePress**, pick a provider, or leave **Automatic**.
+3. In **Model**, pick a model, or leave **Provider default**.
+4. Click **Save Changes** in the save bar at the bottom of the screen.
+
+</Steps>
+
+<Screenshot src="/screenshots/ai-provider.png" caption="RevivePress → AI → AI Provider: the status card, the Provider for RevivePress and Model fields, the Use another provider if this one fails switch, the list of AI connectors with their Connected or Not connected labels, and the Usage limit card with AI requests per hour" />
+
+This is safe to change at any time. It only decides where RevivePress sends its AI requests.
+
+## The AI provider panel
+
+The **AI provider** card says: "RevivePress uses whichever AI provider the site connects under Settings → Connectors. Keys stay there." Its label shows **Ready** when a connected provider can write text, or **Not ready**.
+
+The card shows:
+
+- **WordPress AI client**: "Available on this site." If your WordPress has no AI client (older than 7.0, or AI is turned off with `WP_AI_SUPPORT`), you see the notice **AI writing needs WordPress 7.0 or later** instead.
+- **Text generation**: whether a connected provider can write text. When it can: "A connected provider can write text. Write with AI and the Assistant are ready." When it cannot: "No connected provider can write text yet."
+- **Provider for RevivePress** and **Model** (below), when at least one connected provider can write text.
+- **Use another provider if this one fails** (below), when two or more connected providers can write text.
+- A row for every AI connector on the site with a **Connected** or **Not connected** label.
+- **Open Settings → Connectors**, to connect or change a provider.
+
+## Provider for RevivePress
+
+This decides which connected provider writes for RevivePress: Build with AI, Write with AI, captions, AI refresh and the Assistant.
+
+| Choice | What happens |
+| --- | --- |
+| **Automatic** (default) | RevivePress uses the provider WordPress picks first. The field description names the provider that is first right now. |
+| A provider name | RevivePress sends every AI request to that provider only. |
+
+Only connected providers that can write text are listed.
+
+<Aside type="note" title="If the chosen provider is disconnected">
+If you pick a provider and later disconnect it, RevivePress keeps working. It falls back to **Automatic** and shows a warning on this panel: the provider chosen for RevivePress "is no longer connected, so RevivePress uses the automatic choice. Pick another provider or reconnect it under Settings → Connectors."
+</Aside>
+
+A chosen provider also decides whether AI counts as available. For example, if you picked Google and another connected provider is down, RevivePress keeps working as long as Google can write text.
+
+## Model
+
+Pick a faster or cheaper model, or leave the provider default.
+
+| Choice | What happens |
+| --- | --- |
+| **Provider default** (default) | The provider's first suitable model. |
+| A model | RevivePress asks for that model first. |
+
+The **Model** list is greyed out while **Provider for RevivePress** is set to **Automatic**. After you pick a provider, the list shows that provider's text models. If the model you picked is retired later, the provider default is used.
+
+<Aside type="tip">
+The Assistant needs a model that can "call tools", which means it can ask RevivePress to look things up. With **Use another provider if this one fails** on, RevivePress skips providers that cannot call tools and uses the next one that can. If the Assistant says the provider in use cannot call tools, none of your connected providers can (or the switch is off): choose or connect another provider. See [RevivePress Assistant](/docs/ai/assistant/).
+</Aside>
+
+## If a provider fails
+
+When two or more connected providers can write text, the **AI Provider** section shows one more switch:
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Use another provider if this one fails** | When the provider rejects the key, runs out of credit, hits a usage limit or is down, RevivePress asks your next connected provider instead. | On |
+
+How it works:
+
+- **The usual provider goes first.** That is the provider you picked, or with **Automatic** the one WordPress picks first. The others follow in the order WordPress lists them. A provider you picked keeps its model; the others use their default model.
+- **Only account and outage problems switch providers.** For example, "Your prepayment credits are depleted", a rejected API key, a rate limit, a timeout or a server error. A problem with the request itself, such as text that is too long, is shown to you straight away, because another provider would most likely fail too.
+- **A provider that failed is tried last for a while.** After a key, credit or permission problem, RevivePress tries it last for the next hour. After a rate limit, a timeout or an outage, for five minutes. So the next requests don't wait for it again.
+- **You can see when it happened.** The **AI Provider** section shows a warning such as "2 hours ago a provider failed, so DeepSeek answered instead." with the error each failed provider gave. Fix that provider's account (for example, add credit) under its own dashboard, or change **Provider for RevivePress**. The warning disappears after a week.
+- **A provider that can't do the job is skipped quietly.** For example, the Assistant needs a provider that can call tools. That isn't counted as a failure.
+- **If every provider fails**, you see "Every connected AI provider returned an error." followed by each provider's own error.
+
+Turn the switch off if you want RevivePress to use only one provider, for example because only one of your providers may receive your content. Then an error from that provider is shown as it is.
+
+<Aside type="caution" title="Each provider bills separately">
+When another provider steps in, that request is charged to that provider's account. The **AI requests per hour** limit counts it once.
+</Aside>
+
+## AI requests per hour
+
+This field is in the **Usage limit** card, at the bottom of the **AI Provider** section of **RevivePress → AI**.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **AI requests per hour** | Per user, shared by Write with AI and the Assistant. Caps what a stuck screen or a long chat can spend on your provider account. Allowed values: 1 to 1000. | 30 |
+
+Next to the field you see how many requests you have left this hour. The Assistant also shows the remaining count under its message box.
+
+How the limit works:
+
+- **Each AI answer counts as one request.** One title suggestion is one request. One Assistant reply can use several, because the Assistant may look things up before it answers. It stops after 6 requests per message.
+- **The hour starts with your first request.** It lasts one hour from then, not from the top of the clock hour. For example, if your first request is at 10:20, the count resets at 11:20.
+- **Every AI feature draws on it.** Build with AI, Refresh with AI in the editor, AI captions and the AI tools that AI apps call through [MCP](/docs/ai/mcp/) all use the same per-user limit.
+- **When the limit is reached** you see "You have reached the hourly AI limit. Please try again later." A rule that refreshes posts with AI republishes them unchanged instead, and writes the reason to the [Event Logs](/docs/tools/event-logs/).
+
+Rules with AI refresh or evergreen selection also have their own **Daily AI limit** per rule. See [AI refresh on republish](/docs/ai/ai-refresh/) and [Evergreen selection](/docs/ai/evergreen-selection/).
+
+## Usage & Costs
+
+**RevivePress → AI → Usage & Costs** shows what RevivePress sent to your AI provider this month:
+
+- **AI requests**, **Tokens sent** and **Tokens received**, as reported by the provider.
+- **Estimated cost**, when you enter your model's prices.
+- Tables **By feature** (AI refresh, title ideas, social captions, the Assistant and so on) and **By provider and model**.
+- **Last 10 requests**, with time, feature, model and tokens.
+
+<Screenshot src="/screenshots/ai-usage.png" caption="RevivePress → AI → Usage & Costs: this month's requests, tokens and estimated cost, the monthly limit bar, usage by feature and by model, and the Monthly limit and prices card" />
+
+A **token** is a piece of a word, about four characters of English. Providers bill by tokens.
+
+In the **Monthly limit and prices** card:
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Monthly token limit** | Tokens sent and received, for every feature and user together. At the limit RevivePress sends no AI requests until next month; rules still republish, without AI. 0 means no limit. | 0 |
+| **Prices per million tokens** | **Sent** and **Received** prices in US dollars, from your provider's price list. Leave them empty to see tokens only. | Empty |
+
+The cost is an estimate. Your provider's bill is what counts, for example when it charges for web searches or cached tokens differently. Usage is kept for 12 months.
+
+## Technical details
+
+The `revivepress/ai/hourly_limit` filter changes the hourly limit, and `revivepress/ai/prompt_builder` lets you adjust each request before it is sent. See [Hooks](/docs/developers/hooks/).

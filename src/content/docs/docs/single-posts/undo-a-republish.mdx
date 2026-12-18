@@ -1,0 +1,53 @@
+---
+title: Undo a republish
+description: Put back the publish date a post had before its last republish, from the Posts screen or Content Health, and what else goes back with it.
+sidebar:
+  order: 6
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+If RevivePress republished a post you wanted to leave alone, you can undo it. The post gets back the publish date it had before, as if that republish never happened. It is in the free version.
+</Aside>
+
+Each time RevivePress republishes a post, it remembers the date the post had before. **Undo republish** puts that date back. Only the last republish of a post can be undone.
+
+## Undo a republish
+
+<Steps>
+1. Find the post in one of two places:
+   - **Posts** (or **Pages**): hover the post and click **Undo republish**.
+   - **RevivePress → Content Health**, **Recently republished** tab: click **Undo republish** on its row.
+2. Read what will go back, then click **Undo Republish**. Click **Cancel** to leave the post as it is.
+</Steps>
+
+<Screenshot src="/screenshots/undo-republish.png" caption="The Undo republish confirmation: the publish date the post goes back to, and the Undo Republish and Cancel buttons" />
+
+A message confirms it, and the post leaves the **Recently republished** tab.
+
+## What goes back
+
+- **The publish date** goes back to the date before the republish. The post stays published.
+- **The address**: if your permalinks contain the date, the post's address goes back to the old one too.
+- **The original publish date note**: if this was the post's first republish, the post no longer counts as republished, so the "Originally posted on" note disappears.
+- **AI changes** (Premium): if the republish also refreshed the post with AI, the new title, excerpt, "Updated on" note, updated facts and meta description go back too. A part you edited since stays as you left it. See [AI refresh on republish](/docs/ai/ai-refresh/).
+
+Undoing a republish does not delete the social posts it shared. Remove those on each network.
+
+Your caches are cleared for the post, as after a republish. With Premium, the undo is recorded in the [Event Logs](/docs/tools/event-logs/) as **Republish Undone**.
+
+## When you cannot undo
+
+**Undo republish** does not show, or says the republish cannot be undone, when:
+
+- the post's publish date was changed after the republish, by you or by a later republish (only the last one can be undone);
+- the republish happened before RevivePress 2.1.1, which did not record the old date yet;
+- the republish was a duplicate (a new copy) rather than the original post. Delete the copy instead.
+
+To put back the original dates of every republished post at once, use **De-Schedule Posts** in **RevivePress → Settings → Tools & Database**. See [Tools & Database](/docs/settings/tools-and-database/).
+
+## Who can undo
+
+Users who can edit the post and open the RevivePress screens: administrators by default. (Technically, `edit_post` on the post plus the RevivePress manage capability, `manage_options` by default.)

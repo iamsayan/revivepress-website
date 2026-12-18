@@ -1,0 +1,152 @@
+---
+title: Connect Instagram
+description: Create a Meta app with Instagram business login and post the featured image of republished articles to an Instagram professional account.
+sidebar:
+  label: Instagram
+  order: 7
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post the featured image of your republished articles to Instagram, with a caption. You need an Instagram Business or Creator account. You create a free app on Meta's developer website, copy two values into RevivePress and approve access. No Facebook Page is needed.
+</Aside>
+
+## What you need
+
+- An Instagram **professional** account (Business or Creator).
+- A Meta developer account at developers.facebook.com.
+- A website that is reachable from the internet (see the caution below).
+
+<Aside type="caution" title="Your site must be public">
+Instagram downloads the image from your site, so your site must be reachable from the internet. A site that runs only on your computer, or on a test or private address, does not work. Share from the live site, or serve your media from a public CDN (a service that hosts your images on the internet).
+</Aside>
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Meta app** | A registration on Meta's developer site that lets your website post to Instagram. |
+| **Instagram App ID** | The public name of the Instagram part of your app. You paste it into RevivePress. |
+| **Instagram App Secret** | The password of the Instagram part of your app. Keep it private. |
+| **Redirect URI** | The address Instagram sends you back to after you approve access. RevivePress gives it to you; you paste it into your Meta app. |
+| **Instagram Tester** | An account allowed to use your app before Meta reviews it. |
+
+See also [OAuth](/docs/getting-started/glossary/#oauth) and [Token](/docs/getting-started/glossary/#token) in the glossary.
+
+## Step 1: Open the Instagram tab in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click **Instagram**.
+3. Turn on **Auto-publish to Instagram** and click **Save Changes**.
+4. Click **How to set up your Instagram app** to open the setup guide. It shows the **Redirect URI to register** with a **Copy** button.
+
+</Steps>
+
+## Step 2: Create the Meta app
+
+These steps match the setup guide in RevivePress.
+
+<Aside type="caution" title="Meta's screens change often">
+Meta changes its developer website from time to time. If a menu or button looks different from what is described here, look for the closest match.
+</Aside>
+
+<Steps>
+
+1. Make sure the Instagram account is a professional account (Business or Creator). No Facebook Page is needed.
+
+2. At developers.facebook.com/apps, create an app with the Instagram use case. Open **API setup with Instagram login**.
+
+3. Under **Set up Instagram business login**, paste this redirect URI as an OAuth redirect URI and save:
+
+   ```text
+   https://api.wprevivepress.com/auth/instagram
+   ```
+
+4. Under **App roles → Roles**, add the account as an **Instagram Tester**. Then accept the invite in Instagram: **Settings → Apps and websites → Tester invites**.
+
+5. Copy the **Instagram App ID** and **Instagram App Secret** shown on that page.
+
+</Steps>
+
+<Aside type="caution" title="Use the Instagram App ID, not the Meta App ID">
+The Instagram setup page has its own App ID and App Secret. The Meta App ID shown elsewhere in the dashboard does not work here.
+</Aside>
+
+## Step 3: Connect your account in RevivePress
+
+<Steps>
+
+1. Back in RevivePress, in the Instagram tab, click **Connect Account** under **Connected accounts**.
+
+2. Paste the **Instagram App ID** into **Instagram App ID** and the **Instagram App Secret** into **Instagram App secret**. Click **Confirm**.
+
+3. A window opens on Instagram. Log in and allow access.
+
+4. When the window closes, the settings page reloads and the account is listed.
+
+</Steps>
+
+Next, select the account in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+### Before other people can connect
+
+Accounts with a role on your app (you and your testers) can connect right away. Connecting anybody else's account needs Meta App Review for these permissions.
+
+## What gets posted
+
+A feed post with one image and your caption.
+
+- **Image:** the featured image, or a generated card (1080×1080 JPEG) if **Share image** is set to use one. See [Image cards](/docs/social/image-cards/). The image must be a JPEG with a shape between portrait 4:5 and landscape 1.91:1. Its alt text (text description) is sent too.
+- **Caption:** up to 2,200 characters and 30 hashtags. When the caption is too long, RevivePress shortens only the `%post_content%` part. Hashtags past the 30th are dropped.
+- **Links:** links in Instagram captions are not clickable. The default template adds "Read more:" and the post address as plain text.
+
+Posts without a suitable image are skipped, and the Event Logs say why.
+
+Instagram processes each post before it is published. If that takes longer than a moment, RevivePress checks again once a minute for up to five minutes. Posts still processing after that are not published, and the Event Logs say so.
+
+## Instagram settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Caption template** | The caption. Tags: `%post_title%`, `%post_excerpt%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_excerpt% Read more: %post_url% %hashtags%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. | Featured image |
+| **Target post types** | Post types eligible for Instagram sharing. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **Instagram campaign parameters** | Tracking labels added to the link shown in Instagram captions. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+When you connect, RevivePress swaps your login for long-lasting access (a token) that lasts about 60 days. The daily check renews it during the last 30 days before it ends, so you do not need to reconnect on a schedule.
+
+Access that has already ended cannot be renewed. If it ends or is revoked, the account shows **Token expired**. Click **Connect Account** again and allow access. You can leave **Instagram App secret** empty to keep the stored secret.
+
+## Publishing limit
+
+Instagram limits how many posts an account can publish in 24 hours. When the limit is reached, RevivePress does not share the post and logs "Instagram publishing limit reached". The post can be shared again once the limit resets.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| "Instagram needs an image: set a featured image on this post." | Add a featured image, or set **Share image** to use a generated card. |
+| "Instagram accepts JPEG/JPG images only…" | Use a JPEG featured image, or a generated card. |
+| "Instagram rejects the featured image's shape…" | Use an image between portrait 4:5 and landscape 1.91:1. |
+| "…is not reachable from the internet…" | Share from the live site, or serve media from a public CDN. |
+| You cannot connect the account | Make sure it is a professional account, added as an **Instagram Tester**, with the invite accepted. |
+| "The Instagram access token is invalid or expired." | Reconnect the account. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).
+
+## Technical details
+
+RevivePress asks for the `instagram_business_basic` and `instagram_business_content_publish` permissions when you connect.

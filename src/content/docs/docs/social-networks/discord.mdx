@@ -1,0 +1,108 @@
+---
+title: Connect Discord
+description: Create a Discord channel webhook and post republished articles with a rich embed.
+sidebar:
+  label: Discord
+  order: 11
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles to a Discord channel. You create a "webhook" in the channel's settings and paste its address into RevivePress. You do not need a bot or a developer app.
+</Aside>
+
+## What you need
+
+- The **Manage Webhooks** permission on the Discord server. Server owners and administrators have it.
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Webhook** | A private posting address for one Discord channel. Anything sent to it appears in that channel. |
+| **Webhook URL** | That address, starting with `https://discord.com/api/webhooks/`. Treat it like a password. |
+| **Embed** | A box under a Discord message with a title, a summary and an image. |
+
+## Step 1: Create the webhook in Discord
+
+RevivePress shows the same steps in **RevivePress → Settings → Social Sharing → Discord**, under **How to set up Discord**.
+
+<Aside type="caution" title="Discord's screens can change">
+If a menu looks different from what is described here, look for the closest match, or see Discord's [Intro to Webhooks](https://support.discord.com/hc/en-us/articles/228383668).
+</Aside>
+
+<Steps>
+
+1. Hover the channel that should receive the posts and click the gear icon (**Edit Channel**). Open **Integrations → Webhooks**.
+
+2. Click **New Webhook**. If you like, rename it (the name is shown as the sender) and set an avatar. Click **Save Changes**.
+
+3. Click **Copy Webhook URL**. It looks like `https://discord.com/api/webhooks/…`.
+
+</Steps>
+
+<Aside type="caution" title="Treat the webhook URL like a password">
+Anyone with the webhook URL can post to the channel. Do not share it or paste it anywhere public.
+</Aside>
+
+## Step 2: Connect the channel in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+
+2. Under **Network integrations & feeds**, click **Discord** and turn on **Auto-publish to Discord**. Click **Save Changes**.
+
+3. Under **Connected accounts**, click **Connect Account**.
+
+4. Paste the address into **Webhook URL**.
+
+5. Click **Verify & Connect**.
+
+</Steps>
+
+Each webhook posts to one channel. Repeat with another webhook to post to more channels. Next, select the channel in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+A message in the channel with your template text. With **Rich embed** on, an embed under the message shows the title, a summary and the featured image.
+
+- **Text limit:** 2,000 characters for the message text. When it is too long, RevivePress shortens only the `%post_content%` part.
+- **Mentions:** mentions such as `@everyone` in the text never notify anyone.
+- **Image:** Discord downloads the embed image from your site, so it only appears when your site is reachable from the internet.
+
+## Discord settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Rich embed** | **Yes — Message with Embed** adds an embed with the title, summary and featured image. **No — Message Only** sends the text alone. | Yes |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Message template** | The text of the message. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Post types eligible for Discord sharing. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **Discord campaign parameters** | Tracking labels added to Discord links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+If the webhook is deleted or its URL regenerated, the account is marked for reconnection and shows **Token expired**.
+
+To reconnect, copy the new webhook URL and click **Connect Account** again.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "Unknown Webhook" (404) | The webhook was deleted or its URL regenerated. Copy the new URL and reconnect. |
+| "This is not a Discord webhook URL" | Copy the URL with **Copy Webhook URL**. A channel or invite link does not work. |
+| "You are being rate limited" (429) | Discord asked RevivePress to slow down. RevivePress waits and retries once automatically, when Discord asks to wait an hour or less. |
+| The embed has no image | Your site is not reachable from the internet, or the post has no featured image. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

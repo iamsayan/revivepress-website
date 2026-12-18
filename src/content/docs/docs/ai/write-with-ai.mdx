@@ -1,0 +1,103 @@
+---
+title: Write with AI
+description: Get fresh title ideas and a short "Updated on" note for a post in the editor before you republish it.
+sidebar:
+  order: 6
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+Write with AI adds a small box to the post editor. It suggests five fresh titles and a short "Updated on" note for a post you are about to republish. Nothing changes in your post until you pick a suggestion. It is part of the free edition.
+</Aside>
+
+## What you need first
+
+- WordPress 7.0 or later with an AI provider connected under **Settings → Connectors**. An AI provider is the company that runs the AI, such as Anthropic, Google or OpenAI. See [AI overview](/docs/ai/overview/).
+- **Show Write with AI in the editor** turned on (it is on by default).
+- The post type must be in **Show on these post types**, and your role in **Who can use it** (both under **RevivePress → AI → In the Editor**, card **AI box in the editor**). You also need permission to edit the post.
+
+If no provider is connected, administrators see "Connect an AI provider in Settings → Connectors." in place of the buttons. Other users see nothing. Password-protected posts show "AI writing is not available for password-protected posts."
+
+## Where to find it
+
+Open any post in the editor.
+
+- **Block editor**: a **Write with AI** panel in the post's settings sidebar on the right.
+- **Classic editor**: the **Write with AI** tab of the **RevivePress AI** box below the content, with two cards: **Title ideas** and **Update note**. On the free edition it is the only tab, so the box shows the two cards directly. The **RevivePress** box for scheduling is a separate box.
+
+<Screenshot src="/screenshots/ai-writer-box.png" caption="The RevivePress AI box in the classic editor on the Write with AI tab: the Title ideas card (Tone, Focus keyword (optional), Suggest titles) and the Update note card (What changed? (optional), Suggest update note)" />
+
+## Suggest titles
+
+<Steps>
+
+1. Optional: choose a **Tone**: **Neutral**, **Professional**, **Friendly** or **Bold**.
+2. Optional: enter a **Focus keyword (optional)** that every title must keep. For example, "sourdough bread".
+3. Click **Suggest titles**.
+4. Pick a title from the five suggestions. Each one comes with a one-line reason.
+
+</Steps>
+
+For each suggestion you can:
+
+- **Use this title**: replaces the post title in the editor. Save or update the post to keep it.
+- **Add as republish title**: adds it to the alternate titles in the RevivePress box, so it is used the next time the post is republished. This button appears only when your RevivePress box has alternate titles (see [Post metabox](/docs/single-posts/post-metabox/)). If alternate titles are turned off for the post, you are reminded to turn on **Alternate titles** in the RevivePress box.
+
+The suggestions keep the post's topic, search intent and main keywords. They avoid clickbait, ALL CAPS and emoji, and are written in the post's language. If the current title mentions a past year, the AI only uses the current year when the post still reads as current.
+
+## Suggest an update note
+
+<Steps>
+
+1. Optional: describe **What changed? (optional)**, for example "Updated prices and added a section on the 2026 version". Without it, the note stays general.
+2. Click **Suggest update note**.
+
+</Steps>
+
+You get two texts:
+
+- **Update note**: one sentence for readers saying the post was updated today.
+- **Refreshed intro**: a refreshed opening paragraph.
+
+For each one, click **Insert at top** to put it at the start of the post, or **Copy** to copy it. Save or update the post to keep an inserted text.
+
+## AI captions for social sharing (Premium)
+
+In Premium, the **Social sharing** panel of the RevivePress box also gets a **Write with AI** helper with a **Write captions** button. It writes one caption per network the post shares to, sized to that network's limit with room left for the link. See [AI captions](/docs/social/ai-captions/).
+
+## Settings
+
+Go to **RevivePress → AI** and select **In the Editor**.
+
+<Screenshot src="/screenshots/ai-writer.png" caption="RevivePress → AI → In the Editor: the AI box in the editor card (Show on these post types, Who can use it), the Write with AI card with its switch, and the AI refresh in republish rules card" />
+
+The **AI box in the editor** card decides where the AI tools appear and who sees them. It covers **Write with AI** and, in Premium, **Refresh with AI**, in both editors (the box in the classic editor and the sidebar panels in the block editor):
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Show on these post types** | Edit screens that show the AI tools. The free edition lists Posts and Pages. | Posts, Pages |
+| **Who can use it** | Only users with these roles see the AI tools. Leave it empty to allow every role that can edit the post; the card then says "No roles chosen: everyone who can edit the post sees the AI tools." | Empty (every role) |
+
+These settings are separate from the **RevivePress** scheduling box, which keeps its own post types and roles under [Settings → Editor & Actions](/docs/settings/editor-and-actions/).
+
+The **Write with AI** card has one switch:
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Show Write with AI in the editor** | Title ideas and an update note in the AI box. Nothing changes until you pick one. | On |
+
+Click **Save Changes** in the save bar after a change. If you change the switch on a WordPress without the AI client, your choice is kept and applies after you update WordPress.
+
+Write with AI counts against the **AI requests per hour** limit, which is on the **AI Provider** section. See [Provider and model](/docs/ai/provider-and-model/#ai-requests-per-hour).
+
+The same section shows the **AI refresh in republish rules** card, which lists what [AI refresh on republish](/docs/ai/ai-refresh/) can do. In Premium it has a **Turn it on in a rule** button; in the free edition, **Upgrade to Premium**.
+
+<Aside type="note" title="Same helpers for AI apps">
+The title and update note helpers are also available to AI apps as the **suggest-titles** and **suggest-update-note** abilities. See [Abilities](/docs/ai/abilities/).
+</Aside>
+
+## Technical details
+
+The `revivepress/ai/editor_enabled` filter decides whether the helpers show for a post. See [Hooks](/docs/developers/hooks/).

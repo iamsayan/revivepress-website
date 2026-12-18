@@ -1,0 +1,135 @@
+---
+title: Social Sharing
+description: The Social Sharing settings tab, its link options, the per-network panels, image cards and the evergreen re-share queue.
+sidebar:
+  order: 5
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+This tab is where you connect your social media accounts, such as a Facebook Page or an X account. Once connected, RevivePress can post your republished articles there automatically, with the message and image you choose.
+</Aside>
+
+The **Social Sharing** tab is where you connect social accounts and decide how republished posts are shared:
+
+- which networks,
+- which posts,
+- what the message says,
+- which links and images are used.
+
+This page covers the tab's layout and its general options. Each network, the templates and the extra features have their own pages, linked below.
+
+Open **RevivePress → Settings** and select the **Social Sharing** tab.
+
+<Screenshot src="/screenshots/settings-social.png" caption="Settings → Social Sharing: the Shared links card, the network tabs with Facebook selected and no accounts connected, and the start of the Image cards card." />
+
+The tab has four cards:
+
+1. **Shared links**: link options that apply to every network.
+2. **Network integrations & feeds**: one panel per network, with its connected accounts.
+3. **Image cards**: the style of generated share images.
+4. **Evergreen re-share queue**: shares older posts on a schedule without republishing them.
+
+For how sharing fits together (accounts, rules, retries), see the [social sharing overview](/docs/social/overview/).
+
+## Shared links
+
+These options change the link that the `%post_url%` tag inserts on every network. Most of them add [UTM tags](/docs/getting-started/glossary/#utm-and-click-tracking): labels at the end of a link that tell analytics tools where a visitor came from.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Shared link format** | **Full permalink** uses the post's normal address. **WordPress shortlink (?p=123)** uses the short `?p=` address. | **Full permalink** |
+| **Unique share URLs (cache buster)** | Adds a unique `rvp` parameter to each shared link. Some networks refuse or merge a link they have seen before; a unique link gets around that. | Off |
+| **Track share clicks** | Adds `utm_source=<network>&utm_medium=social&utm_campaign=revivepress` to shared links, so analytics tools show which network sent the visit. It is skipped when the URL parameters for that network already set `utm_source`. | On |
+| **Campaign parameters for all networks** | Query parameters added to every shared link, for example `utm_source=%provider%&utm_medium=social`. `%provider%` becomes the network's name. **+ Standard UTM preset** inserts `utm_source=%provider%&utm_medium=social&utm_campaign=auto-republish`. | Empty |
+
+In the parameters, `%provider%` is replaced with the network's slug (for example `facebook` or `twitter`), so one global string can tag each network differently. A network's own **campaign parameters** field (in its panel) replaces the global parameters for that network; it does not add to them.
+
+See [Click tracking](/docs/social/click-tracking/) for details and examples.
+
+## Network integrations & feeds
+
+The card starts with a row of network tabs: Facebook, X (Twitter), Pinterest, Tumblr, LinkedIn, Threads, Instagram, Mastodon, Bluesky, Telegram and Discord. A small status mark on each tab shows whether sharing is enabled for that network.
+
+Each network panel contains:
+
+- a short description and an **Integration Guide** link,
+- the **Auto-publish to …** switch (for example **Auto-publish to Facebook**), off by default. The network's options appear once it is on. While it is off, nothing is posted to that network,
+- the network's options (below),
+- for most networks, a **How to set up …** guide with the steps. For networks that you connect by signing in on the network's website ([OAuth](/docs/getting-started/glossary/#oauth)), it also shows the exact **Redirect URI to register**,
+- **Connected accounts**, with the **Connect Account** button and the list of connected accounts.
+
+How to create the app or token and connect each network is covered in [Connect accounts](/docs/social/connect-accounts/) and the network pages:
+[Facebook](/docs/social-networks/facebook/), [X (Twitter)](/docs/social-networks/x-twitter/), [LinkedIn](/docs/social-networks/linkedin/), [Pinterest](/docs/social-networks/pinterest/), [Tumblr](/docs/social-networks/tumblr/), [Threads](/docs/social-networks/threads/), [Instagram](/docs/social-networks/instagram/), [Mastodon](/docs/social-networks/mastodon/), [Bluesky](/docs/social-networks/bluesky/), [Telegram](/docs/social-networks/telegram/) and [Discord](/docs/social-networks/discord/).
+
+### Options in every network panel
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Content source** | Which post field the `%post_content%` tag uses: the full post content or the **Post Excerpt**. | Full post content |
+| Message template (named per network, for example **Message template**, **Tweet template**, **Pin template**) | The text of the share. Click a tag chip to insert it. | Depends on the network |
+| **Caption** | **Template** uses the template. **AI caption (skip the share if it fails)** and **AI caption, template as fallback** let AI write the text for that network. | **Template** |
+| **Caption tone** | The voice of the AI caption: **Neutral**, **Friendly**, **Professional** or **Witty**. Shown only for AI captions. | **Neutral** |
+| **Hashtags** | The most hashtags the AI may add, from 0 to 10. Shown only for AI captions. | 2 |
+| **Share image** | **Featured image**, **Generated card** or **Featured image, card when missing**. | **Featured image** |
+| **Target post types** | Only posts of these types are shared to the network. | Posts |
+| **Hashtag taxonomies** | Terms from the selected taxonomies become hashtags for the `%hashtags%` tag. | None |
+| Campaign parameters (named per network) | URL parameters for this network's links. When filled, they replace the global parameters. | Empty |
+
+The template tags, default templates and length limits of each network are listed in [Share templates](/docs/social/share-templates/). AI captions are explained in [AI captions](/docs/social/ai-captions/).
+
+### Network-specific options
+
+| Network | Option | Values | Default |
+| --- | --- | --- | --- |
+| Facebook | **Facebook Open Graph tags** | Adds `og:title` and `og:image` tags to your pages. Leave it off if an SEO plugin (Yoast, Rank Math, SEOPress) already adds them. | Off |
+| Facebook | **Post type format** | **Post as Link Preview**, **Post as Status Message**, **Post as Status with Link Card** | **Post as Status with Link Card** |
+| X (Twitter) | **Attach featured image** | **Yes — Attach Thumbnail Image**, **No — Tweet Text & Link Only** | Yes |
+| Tumblr | **Tumblr post type** | **Link Posting**, **Text Posting** | **Link Posting** |
+| LinkedIn | **Post type format** | **Post as Link Preview**, **Post as Status Message**, **Post as Status with Featured Image** | **Post as Status with Featured Image** |
+| Threads | **Post type format** | **Text with Link Preview**, **Text Only**, **Text with Featured Image** | **Text with Link Preview** |
+| Mastodon | **Visibility** | **Public**, **Unlisted (quiet public)**, **Followers only** | **Public** |
+| Mastodon | **Attach featured image** | **No — Link Preview Card**, **Yes — Attach Featured Image** | No |
+| Bluesky | **Link card image** | **Yes — Featured Image Thumbnail**, **No — Text-only Link Card** | Yes |
+| Telegram | **Send as photo** | **Yes — Photo with Caption**, **No — Text with Link Preview** | Yes |
+| Discord | **Rich embed** | **Yes — Message with Embed**, **No — Message Only** | Yes |
+
+Instagram has no format option: it always posts the featured image with the caption, and posts without a suitable image are skipped. See [Instagram](/docs/social-networks/instagram/).
+
+<Aside type="note" title="Choosing which posts are shared">
+**Auto-publish to …** is the network's master switch: while it is off, nothing is shared to that network. **Target post types** applies to every kind of share (rules, single post schedules and one-click shares). Which republished posts are shared, and to which accounts, is chosen per rule in [Social options in a rule](/docs/rules/social-options/) and per post in the [post metabox](/docs/single-posts/post-metabox/).
+</Aside>
+
+## Image cards
+
+Image cards are share images that RevivePress draws for you: the post title over the darkened featured image (or a solid color), with the site name. Networks set to **Generated card** or **Featured image, card when missing** use them.
+
+The card has these options: **Background colour** (default `#1e293b`), **Text colour** (default `#ffffff`), **Font** (default **Automatic (first font found)**) and **Show site icon** (default off). A note under the options says whether your server can draw cards (it needs the GD or Imagick PHP extension).
+
+See [Image cards](/docs/social/image-cards/) for sizes, fonts and caching.
+
+## Evergreen re-share queue
+
+The queue keeps sharing older posts to your networks on a schedule, without republishing them. Turn it on with **Enable re-share queue** (off by default).
+
+<Screenshot src="/screenshots/social-queue.png" caption="The Evergreen re-share queue card with Enable re-share queue turned off." />
+
+Once it is on, these options appear: **Networks**, **Run every (hours)**, **Posts per run**, **Minimum post age (days)**, **No-repeat window (days)**, **Post types**, **Only these categories**, **Skip these categories**, **Order** and **Active hours**. With WooCommerce active, **In-stock products only** and **Skip hidden products** are also shown.
+
+The card shows the **Next run** and **Last run** times and a **Run Now** button. **Run Now** uses the saved settings, so save your changes first.
+
+See [Evergreen queue](/docs/social/evergreen-queue/) for every option and its limits.
+
+## Related pages
+
+- [Social sharing overview](/docs/social/overview/)
+- [Connect accounts](/docs/social/connect-accounts/)
+- [Share templates](/docs/social/share-templates/)
+- [Troubleshooting social sharing](/docs/social/troubleshooting/)

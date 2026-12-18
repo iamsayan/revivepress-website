@@ -1,0 +1,149 @@
+---
+title: REST API
+description: The REST routes RevivePress registers under revivepress/v1, with methods and permissions.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+RevivePress registers its REST routes in the `revivepress/v1` namespace. They power the plugin's own admin screens, the editor panels and the view counter. You can call them from your own code with the usual WordPress REST authentication.
+
+<Aside type="caution" title="Built for the plugin's own screens">
+These routes exist for RevivePress' admin interface, not as a versioned public API. Request and response shapes can change between releases. For automation, prefer the [abilities](/docs/ai/abilities/) or the [MCP server](/docs/ai/mcp/), which are designed to be called from outside.
+</Aside>
+
+## Authentication and permissions
+
+- **Cookie authentication** (requests from wp-admin) needs the `wp_rest` nonce in the `X-WP-Nonce` header, as with every WordPress route.
+- **Application passwords** work for server-to-server calls.
+- Every route has a permission callback. "Manage capability" below means the capability from the `revivepress/manage_options_capability` filter, `manage_options` by default. See [Capabilities](/docs/developers/capabilities/).
+- `EDITABLE` routes accept `POST`, `PUT` and `PATCH`.
+
+Routes marked **(Premium)** are only registered by the Premium edition. Some of them also re-check the licence on every request and answer `403` when it is missing.
+
+## Schedules
+
+| Route | Methods | Permission | Purpose |
+| --- | --- | --- | --- |
+| `/schedule/(post or rule)/{id}` | `GET` | Posts: `edit_post` on the post. Rules: manage capability. | Read the normalized schedule and its state. |
+| `/schedule/(post or rule)/{id}` | `POST`, `PUT`, `PATCH` | `edit_post` on the post; the per-post metabox must be on for its post type. | Save a post's own republish schedule (Premium; the free edition answers `403`). Rule schedules cannot be written here (`400`): they are managed on the Republish Rules screen. |
+| `/schedule/preview` | `POST`, `PUT`, `PATCH` | Manage capability, or `edit_post` on the `post_id` sent. | Preview the next runs of a schedule config. Parameters: `config` (required), `post_id`. |
+
+## Maintenance tools
+
+| Route | Methods | Permission | Purpose |
+| --- | --- | --- | --- |
+| `/toolsAction` | `POST`, `PUT`, `PATCH` | `manage_options` | Runs a database tool from the Settings screen. Parameter `action`: one of `remove_data`, `remove_meta`, `deschedule_posts`, `regenerate_schedule`, `recreate_tables`. Other values answer `400`. |
+
+<Aside type="danger" title="Destructive actions">
+`remove_data` resets the plugin settings and state, and `remove_meta` deletes RevivePress post meta. See [Tools and database](/docs/settings/tools-and-database/) before calling them.
+</Aside>
+
+## Insights
+
+| Route | Methods | Permission | Purpose |
+| --- | --- | --- | --- |
+| `/insights/view` (Premium) | `POST` | **Public** (no authentication) | The view counter beacon. Parameters: `post_id` (required), `ref` (referrer host), `utm` (`utm_source`). |
+
+`/insights/view` is the only public route RevivePress registers for visitors. It is public by design, because anonymous visitors are the ones being counted. It accepts only published, publicly viewable posts, ignores bots and editors, and is rate limited per post. The response is never cached (`Cache-Control: no-store`) and looks like:
+
+```json
+{ "counted": true, "channel": "search" }
+```
+
+or, when a hit is not counted:
+
+```json
+{ "counted": false, "reason": "bot" }
+```
+
+`reason` is `disabled`, `bot`, `editor` or `storage`. Posts that cannot be counted answer `404`; hits over the rate limit answer `429`. See [View tracking](/docs/insights/view-tracking/).
+
+## Content Calendar (Premium)
+
+| Route | Methods | Permission | Purpose |
+| --- | --- | --- | --- |
+| `/calendar` | `GET` | Manage capability | Scheduled and past republishes in a date range. Parameters: `start`, `end` (required; at most 62 days apart), `rule`, `post_type`, `event`. |
+| `/calendar/move` | `POST` | Manage capability | Move a pending run. Parameters: `object_type` (`post` or `rule`), `object_id` and `date` (all required), `time`. |
+
+See [Content Calendar](/docs/tools/calendar/).
+
+## LinkBoost (Premium)
+
+| Route | Methods | Permission | Purpose |
+| --- | --- | --- | --- |
+| `/linkboost/{post_id}` | `GET` | `edit_post` on the post, or manage capability | Link suggestions for a republished post. |
+| `/linkboost/{post_id}/refresh` | `POST` | Same | Recompute the suggestions. |
+| `/linkboost/{post_id}/add` | `POST` | Same, plus `edit_post` on `source_id` | Add the link to the source post. Parameter: `source_id`. |
+| `/linkboost/{post_id}/dismiss` | `POST` | Same as `GET` | Dismiss a suggestion. Parameter: `source_id`. |
+
+See [LinkBoost](/docs/tools/linkboost/).
+
+## Social sharing (Premium)
+
+| Route | Methods | Permission | Purpose |
+| --- | --- | --- | --- |
+| `/social/accounts` | `GET` | `manage_options` | Networks and connected accounts with their status. Tokens are never returned. |
+| `/social/connect` | `POST`, `PUT`, `PATCH` | `manage_options` | Connect an account. |
+| `/social/account` | `POST`, `PUT`, `PATCH` | `manage_options` | Update an account's settings. |
+| `/social/account/delete` | `POST`, `PUT`, `PATCH` | `manage_options` | Remove an account. |
+| `/social/share` | `POST`, `PUT`, `PATCH` | `edit_posts`, then `edit_post` on the post | Share a post now. |
+| `/social/queue` | `GET` | `manage_options` | Status of the evergreen re-share queue. |
+| `/social/queue/run` | `POST` | `manage_options` | Run the queue now. |
+
+See [Social sharing](/docs/social/overview/).
+
+## AI
+
+| Route | Methods | Permission | Purpose |
+| --- | --- | --- | --- |
+| `/ai/settings` | `GET`, `POST`, `PUT`, `PATCH` | Manage capability | Read and save the AI settings. |
+| `/ai/write/status` | `GET` | `edit_posts` | Whether AI writing is available. |
+| `/ai/write/titles` | `POST` | `edit_post` on the post | Suggest titles. |
+| `/ai/write/update-note` | `POST` | `edit_post` on the post | Suggest an update note. |
+| `/ai/write/social-captions` (Premium) | `POST` | `edit_post` on the post | Suggest social captions. |
+| `/ai/rules/draft` | `POST` | Manage capability | Draft a rule from a description (Build with AI). |
+| `/ai/rules/draft/save` | `POST` | Manage capability | Save a drafted rule. |
+| `/ai/assistant/history`, `/ai/assistant/chats` | `GET` | Manage capability | The current chat and the list of past chats. |
+| `/ai/assistant/chat` | `POST` | Manage capability | Send a message. Parameter: `message`. |
+| `/ai/assistant/approve`, `/ai/assistant/reject` | `POST` | Manage capability | Approve or reject a pending action. Parameter: `token`. |
+| `/ai/assistant/reset`, `/ai/assistant/open`, `/ai/assistant/delete` | `POST` | Manage capability | Start a new chat, reopen a past chat, delete a past chat. Parameter for open and delete: `id`. |
+| `/ai/review/analyze` (Premium) | `POST` | `edit_post` on the post | Analyze a post for AI Content Refresh Pro. |
+| `/ai/review/{post_id}` (Premium) | `GET` | `edit_post` on the post | Read the stored proposals. |
+| `/ai/review/{post_id}/decide` (Premium) | `POST` | `edit_post` on the post | Approve or reject proposals. |
+| `/ai/review/{post_id}/undo` (Premium) | `POST` | `edit_post` on the post | Undo applied proposals. |
+
+The Assistant is a Premium feature; see [AI Assistant](/docs/ai/assistant/). Its routes exist in both editions, but in the free edition `/ai/assistant/chat` and `/ai/assistant/approve` answer `403` ("The RevivePress Assistant is a Premium feature.") and `/ai/assistant/history` reports the Assistant as unavailable. AI routes need a connected AI provider to do any work; see [AI overview](/docs/ai/overview/).
+
+## MCP and OAuth
+
+| Route | Methods | Permission | Purpose |
+| --- | --- | --- | --- |
+| `/mcp` | `POST` | Checked by the endpoint itself: OAuth 2.1 bearer token or application password | The MCP endpoint (JSON-RPC). `GET` and `DELETE` answer `405`. |
+| `/oauth/protected-resource`, `/oauth/metadata` | `GET` | Public | OAuth discovery documents. |
+| `/oauth/register` | `POST` | Public, rate limited | Dynamic client registration. |
+| `/oauth/token` | `POST` | Public (the code with its PKCE verifier, or the refresh token, is verified) | Exchange a code or refresh token. |
+| `/oauth/revoke` | `POST` | Public (the token is checked) | Revoke a token. |
+| `/ai/mcp/status`, `/ai/mcp/self-test` | `GET` | Manage capability and a REST nonce | MCP status and self-test for the AI screen. |
+| `/ai/mcp/clients/{client_id}/revoke` | `POST` | Manage capability and a REST nonce | Revoke one connected client. |
+| `/ai/mcp/revoke-all` | `POST` | Manage capability and a REST nonce | Revoke every client. |
+
+The OAuth and MCP routes are protocol endpoints: they are reachable without a WordPress login because the protocol does its own authentication. See [MCP server](/docs/ai/mcp/).
+
+## Example
+
+Read a post's schedule from JavaScript in wp-admin:
+
+```js
+const schedule = await wp.apiFetch( {
+	path: '/revivepress/v1/schedule/post/123',
+} );
+```
+
+From another server, with an application password:
+
+```bash
+curl -u "USERNAME:APPLICATION_PASSWORD" \
+  https://example.com/wp-json/revivepress/v1/schedule/post/123
+```

@@ -1,0 +1,82 @@
+---
+title: System & Diagnostics
+description: Event logging and log retention, WPML and Polylang translation sync, and whether RevivePress deletes its data when you uninstall it.
+sidebar:
+  order: 6
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+This tab controls the activity log (a record of everything RevivePress does), how long that record is kept, and whether RevivePress deletes its data when you remove the plugin. Multilingual sites can also keep translations in step here.
+</Aside>
+
+The **System & Diagnostics** tab controls:
+
+- the activity log and how long its entries are kept,
+- multilingual sync,
+- what happens to your data when you uninstall RevivePress.
+
+Open **RevivePress → Settings** and select the **System & Diagnostics** tab.
+
+<Screenshot src="/screenshots/settings-system.png" caption="Settings → System & Diagnostics: event logging on with Unlimited (Never Delete) retention, and Erase all plugin data on uninstall off. The translation sync switch is not shown because WPML and Polylang are not active." />
+
+## Event logging & audit trail (Premium)
+
+RevivePress records what it does (republishes, clones, emails, social shares and more) in its own log. You read the entries on the [Event Logs](/docs/tools/event-logs/) screen.
+
+The log helps you check that republishing works and find out why something failed.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable event logging** | Records events in the log. When it is off, no new entries are written; existing entries stay. | On |
+| **Automatic log pruning & retention** | Deletes entries older than the chosen age once a day. Choose **3 Days**, **7 Days**, **15 Days**, **30 Days**, **45 Days**, **60 Days**, **90 Days** or **Unlimited (Never Delete)**. | **Unlimited (Never Delete)** |
+
+Logging is on by default. If you turn it off, it stays off, including after plugin updates, until you turn it back on.
+
+<Aside type="tip" title="Keep the log small on busy sites">
+With many rules or social networks, the log grows quickly. A retention of 30 to 90 days keeps enough history for troubleshooting without filling the database.
+</Aside>
+
+## Lifecycle & compatibility
+
+### Synchronize translated posts (WPML / Polylang) (Premium)
+
+WPML and Polylang are plugins that let you publish posts in several languages. This switch appears only when one of them is active. Default: off.
+
+When it is on:
+
+- When a rule picks a post to republish, the post's translations are republished with it, so every language shows the same new date.
+- When you save the [post metabox](/docs/single-posts/post-metabox/), the same republish settings are saved to each translation of the post.
+
+Leave it off if you want each language version to be scheduled on its own.
+
+### Erase all plugin data on uninstall
+
+When this switch is on, deleting RevivePress from the **Plugins** screen also deletes all of its data. Default: off, so your data is kept if you remove and reinstall the plugin.
+
+Deactivating the plugin never deletes data. Deactivation only stops queued background jobs; your settings, rules and schedules are kept for when you activate it again.
+
+If the switch is on when you delete the plugin, RevivePress removes:
+
+- all its settings and options, including connected social accounts, AI settings, Insights and Search Console settings,
+- its temporary data, including saved AI Assistant chats,
+- all post meta it added to your posts (for example the stored original publish dates and per-post schedules),
+- its database tables: rules, schedules, event logs, Insights view counts, Search Console data and [MCP](/docs/getting-started/glossary/#mcp) connections,
+- the generated social image cards in `uploads/revivepress-cards`,
+- leftover data from RevivePress 1.x.
+
+Your posts themselves are not deleted, and their current publish dates are not changed.
+
+<Aside type="danger" title="This cannot be undone">
+With **Erase all plugin data on uninstall** on, deleting the plugin removes your rules, schedules, logs, statistics and social connections for good. If you only want to reinstall or update the plugin, turn this switch off first. To bring republished posts back to their original dates, run **De-Schedule Posts** on the [Tools & Database](/docs/settings/tools-and-database/) tab before you uninstall.
+</Aside>
+
+On a multisite network, each site uses its own setting: data is removed only from the sites where this switch is on.
+
+## Related pages
+
+- [Event Logs](/docs/tools/event-logs/)
+- [Tools & Database](/docs/settings/tools-and-database/)
+- [Data reference](/docs/developers/data-reference/)

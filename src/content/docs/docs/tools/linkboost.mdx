@@ -1,0 +1,94 @@
+---
+title: LinkBoost
+description: After a post is republished, LinkBoost suggests related posts that could link to it and adds the link for you with one click.
+sidebar:
+  order: 3
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+When a post comes back, LinkBoost lists your other posts on the same topic that could point readers to it. Click **Add link** and a short "Related:" link is added to that other post. There is nothing to set up.
+</Aside>
+
+LinkBoost helps a republished post get more *internal links* (links from your own posts to each other). They help readers find the post, and they help search engines see that it matters.
+
+After each republish, LinkBoost looks for related posts on your site that do not link to the post yet, and suggests them. One click adds a short "Related:" link to the suggested post.
+
+LinkBoost works on its own and does not use AI. There is nothing to set up.
+
+## When suggestions are made
+
+LinkBoost runs after every republish, duplicate and Rewrite & Republish replacement. For a duplicate, the suggestions belong to the new post.
+
+The post must be published, and visitors must be able to view its post type. Suggestions are saved with the post. They stay until the next republish or until you refresh them. A duplicate does not inherit the suggestions of the post it was copied from.
+
+## How related posts are found
+
+LinkBoost looks at published posts of the same post type that:
+
+- share a category, tag or other term (a label that groups posts) with the republished post, except Uncategorized, or
+- have one of the main words of its title in their own title.
+
+It checks up to 150 of these, skips any that already link to the post, and scores the rest. A post scores higher when it:
+
+- shares more terms,
+- has more of the same title words in its title or content,
+- mentions the post's SEO focus keyphrase (the main search phrase you set in your SEO plugin),
+- is more recent,
+- has more views over the last 30 days, when [Insights](/docs/insights/view-tracking/) is collecting them.
+
+The ten best posts are kept.
+
+### Suggested anchor text
+
+The *anchor text* is the clickable text of the link. LinkBoost uses the post's focus keyphrase from Yoast SEO, or the primary focus keyword from Rank Math. If neither is set, it uses the post title.
+
+For example, if you republish "How to repot a cactus" and its focus keyphrase is "repot a cactus", a related post about succulents could get a new last paragraph: "Related: repot a cactus", linking to the republished post.
+
+## Where to see suggestions
+
+- **In the post editor**: an **Internal link opportunities** box in the sidebar of the republished post. It appears once suggestions have been computed and you can edit the post.
+- **On the [Content Calendar](/docs/tools/calendar/)**: open a **Republished** item to see the same list under **Internal link opportunities**.
+
+The list starts with "Posts that could link here. Suggested anchor:" followed by the anchor text. If there is nothing to suggest, it says **No suggestions right now.**
+
+## Act on a suggestion
+
+| Control | What it does |
+| --- | --- |
+| Post title | Opens the suggested post in the editor, if you can edit it. |
+| **Add link** | Appends a paragraph "Related: *anchor*" linking to the republished post at the end of the suggested post. Shown only if you can edit that post. |
+| **Linked** | Shown instead of **Add link** once the suggested post links to the republished post. |
+| **Dismiss** | Hides this suggestion for this post. It is not suggested again. |
+| **Refresh suggestions** | Looks for related posts again now. |
+
+After **Add link**, you see "Link added. The previous version is kept as a revision." If the post already links there, you see "That post already links here." and nothing changes.
+
+<Aside type="tip" title="Undo an added link">
+**Add link** saves the suggested post through WordPress, so a revision is created. To undo it, open that post's revisions and restore the previous one, or delete the "Related:" paragraph.
+</Aside>
+
+The paragraph is added as a Paragraph block when the suggested post uses blocks, and as plain HTML otherwise.
+
+## Permissions
+
+- Anyone who can edit the republished post, or has the RevivePress manage capability, can see, dismiss and refresh its suggestions.
+- **Add link** also needs permission to edit the suggested post.
+
+## Technical details
+
+Developers can change LinkBoost with these hooks:
+
+- `revivepress/linkboost/enabled` turns suggestions off for a post when it returns false.
+- `revivepress/linkboost/keep` filters how many suggestions are kept (default 10).
+- `revivepress/linkboost/anchor` filters the suggested anchor text.
+- `revivepress/linkboost/score` filters the score of each candidate.
+- `revivepress/linkboost/link_added` fires after a link is added.
+
+See [Hooks](/docs/developers/hooks/).

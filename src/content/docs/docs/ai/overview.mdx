@@ -1,0 +1,115 @@
+---
+title: AI overview
+description: What the RevivePress AI features do, what they need, and how to connect an AI provider.
+sidebar:
+  order: 1
+---
+
+import { Aside, Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+RevivePress can use AI to help keep your old posts fresh: new title ideas, a rule written from a plain sentence, and refreshed posts when they are republished. To use it, you connect an AI service (such as Anthropic, Google or OpenAI) once in WordPress, and RevivePress uses that connection.
+</Aside>
+
+RevivePress does not come with its own AI service. It uses the AI provider you connect in WordPress itself.
+
+A few words you will see on these pages:
+
+- **AI provider**: a company that runs AI models, such as Anthropic (Claude), Google (Gemini) or OpenAI (ChatGPT). You need an account with one. See the [glossary](/docs/getting-started/glossary/#ai-provider).
+- **API key**: a long secret code the provider gives you. It works like a password that lets your site use your provider account.
+- **Connector**: the WordPress feature that links your site to a provider. You set it up once under **Settings → Connectors**.
+- **Model**: the specific AI "engine" a provider offers. Providers usually have several, some faster or cheaper than others.
+
+## What the AI features are
+
+| Feature | What it does | Edition |
+| --- | --- | --- |
+| [Write with AI](/docs/ai/write-with-ai/) | Suggests fresh titles and an "Updated on" note in the post editor. | Free |
+| [Build with AI](/docs/ai/build-rule-with-ai/) | Turns a description like "every Monday at 9am, republish 3 posts older than 6 months" into a rule you can review before saving. | Free |
+| [AI apps (MCP)](/docs/ai/mcp/) | Lets AI apps (Claude, ChatGPT, Cursor, VS Code and others) read and, if you allow it, change your rules and schedules. | Free (more tools in Premium) |
+| [Abilities](/docs/ai/abilities/) | The actions RevivePress registers with WordPress. The MCP server and the Assistant use them. | Free (some Premium) |
+| [AI refresh on republish](/docs/ai/ai-refresh/) | A rule rewrites the title, excerpt and "Updated on" note of each post it republishes. | Premium |
+| [Evergreen selection](/docs/ai/evergreen-selection/) | The AI scores candidate posts and the rule skips time-bound or outdated ones. | Premium |
+| [AI Content Refresh Pro](/docs/ai/content-refresh-pro/) | Finds outdated facts, broken links and a missing section, writes a meta description, and lets you approve each change. | Premium |
+| [RevivePress Assistant](/docs/ai/assistant/) | A chat in the dashboard that answers questions about your rules and prepares changes for your approval. | Premium |
+| [AI captions](/docs/social/ai-captions/) | Writes a social caption per network. | Premium |
+
+## What you need first
+
+RevivePress itself runs on WordPress 5.3 and later. The AI features need newer parts of WordPress. Each feature checks for them on its own. On an older WordPress, the features stay hidden instead of failing.
+
+| What | Needed for | WordPress version |
+| --- | --- | --- |
+| Abilities API | The **AI** screen, abilities and the MCP server | 6.9 or later |
+| Built-in AI client (Settings → Connectors) | Everything that writes text: Write with AI, Build with AI, AI refresh, evergreen selection, AI Content Refresh Pro, the Assistant, AI captions | 7.0 or later |
+| A connected AI provider | The same features as the AI client | Any provider that can generate text |
+
+A few things to know:
+
+- **AI apps (MCP) work without the AI client.** AI apps you connect bring their own AI, so the MCP server only needs the Abilities API. On WordPress 6.9 the **AI provider** panel says: "Write with AI and the Assistant appear once it is available. AI apps (MCP) work already."
+- **AI can be switched off for the whole site.** If the `WP_AI_SUPPORT` constant or the `wp_supports_ai` filter turns AI off, RevivePress treats the AI client as missing.
+- **The Assistant also needs a provider that can call tools.** See [RevivePress Assistant](/docs/ai/assistant/).
+
+## Connect an AI provider
+
+You connect a provider once in WordPress. After that, every plugin that uses the WordPress AI client can use it, RevivePress included. RevivePress never stores your AI keys.
+
+<Steps>
+
+1. In your WordPress dashboard, go to **Settings → Connectors**. (You can also get there from **RevivePress → AI** with the **Connectors** button or the **Open Settings → Connectors** button.)
+2. Connect the provider you want to use and paste its API key there. The providers you can choose depend on the connectors installed on your site.
+3. Go to **RevivePress → AI** and select **AI Provider**. When a provider can write text, the card shows **Ready** and the top of the page shows **Provider connected**.
+4. Optional: pick which connected provider and model RevivePress uses. See [Provider and model](/docs/ai/provider-and-model/).
+
+</Steps>
+
+<Screenshot src="/screenshots/ai-provider.png" caption="RevivePress → AI with AI Provider selected: the AI provider card shows Ready, the Provider for RevivePress and Model fields, the Use another provider if this one fails switch, and each AI connector marked Connected or Not connected" />
+
+<Aside type="note" title="Changes are picked up at once">
+Connecting, disconnecting or changing a key is noticed on the next page load. You don't need to do anything in RevivePress.
+</Aside>
+
+## The RevivePress AI screen
+
+Go to **RevivePress → AI**. The menu item appears right after **Settings** on sites with the Abilities API (WordPress 6.9 or later). Only users who can manage RevivePress see it (by default, administrators with the `manage_options` capability; see [Capabilities](/docs/developers/capabilities/)).
+
+The top of the page shows the title **RevivePress AI** and two labels:
+
+- **Provider connected** or **No AI provider**: whether a connected provider can write text.
+- **MCP on** or **MCP off**: whether AI apps can connect.
+
+The sections on the left:
+
+| Section | Hint shown | What is in it |
+| --- | --- | --- |
+| **Assistant** | Ask, plan and approve changes | The [RevivePress Assistant](/docs/ai/assistant/) chat (Premium; shows a lock in the free edition). |
+| **AI Provider** | Provider, model & usage limit | Provider status, the provider and model RevivePress uses, every AI connector with **Connected** or **Not connected**, and the **AI requests per hour** limit. See [Provider and model](/docs/ai/provider-and-model/). |
+| **In the Editor** | AI box, who sees it & Write with AI | Where the AI box appears and who sees it, the **Show Write with AI in the editor** switch, and the **AI refresh in republish rules** card. See [Write with AI](/docs/ai/write-with-ai/). |
+| **AI Apps (MCP)** | Claude, ChatGPT, Cursor & more | The MCP server switches, setup steps per app, connected apps and a connection check. See [AI apps (MCP)](/docs/ai/mcp/). |
+| **Review Queue** | AI changes waiting for approval | Premium. Changes from rules with **Review before applying** on. A count shows while anything is waiting. See [AI Content Refresh Pro](/docs/ai/content-refresh-pro/). |
+
+Below the sections, the **You stay in control** box sums up how RevivePress keeps AI in check: "RevivePress never stores AI keys. The Assistant only changes something after you approve it, and AI apps can only read unless you allow changes."
+
+When you change a switch or field on this screen, a save bar appears at the bottom. Click **Save Changes** to keep your change. The screen needs JavaScript.
+
+## Privacy and safety
+
+- **Keys stay in WordPress.** Provider keys live on the **Settings → Connectors** screen. RevivePress never sees or stores them.
+- **What is sent.** To write for a post, RevivePress sends parts of that post (the title and a trimmed part of its text) to your provider. Password-protected posts are never sent.
+- **Post text is treated as data, not instructions.** RevivePress passes your post to the AI fenced off as data, and tells it not to follow anything written inside. It also checks and escapes the AI's reply before using it.
+- **Nothing runs on the AI's say-so.** Write with AI only suggests. Build with AI saves nothing until you confirm. The Assistant asks you to approve every change. AI apps can only read unless you turn on **Allow AI apps to make changes**.
+- **Usage is capped.** Each user has an hourly limit of AI requests. See [Provider and model](/docs/ai/provider-and-model/#ai-requests-per-hour).
+
+## Technical details
+
+RevivePress caches what your providers can do, so it does not have to ask on every page load. The cache is tied to your connector settings and active plugins. That is why connecting, disconnecting or changing a key is noticed on the next page load.
+
+## Next steps
+
+<CardGrid>
+  <LinkCard title="Provider and model" href="/docs/ai/provider-and-model/" description="Pick the provider and model, and set the hourly limit." />
+  <LinkCard title="Write with AI" href="/docs/ai/write-with-ai/" description="Fresh titles and update notes in the editor." />
+  <LinkCard title="AI apps (MCP)" href="/docs/ai/mcp/" description="Connect Claude, ChatGPT, Cursor or VS Code." />
+  <LinkCard title="AI refresh on republish" href="/docs/ai/ai-refresh/" description="Let a rule refresh each post it republishes." />
+</CardGrid>

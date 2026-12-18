@@ -1,0 +1,85 @@
+---
+title: WooCommerce
+description: Filter which WooCommerce products a rule republishes by stock, visibility, sale status and rating, and how RevivePress handles republished and duplicated products.
+sidebar:
+  order: 2
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+If you run a WooCommerce shop, a rule can bring products back too. Extra filters let it pick only products that are in stock, visible, on sale or well rated.
+</Aside>
+
+RevivePress can republish WooCommerce products like any other post type. With WooCommerce active, rules get extra product filters, so you only bring back products worth showing:
+
+- in stock,
+- visible in the shop,
+- on sale,
+- well rated.
+
+RevivePress also tidies up product data after a republish or a duplicate.
+
+## Requirements
+
+- WooCommerce is installed and active.
+- The rule includes the **Products** post type.
+
+## Product filters in a rule
+
+<Steps>
+
+1. Go to **RevivePress → Dashboard** and click **Edit** on a rule (or **Add Rule**). See [Create a rule](/docs/rules/create-a-rule/).
+2. In the **Post selection** card, select **Products** under **Post types**.
+3. The **WooCommerce** group appears in the same card: "Which products this rule may pick. Other post types are not affected."
+4. Set the filters below and save the rule.
+
+</Steps>
+
+The group is hidden while **Products** is not selected.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **In stock only** | Skips products that are out of stock. | Off |
+| **Skip hidden products** | Skips products whose catalog visibility hides them from the shop or from search results. | Off |
+| **On sale only** | Picks only products that are on sale right now. | Off |
+| **Minimum rating** | Picks only products with at least this average customer rating, from 0 to 5 stars in half-star steps. 0 turns it off. | 0 |
+
+These filters only apply to products. If the rule also includes posts or pages, those are picked as usual.
+
+For example, turn on **In stock only** and set **Minimum rating** to 4. The rule then only brings back products you can sell today that customers rated 4 stars or more.
+
+<Aside type="note">
+In the free edition the **WooCommerce** group is shown but locked, and the filters are not saved.
+</Aside>
+
+The filters combine with the rest of the [post selection](/docs/rules/post-selection/), such as **Taxonomies & terms** (for example product categories) and the include and exclude lists. The rule builder's preview shows when a rule runs, not which products it picks. To list the picks, see [Preview picks with AI](/docs/rules/preview-and-testing/#preview-picks-with-ai).
+
+## Duplicating products
+
+When a rule uses **Create Duplicate**, or you click **Clone** on a product:
+
+- **Variable products are never duplicated**, because their variations are separate items that the copy would not get. A rule that duplicates does not pick variable products at all. A manual **Clone** of a variable product fails, and the [Event Logs](/docs/tools/event-logs/) record the reason: "Skipped: variable products are not duplicated, because their variations would not be copied. Use “Republish” instead of “Duplicate” for this product."
+- **Simple products** are copied with their custom fields and terms, but like WooCommerce's own Duplicate, the copy does not keep the SKU, the sales count, the average rating, the rating count or the review count.
+
+See [Rewrite & Republish and Duplicate](/docs/single-posts/rewrite-and-republish/#duplicate-a-post).
+
+## Product housekeeping
+
+After any product is republished or duplicated, RevivePress clears WooCommerce's saved (cached) data for that product. Prices, stock and other details then show correctly right away.
+
+## Sharing products
+
+Social share templates can include product details with the `%product_*%` template tags. See [Share templates](/docs/social/share-templates/).
+
+## Technical details
+
+- `revivepress/woo/active` filters whether RevivePress treats WooCommerce as active.
+- `revivepress/woo/clone_reset_meta` filters the product fields reset on a duplicated product.
+
+See [Hooks](/docs/developers/hooks/).

@@ -1,0 +1,133 @@
+---
+title: Tools & Database
+description: Maintenance tools to repair tables, rebuild schedules, restore original dates, clear RevivePress post data and reset the settings.
+sidebar:
+  order: 7
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+This tab has repair buttons for when something goes wrong, such as schedules that stopped running. Two tools only repair; the other three change post dates or delete data, so read about each one before you click it.
+</Aside>
+
+The **Tools & Database** tab has maintenance actions for when something is wrong:
+
+- missing database tables,
+- schedules that stopped running,
+- a fresh start.
+
+Some of these actions change your posts or delete data, so read what each one does before you run it.
+
+Open **RevivePress → Settings** and select the **Tools & Database** tab. The actions are in the **Database & schedule maintenance** card.
+
+<Screenshot src="/screenshots/settings-tools.png" caption="Settings → Tools & Database in Premium: the five tools in the Database & schedule maintenance card, each with its button." />
+
+| Tool | Safe? |
+| --- | --- |
+| **Re-create Database Tables** | Yes. Does not delete data. |
+| **Re-generate Republish Schedules** (Premium) | Yes. Does not change your rule or post settings. |
+| **De-schedule Republished Posts** | Changes post dates. Cannot be undone. |
+| **Clear Post Metas & Scheduled Events** | Deletes data. Cannot be undone. |
+| **Reset All Plugin Settings** | Resets settings to their defaults. Keeps rules, logs and connected accounts. Cannot be undone. |
+
+## How the tools run
+
+Each tool is a button that acts right away; it is not part of the **Save Changes** bar.
+
+<Steps>
+
+1. Select the tool's button.
+2. For every tool except **Re-Create Tables**, a **Warning!** dialog explains what will happen. Select **Confirm** to go ahead, or **Cancel**.
+3. Wait while the request runs. The result appears as a notice at the top of the screen.
+
+</Steps>
+
+Several tools hand the work to [background tasks](/docs/getting-started/glossary/#background-tasks). The notice then says the task "started", and it may take a couple of minutes to finish. Background tasks need WP-Cron or site traffic to run; see [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+Only administrators (users with the `manage_options` permission) can run these tools.
+
+## Re-create Database Tables
+
+Button: **Re-Create Tables**. Runs without a confirmation.
+
+Checks the RevivePress database tables (rules, schedules and, in Premium, the event log) and creates any that are missing or out of date. If any table of the background queue (Action Scheduler) is missing, it re-creates those too, unless WooCommerce is active (WooCommerce then manages those tables).
+
+This is safe to run at any time and does not delete data. Use it after a database migration or restore, or when errors mention a missing table.
+
+## Re-generate Republish Schedules (Premium)
+
+Button: **Re-Generate Schedules**. This tool is shown only in Premium.
+
+Rebuilds the scheduled republish events:
+
+- Every enabled rule is armed again from its current settings.
+- Single post schedules that stopped after repeated failures are armed again. Schedules that are no longer enabled on their post are removed.
+- A check runs a few seconds later and recreates any missing background jobs.
+
+Use it when the [Scheduled Tasks](/docs/getting-started/how-scheduling-works/) screen shows rules or posts with no upcoming run, or after moving the site. Your rule and post settings are not changed.
+
+## De-schedule Republished Posts
+
+Button: **De-Schedule Posts**.
+
+Sets the publish date of every republished post back to its original publish date. It applies to published, scheduled and private posts that RevivePress has republished at least once. The work runs in background batches.
+
+After a post is restored, RevivePress no longer has a separate original date for it. The "Originally posted on" banner then disappears from that post, until the post is republished again.
+
+<Aside type="caution" title="Rules keep running">
+This tool changes dates only. Enabled rules and single post schedules still run and can republish the same posts again. Disable your [rules](/docs/rules/overview/) first if you want the posts to stay on their original dates.
+</Aside>
+
+## Clear Post Metas & Scheduled Events
+
+Button: **Clear Post Metas & Events**.
+
+Removes every piece of RevivePress data stored on your posts:
+
+- Stops all single post schedules.
+- Deletes all post meta (extra data saved with each post) that RevivePress added: per-post schedule settings, stored original publish dates, AI refresh backups and proposals, link suggestions, social caption caches and similar data.
+
+Rules, settings, logs and the posts themselves are not deleted.
+
+On very large sites one click removes a limited number of entries (up to 40,000 meta rows). If data remains, run the tool again.
+
+<Aside type="danger" title="Original publish dates are deleted">
+This deletes the stored original publish date of every republished post. After that, **De-Schedule Posts** can no longer restore those dates and the "Originally posted on" banner has nothing to show. If you want the original dates back, run **De-Schedule Posts** first and wait for it to finish. This cannot be undone.
+</Aside>
+
+## Reset All Plugin Settings
+
+Button: **Reset to Factory Defaults**.
+
+Puts every RevivePress setting back to its default. Use it when your settings are in a muddle and you want a clean start. The page reloads two seconds after the reset.
+
+The reset clears:
+
+- everything on this Settings screen,
+- AI settings and AI usage counters,
+- Insights (Results) settings,
+- Search & SEO settings such as IndexNow on/off,
+- the re-share queue state, dismissed notices and other temporary data.
+
+The reset keeps:
+
+- your rules, schedules, event logs and post data (enabled rules keep running),
+- connected social accounts and the app credentials you entered for each network,
+- the Search Console connection and your IndexNow key,
+- saved AI Assistant chats.
+
+<Aside type="caution" title="Note your settings first">
+There is no undo, and RevivePress has no settings export. Write down any settings you changed (for example your share templates and e-mail text) before you reset.
+</Aside>
+
+## Remove all data
+
+The Tools tab does not delete rules or database tables. To remove everything RevivePress stored, turn on **Erase all plugin data on uninstall** on the [System & Diagnostics](/docs/settings/system-and-diagnostics/) tab and then delete the plugin from the **Plugins** screen.
+
+## Related pages
+
+- [How scheduling works](/docs/getting-started/how-scheduling-works/)
+- [Troubleshooting](/docs/help/troubleshooting/)
+- [Data reference](/docs/developers/data-reference/)

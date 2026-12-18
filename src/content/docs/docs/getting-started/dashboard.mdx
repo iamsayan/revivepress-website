@@ -1,0 +1,89 @@
+---
+title: Dashboard
+description: The RevivePress Dashboard screen, the Republish Activity widget on the WordPress Dashboard, and the notices RevivePress can show.
+sidebar:
+  order: 5
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+The **RevivePress → Dashboard** screen is the home of the plugin. It lists your rules and shows when each one runs next and when it last ran. From here you can switch rules on or off, edit them or add new ones.
+</Aside>
+
+RevivePress gives you two places to see what is planned:
+
+- The **RevivePress → Dashboard** screen lists your [rules](/docs/getting-started/glossary/#rule) with their next and last runs.
+- The **Republish Activity** widget (Premium) on the main WordPress Dashboard lists the next posts to be republished.
+
+## The RevivePress Dashboard screen
+
+Click **RevivePress** or **RevivePress → Dashboard** in the admin menu. The screen is titled **Republish Rules**.
+
+<Screenshot src="/screenshots/rules-list.png" caption="RevivePress → Dashboard: the Republish Rules header with Search rules…, Import and Add Rule, and the Global Republish rule card." />
+
+### Page header
+
+| Element | What it shows or does |
+| --- | --- |
+| Rule count pill | In the free edition, how many rules you have out of the one allowed, for example "1 of 1". In Premium, the number of rules. |
+| **live** pill | How many rules are enabled, for example "1 live". |
+| **Search rules…** | Filters the rule cards by name as you type. "No rules match your search." appears when nothing matches. |
+| **Import** | Imports a rule from a `.json` file exported from this or another site. In the free edition, when you already have a rule, it leads to the upgrade screen. See [Import and export](/docs/rules/import-export/). |
+| **Add Rule** | Opens the **New Rule** start screen. In the free edition, when you already have a rule, the button shows a lock and opens an upgrade screen ("The free edition includes one Republish Rule, and yours is already set up."). |
+
+The line under the title reminds you: "Each rule republishes a rolling set of posts on its own schedule. Times use the site timezone."
+
+### Rule cards
+
+Each rule has a card. Reading from left to right, it shows:
+
+- **An on/off switch** to enable or disable the rule. A disabled rule keeps its settings but does not run. Switching a rule off is safe and can be undone at any time.
+- **The rule name**, which opens the rule builder.
+- **Tags** with a short schedule summary and up to three post types (and "+N" for more).
+- **Next:** the date and time of the next [run](/docs/getting-started/glossary/#run) and how far away it is, or **Not scheduled** when the rule is disabled or has no upcoming run.
+- **Last run:** the date and time the rule last ran, or **Never ran**, followed by the number of runs.
+- **Edit**, **Duplicate**, **Export** and **Delete** buttons. **Edit** has a text label; the other three are icon buttons.
+  - **Delete** asks "Delete this rule? Its schedule is removed with it."
+  - In the free edition, **Duplicate** leads to the upgrade screen, because it would create a second rule.
+
+When you have no rules, the screen shows "No republish rules yet" with **Create your first rule** and **Import a rule** buttons.
+
+All times on this screen use your site's time zone. For everything you can do with rules, see [Rules overview](/docs/rules/overview/).
+
+## Republish Activity widget (Premium)
+
+Premium adds a **Republish Activity** widget to the main WordPress Dashboard (**Dashboard → Home**). It is shown to users who can edit posts.
+
+The widget lists upcoming republishes, soonest first, in two blocks:
+
+| Block | What it lists |
+| --- | --- |
+| **Upcoming Republishing** | Posts queued by your rules. |
+| **Single Republish Scheduled** | Posts with their own schedule set in the post editor. See [Post metabox](/docs/single-posts/post-metabox/). |
+
+Each line shows the day ("Today", "Tomorrow" or a date), the time and the post title. The title links to the post editor if you can edit the post, otherwise to the post. When nothing is scheduled, the widget shows "No activity yet!".
+
+Rule-driven posts appear in **Upcoming Republishing** only after the rule has run and queued them, which is usually just before they are republished. To see when a rule will run next, use the rule cards on **RevivePress → Dashboard** or the [Content Calendar](/docs/tools/calendar/).
+
+### Widget option
+
+Hover over the widget title and click **Configure** to change:
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **No. of Posts to Display on this Widget** | How many posts each block lists (3 to 100). | 5 |
+
+## Notices RevivePress can show
+
+| Notice | When it appears | Who sees it |
+| --- | --- | --- |
+| Permalink warning | Your [permalink](/docs/getting-started/glossary/#permalink-and-slug) structure contains date tags such as `%year%` or `%monthnum%`. It offers **Fix Permalink Structure** (switches to the `%rvp_*%` tags) and **Dismiss Notice**. See the [FAQ](/docs/help/faq/#do-republished-posts-get-a-new-url). | Administrators |
+| "RevivePress: social connections need reconnecting." (Premium) | A connected social account needs reconnecting. Shown on the WordPress Dashboard and RevivePress screens until you fix or dismiss it. See [Social troubleshooting](/docs/social/troubleshooting/). | Administrators |
+| Rating request | About a week after you start using the plugin. **Ok, you deserve it** opens the WordPress.org review form, **I already did** hides it for good, **Nope, maybe later** hides it for 10 days. | Administrators |
+| Setup pointer | After activation, on the WordPress Dashboard and the Plugins screen, until you dismiss it: "Go to RevivePress > Republish Rules to review & configure the plugin settings." | Administrators |
+
+<Aside type="tip">
+On the **Plugins** screen, the RevivePress row has a **Settings** link to **RevivePress → Settings** and a **Documentation** link.
+</Aside>

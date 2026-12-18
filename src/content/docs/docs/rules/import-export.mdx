@@ -1,0 +1,121 @@
+---
+title: Import and export rules
+description: Export a republish rule as a JSON file and import it on the same or another site. Covers what the file contains, what is never included, and import errors.
+sidebar:
+  order: 9
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+You can download a rule as a small file and load it back later, on the same site or another one. It is a handy way to copy a rule to a second site or keep a backup. The file never contains passwords or account logins.
+</Aside>
+
+You can save any rule as a small file and import it again, on the same site or on another one. The file is in JSON format, a plain-text format that programs use to store settings. Use it to:
+
+- copy a tried-and-tested rule to a client site,
+- keep a backup before big changes,
+- share a setup with a colleague.
+
+## What a rule file contains
+
+An export contains only the rule itself:
+
+- The rule's **name** and whether it was **enabled**.
+- Its full configuration: the schedule, post selection, republish action, and the Premium options (AI refresh and evergreen selection, Search Console targeting, WooCommerce filters and the social account selection).
+
+It never contains:
+
+- Passwords, API keys, access tokens or any other login details, including those of your social accounts.
+- Run history or schedule state: the next run, last run and number of runs.
+- Plugin settings from **RevivePress → Settings**.
+
+You do not need to open the file. If you are curious, it opens in any text editor. It starts with a marker that identifies it as a RevivePress rule export:
+
+```json
+{
+  "format": "revivepress-rule",
+  "version": 1,
+  "generator": { "plugin": "RevivePress", "schema": 1 },
+  "exported_at": "2026-06-01T08:00:00+00:00",
+  "rule": {
+    "name": "Daily evergreen boost",
+    "enabled": true,
+    "config": { "post_types": ["post"], "age_min": "6m", "schedule": { "mode": "recurring" } }
+  }
+}
+```
+
+The `config` object in a real export lists every option; it is shortened here.
+
+## Export a rule
+
+You can export from two places:
+
+- **The rule list**: click the download icon (**Export**) on the rule's card.
+- **The rule builder**: click **Export** under the save button.
+
+Your browser downloads a file named `revivepress-rule-` followed by the rule name, for example `revivepress-rule-daily-evergreen-boost.json`. Export saves the rule as it is stored, so save any changes in the builder first.
+
+## Import a rule
+
+<Steps>
+
+1. Open **RevivePress → Dashboard**.
+2. Click **Import** at the top of the screen (or **Import a rule** when you have no rules yet).
+3. Choose the `.json` file.
+4. Confirm the dialog: "Import “*Rule name*” as a new rule? It is created disabled so you can review it first."
+5. The new rule opens in the builder with the notice "Rule imported — review it and enable when ready."
+6. Review each card, turn on the **Enabled** switch and click **Save Rule**.
+
+</Steps>
+
+How importing works:
+
+- **An import always creates a new rule.** It never changes or replaces an existing rule.
+- **Imported rules start turned off**, whatever the file says, so nothing runs before you check it.
+- **Names stay unique.** If a rule with the same name exists, a number is added, for example "Daily evergreen boost (2)". A file without a name is imported as "Imported rule".
+- **The file is checked like any other rule.** Unknown settings are dropped. Every value is brought into its allowed range, exactly as if you had built the rule yourself.
+
+<Aside type="note" title="Free edition">
+An import creates a rule, so it counts toward the free edition's one-rule limit. At the limit, **Import** opens the upsell screen instead. On the free edition, Premium options in the file are reset to their defaults and One-time or Custom dates schedules become Recurring. See [Free edition: one rule](/docs/rules/overview/#free-edition-one-rule).
+</Aside>
+
+## Moving a rule to another site
+
+Some settings point at things that exist only on the site where the rule was made. For example, category number 12 on one site can be a different category, or none, on another. Check these settings after importing:
+
+| Setting | What to check |
+| --- | --- |
+| **Post types**, **Post statuses** | Types and statuses the new site does not have are dropped. |
+| **Taxonomies & terms** | Terms are stored by ID. On another site the same ID can be a different term or none at all. |
+| **Author filter** | Authors are stored by user ID. |
+| **Force include posts**, **Force exclude posts** | Post IDs differ between sites. |
+| **Social sharing** | Accounts are stored by their ID on the original site. Tick the accounts again on the new site. |
+| **Search Console targeting** | Needs Search Console connected on the new site. |
+| **WooCommerce** | Applies only when WooCommerce is active. |
+| **Schedule** | Dates and times are read in the new site's time zone. A start date in the past is fine: the rule runs at its next occurrence. |
+
+## Import errors
+
+If a file cannot be imported, RevivePress shows one of these messages and creates nothing:
+
+| Message | Cause |
+| --- | --- |
+| That file is not valid JSON. | The file is damaged or not a JSON file. |
+| That file is not a RevivePress rule export. | The file is JSON but lacks the `revivepress-rule` marker. |
+| That file could not be read. | The browser could not read the file. |
+| Choose a .json rule file to import. | No file reached the server. |
+| Import failed: The file is empty. | The file has no content. |
+| Import failed: That file is too large to be a rule export. | The file is over 256 KB. |
+| Import failed: That rule file was made by a version of RevivePress that is too old to import. | The file's format version is no longer supported. |
+| Import failed: That rule file was made by a newer version of RevivePress. Update the plugin and try again. | Update RevivePress on this site, then import again. |
+| Import failed: That file does not contain a rule. | The file has the marker but no rule in it. |
+| Import failed: The rule could not be saved. | The rule could not be stored. Try again, and see [Troubleshooting](/docs/help/troubleshooting/) if it keeps failing. |
+| The free version allows exactly one Republish Rule. Upgrade to Premium to create unlimited rules. | The free edition already has its one rule. |
+
+## Related
+
+- [Rules overview](/docs/rules/overview/)
+- [Create a rule](/docs/rules/create-a-rule/)
+- [Tools and database](/docs/settings/tools-and-database/): import and export plugin settings.

@@ -1,0 +1,90 @@
+---
+title: Content Health
+description: See how much of your published content has gone stale, in three age bands, keep posts out of republishing and undo a recent republish.
+sidebar:
+  order: 0
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+Content Health lists the posts you have not updated in a while, oldest first, and shows how many are 6 months, 1 year or 2 years out of date. From there you can keep a post out of republishing, set up a rule for the rest, or undo a republish you did not want. It is in the free version.
+</Aside>
+
+Go to **RevivePress → Content Health**. By default, only administrators can open it. (Technically, it needs the RevivePress manage capability, `manage_options` by default.)
+
+The screen reads only your own database. It uses no AI and sends nothing anywhere, so opening it is free.
+
+<Screenshot src="/screenshots/content-health.png" caption="RevivePress → Content Health: the Aging, Stale and Very stale tiles, the Stale after and Post type filters, and the stale posts listed oldest first with their age" />
+
+## What counts as stale
+
+A post is stale when it has not been updated for longer than the age you pick under **Stale after**: **3 months**, **6 months** (the default) or **1 year**. "Updated" means the post's last modified date, so an edit or a republish makes it fresh again.
+
+The screen lists published posts, pages and other post types that RevivePress handles. Posts you excluded from republishing are left out of the count and the list; they have their own tab.
+
+## The three age bands
+
+The tiles at the top split the stale posts into three bands, based on the age you picked:
+
+| Band | With **6 months** | With **3 months** | With **1 year** |
+| --- | --- | --- | --- |
+| **Aging** | 6–12 months | 3–6 months | 1–2 years |
+| **Stale** | 1–2 years | 6–12 months | 2–4 years |
+| **Very stale** | over 2 years | over 1 year | over 4 years |
+
+Each tile shows how many posts are in the band and what share of your published content that is. Click a tile to list only that band, and click it again to list them all.
+
+## The list
+
+| Column | What it shows |
+| --- | --- |
+| **Title** | The post, linked to the editor. |
+| **Type** | Its post type. |
+| **Last updated** | The date it was last modified, and how long ago. |
+| **Age** | Its band: **Aging**, **Stale** or **Very stale**. |
+| **Published** | Its publish date. If RevivePress republished it before, **First published** shows the original date. |
+
+Use **Post type** to list one type only.
+
+### What you can do from a row
+
+Hover a row to see its actions:
+
+- **Edit** and **View**.
+- **Exclude**: keep the post out of republishing. Rules never pick it again, and it moves to the **Excluded** tab. The post stays published and nothing else changes.
+- **Republish** (Premium): republish the post now, the same action as on the Posts screen. It appears when one-click actions are turned on in the settings. See [Republish now](/docs/single-posts/republish-now/).
+
+To exclude several posts at once, tick them, choose **Exclude from republishing** under **Bulk actions** and click **Apply**.
+
+To republish stale posts on a schedule, click **Add Rule** at the top and set a **Post age window** in the rule. See [Post selection](/docs/rules/post-selection/).
+
+## Overlap
+
+The **Overlap** tab finds posts that compete for the same search, so search engines tend to rank one and ignore the others. Two kinds of groups are shown:
+
+- **Same focus keyphrase**: posts with the same focus keyphrase in Yoast SEO, Rank Math or SEOPress. Case does not matter, and with several keyphrases only the first counts.
+- **Similar titles**: posts whose titles share most of their words, ignoring common words such as "how", "the" or "guide".
+
+<Screenshot src="/screenshots/content-health-overlap.png" caption="Content Health, Overlap tab: a group of two posts with the same focus keyphrase and a group of two posts with similar titles, each with View and Exclude links" />
+
+For each group, merge the posts, make each one cover something different, or keep the strongest and click **Exclude** on the others so they are not republished.
+
+The scan runs when you open the tab and is kept for 12 hours, or until a post is published, edited or deleted. Click **Scan again** to run it now. It checks up to 3,000 of your newest posts.
+
+## In the post editor
+
+When you edit a published post, the **Status** panel of the editor (or the **Publish** box in the classic editor) shows its content health, for example "Content health: Stale" and "Updated 7 months ago." Fresh posts show **Fresh**, and excluded posts say so. When the post is Aging or older, users who can manage RevivePress also get a link to this screen.
+
+## In the weekly email (Premium)
+
+The [weekly report](/docs/insights/weekly-report/) has a **Content health** section with the number of Aging, Stale and Very stale posts and how many turned stale that week, with a link to this screen.
+
+## Recently republished
+
+The **Recently republished** tab lists the posts RevivePress republished, newest first, with the date the republish set and the date before it. Click **Undo republish** to put the old date back. A post whose publish date was changed after the republish shows **Date changed since** and can no longer be undone. See [Undo a republish](/docs/single-posts/undo-a-republish/).
+
+## Excluded
+
+The **Excluded** tab lists every post kept out of republishing, whether you excluded it here, in the post's RevivePress box (Premium), or [evergreen selection](/docs/ai/evergreen-selection/) (Premium) did. Click **Include again** under a post, or tick several and choose **Include again** under **Bulk actions**, to make them eligible again.

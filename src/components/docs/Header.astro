@@ -1,0 +1,28 @@
+---
+/**
+ * Docs header: the website's own header (components/site/SiteHeader.astro),
+ * with Starlight's search in its search slot, so the docs and the website
+ * share one header. Its look lives in styles/global.css and, for the parts
+ * only the docs need, styles/docs.css.
+ */
+import '../../styles/shell.css';
+import Search from 'virtual:starlight/components/Search';
+import SiteHeader from '../site/SiteHeader.astro';
+
+const path = Astro.url.pathname;
+---
+
+<SiteHeader path={path} docs>
+	<div slot="search" class="docs-search"><Search /></div>
+</SiteHeader>
+
+<script>
+	// The website's "Search docs" button links to /docs/#search: open the
+	// search dialog straight away.
+	if (location.hash === '#search') {
+		const open = () => document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
+		if (document.readyState === 'complete') open();
+		else window.addEventListener('load', open, { once: true });
+		history.replaceState(null, '', location.pathname + location.search);
+	}
+</script>

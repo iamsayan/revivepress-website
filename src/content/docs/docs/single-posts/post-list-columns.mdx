@@ -1,0 +1,79 @@
+---
+title: Post list columns and views
+description: The Republish Info column, the Republish Pending view and the post state labels RevivePress adds to the Posts screen.
+sidebar:
+  order: 5
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+On your **Posts** screen, a **Republish Info** column shows when each post was last republished and when it comes back next. A **Republish Pending** link lists only the posts waiting to be republished.
+</Aside>
+
+RevivePress adds information to the **Posts** screen (and the list screens of other post types). You can see at a glance which posts were republished, which are waiting, and when the next [run](/docs/getting-started/glossary/#run) is. To see it, go to **Posts → All Posts**.
+
+<Screenshot src="/screenshots/posts-list.png" caption="Posts → All Posts with the Republish Tags and Republish Info columns; Republish Info shows when the post was republished and first published" />
+
+## Republish Info column
+
+The **Republish Info** column appears on Posts and on every post type selected under **Allowed post types** for the [post metabox](/docs/single-posts/post-metabox/#turn-on-the-metabox).
+
+Each cell shows one of these:
+
+| Shown | Meaning |
+| --- | --- |
+| **Republished:** date, **First Published:** date | The post has been republished. Move your mouse over a date to see the full date and time. |
+| **Not republished yet.** Published *X* ago | The post was never republished. |
+| **Original:** linked title | This post is a pending [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/) copy. The link opens the original. |
+| **Post is not published.** | The post is a draft, pending, private or similar. |
+
+When the post has an upcoming run, a second line shows when:
+
+| Shown | Meaning |
+| --- | --- |
+| **Republication starts in** *X* | The next run is less than a day away. |
+| **Republication in queue** | The run is due and waiting for the background task to start. |
+| **Next Republish:** date | The next run is more than a day away. |
+
+If the post has its own per-post schedule, a summary of it follows, for example how often it repeats and when it ends.
+
+Move your mouse over any time to see the full date and time, in your site's date and time format.
+
+## Republish Pending view
+
+Above the list, next to **All**, **Published** and the other links, RevivePress adds **Republish Pending** with a count. Click it to list only the posts that have an upcoming republish run, from a per-post schedule or from a rule. The posts are ordered by their next run.
+
+The view only appears when at least one post of that type is pending. It shows up to 500 posts.
+
+## Post state labels
+
+A pending Rewrite & Republish copy is labeled **Republish Scheduled (#ID)** after its title, where ID is the original post's ID. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
+
+## Republish Tags column
+
+If you use [Republish Tags](/docs/single-posts/republish-tags/), a **Republish Tags** column shows each post's tags.
+
+## Row actions
+
+The **Republish**, **Clone**, **Rewrite & Republish** and **Share** links under each post title come from the one-click quick actions. See [Republish now](/docs/single-posts/republish-now/).
+
+<Aside type="tip">
+Hide any column with **Screen Options** at the top of the Posts screen. For a date-based view of upcoming runs across all post types, use the [Content Calendar](/docs/tools/calendar/).
+</Aside>
+
+## Technical details
+
+Developers can change the column with these hooks:
+
+- `revivepress/admin_column_date_format` filters the short date format of the column (default `M j, Y`).
+- `revivepress/admin_column_full_datetime_format` filters the format shown on hover.
+- `revivepress/show_filter_link` turns the **Republish Pending** view off when it returns false.
+
+See [Hooks](/docs/developers/hooks/).

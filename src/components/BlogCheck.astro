@@ -1,0 +1,362 @@
+---
+/**
+ * "Check my blog": a visitor types their blog's address and sees how much
+ * of it has gone stale, in Content Health's bands. The Worker
+ * (worker/index.js, POST /api/scan) reads the blog's public WordPress REST
+ * API: post counts and the three oldest titles, nothing else, nothing kept.
+ * In `astro dev` there is no Worker, so the form says the check runs on the
+ * live site.
+ */
+import { LINKS } from '../data/site';
+---
+
+<div class="check" data-check>
+	<form class="check__form" novalidate>
+		<label for="check-url">How stale is your blog?</label>
+		<div class="check__row">
+			<input id="check-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourblog.com" required aria-describedby="check-help" />
+			<button class="btn btn--primary" type="submit">Check my blog</button>
+		</div>
+		<p id="check-help" class="check__help">Works with any WordPress site. We read only its post count and three oldest titles from its public WordPress API, and keep nothing.</p>
+	</form>
+
+	<p class="check__status" role="status" aria-live="polite" data-check-status></p>
+
+	<div class="check__result" data-check-result hidden>
+		<p class="check__headline" data-check-headline></p>
+		<div class="check__bar" aria-hidden="true" data-check-bar>
+			<span class="is-fresh"></span><span class="is-aging"></span><span class="is-stale"></span><span class="is-old"></span>
+		</div>
+		<ul class="check__legend" data-check-legend></ul>
+		<div class="check__oldest" data-check-oldest hidden>
+			<p>Untouched the longest:</p>
+			<ol></ol>
+		</div>
+		<div class="actions check__actions">
+			<a class="btn btn--primary" href={LINKS.free}>Bring them back, free</a>
+			<a class="btn btn--ghost" href="/docs/tools/content-health/">How Content Health works</a>
+		</div>
+	</div>
+</div>
+
+<script>
+	type Result = {
+		ok: true;
+		site: string;
+		total: number;
+		bands: { fresh: number; aging: number; stale: number; old: number };
+		oldest: { title: string; link: string | null; modified: string | null }[];
+	};
+
+	document.querySelectorAll<HTMLElement>('[data-check]').forEach((root) => {
+		const form = root.querySelector('form')!;
+		const input = form.querySelector('input')!;
+		const button = form.querySelector('button')!;
+		const status = root.querySelector<HTMLElement>('[data-check-status]')!;
+		const result = root.querySelector<HTMLElement>('[data-check-result]')!;
+		const fmt = (n: number) => n.toLocaleString('en-US');
+		const pct = (n: number, total: number) => (total ? Math.round((100 * n) / total) : 0);
+		const date = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+		const show = (r: Result) => {
+			const { fresh, aging, stale, old } = r.bands;
+			const behind = aging + stale + old;
+			const headline = root.querySelector<HTMLElement>('[data-check-headline]')!;
+			headline.replaceChildren();
+			const site = document.createElement('b');
+			site.textContent = r.site;
+			const num = document.createElement('strong');
+			num.textContent = `${fmt(behind)} of ${fmt(r.total)} posts`;
+			headline.append(site, ': ', num, ` (${pct(behind, r.total)}%) have not been updated in over 6 months.`);
+			if (!r.total) headline.textContent = `${r.site} has no published posts we can see.`;
+
+			const segs = root.querySelectorAll<HTMLElement>('[data-check-bar] span');
+			[fresh, aging, stale, old].forEach((n, i) => (segs[i].style.flexGrow = String(n)));
+
+			const legend = root.querySelector<HTMLUListElement>('[data-check-legend]')!;
+			legend.replaceChildren(
+				...[
+					['fresh', 'Fresh', 'under 6 months', fresh],
+					['aging', 'Aging', '6 to 12 months', aging],
+					['stale', 'Stale', '1 to 2 years', stale],
+					['old', 'Very stale', 'over 2 years', old],
+				].map(([id, label, range, n]) => {
+					const li = document.createElement('li');
+					li.innerHTML = `<i class="is-${id}"></i><span></span><b class="num"></b>`;
+					li.querySelector('span')!.textContent = `${label}, ${range}`;
+					li.querySelector('b')!.textContent = fmt(n as number);
+					return li;
+				}),
+			);
+
+			const oldest = root.querySelector<HTMLElement>('[data-check-oldest]')!;
+			const list = oldest.querySelector('ol')!;
+			list.replaceChildren(
+				...r.oldest.map((p) => {
+					const li = document.createElement('li');
+					const title = p.link ? Object.assign(document.createElement('a'), { href: p.link, rel: 'nofollow noopener noreferrer', target: '_blank' }) : document.createElement('span');
+					title.textContent = p.title;
+					li.append(title);
+					if (p.modified) {
+						const when = document.createElement('small');
+						when.textContent = `Last updated ${date(p.modified)}`;
+						li.append(when);
+					}
+					return li;
+				}),
+			);
+			oldest.hidden = r.oldest.length === 0 || behind === 0;
+			result.hidden = false;
+		};
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const url = input.value.trim();
+			if (!url) {
+				status.textContent = 'Type your blog’s address first, like yourblog.com.';
+				input.focus();
+				return;
+			}
+			button.disabled = true;
+			root.classList.add('is-busy');
+			status.textContent = 'Checking your posts…';
+			try {
+				const res = await fetch('/api/scan', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ url }),
+				});
+				const isJson = (res.headers.get('Content-Type') || '').includes('application/json');
+				if (!isJson) {
+					status.textContent = 'The check runs on the live site, not in this preview.';
+					return;
+				}
+				const data = await res.json();
+				if (!data.ok) {
+					status.textContent = data.message || 'That did not work. Check the address and try again.';
+					result.hidden = true;
+					return;
+				}
+				status.textContent = '';
+				show(data as Result);
+			} catch {
+				status.textContent = 'We could not run the check. Check your connection and try again.';
+			} finally {
+				button.disabled = false;
+				root.classList.remove('is-busy');
+			}
+		});
+	});
+</script>
+
+<style>
+	.check {
+		max-width: 46rem;
+		margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+		text-align: center;
+	}
+
+	.check__form label {
+		display: block;
+		margin-bottom: 1rem;
+		font-size: var(--step-2);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.check__row {
+		display: flex;
+		gap: 0.5rem;
+		padding: 6px;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		background: rgba(8, 11, 36, 0.7);
+		box-shadow: 0 20px 60px -30px rgba(47, 109, 255, 0.7);
+	}
+
+	.check__row:focus-within {
+		border-color: rgba(141, 180, 255, 0.6);
+	}
+
+	.check__row input {
+		flex: 1;
+		min-width: 0;
+		padding: 0 1.1rem;
+		border: 0;
+		background: transparent;
+		color: var(--ink);
+		font: inherit;
+		font-size: 1.05rem;
+		outline: none;
+	}
+
+	.check__row input::placeholder {
+		color: var(--ink-3);
+	}
+
+	.check.is-busy .btn {
+		opacity: 0.7;
+	}
+
+	.check__help {
+		margin: 0.9rem auto 0;
+		max-width: 36rem;
+		color: var(--ink-3);
+		font-size: 0.875rem;
+	}
+
+	.check__status {
+		margin: 1rem 0 0;
+		color: var(--ink-2);
+	}
+
+	.check__status:empty {
+		margin: 0;
+	}
+
+	.check__result {
+		margin-top: 1.75rem;
+		padding: clamp(1.25rem, 3vw, 2rem);
+		border: 1px solid var(--line-2);
+		border-radius: var(--radius-l, 24px);
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+		text-align: left;
+		animation: check-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.check__result[hidden] {
+		display: none;
+	}
+
+	@keyframes check-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.check__result {
+			animation: none;
+		}
+	}
+
+	.check__headline {
+		margin: 0;
+		color: var(--ink-2);
+		font-size: 1.1rem;
+		line-height: 1.5;
+	}
+
+	.check__headline :global(b),
+	.check__headline :global(strong) {
+		color: var(--ink);
+	}
+
+	.check__bar {
+		display: flex;
+		gap: 3px;
+		height: 14px;
+		margin-top: 1.25rem;
+		overflow: hidden;
+		border-radius: 999px;
+	}
+
+	.check__bar span {
+		flex: 0 0 auto;
+		flex-basis: 0;
+		min-width: 0;
+		transition: flex-grow 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.is-fresh {
+		background: var(--fresh);
+	}
+
+	.is-aging {
+		background: var(--aging);
+	}
+
+	.is-stale {
+		background: var(--stale);
+	}
+
+	.is-old {
+		background: var(--old);
+	}
+
+	.check__legend {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem 1.5rem;
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+		color: var(--ink-2);
+		font-size: 0.9rem;
+	}
+
+	.check__legend :global(li) {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.check__legend :global(i) {
+		width: 10px;
+		height: 10px;
+		border-radius: 3px;
+	}
+
+	.check__legend :global(b) {
+		margin-left: auto;
+		color: var(--ink);
+	}
+
+	.check__oldest {
+		margin-top: 1.5rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.check__oldest > p {
+		margin: 0 0 0.5rem;
+		color: var(--ink-3);
+		font-size: 0.875rem;
+	}
+
+	.check__oldest ol {
+		display: grid;
+		gap: 0.6rem;
+		margin: 0;
+		padding-left: 1.25rem;
+	}
+
+	.check__oldest :global(li) {
+		display: grid;
+		color: var(--ink);
+	}
+
+	.check__oldest :global(small) {
+		color: var(--ink-3);
+	}
+
+	.check__actions {
+		margin-top: 1.5rem;
+	}
+
+	@media (max-width: 560px) {
+		.check__row {
+			flex-direction: column;
+			border-radius: 20px;
+		}
+
+		.check__row input {
+			padding: 0.75rem 0.9rem;
+		}
+
+		.check__legend {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

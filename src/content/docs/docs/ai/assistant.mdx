@@ -1,0 +1,111 @@
+---
+title: RevivePress Assistant
+description: Chat with the RevivePress Assistant in your dashboard to look up rules and schedules and prepare changes that you approve.
+sidebar:
+  order: 7
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+The Assistant is a chat box in your WordPress dashboard. Ask it things like "What is scheduled to republish this week?" or "Republish 5 posts older than a year every Monday". It answers from your own site, and anything that would change your site waits until you click **Approve**.
+</Aside>
+
+## What you need first
+
+- RevivePress Premium.
+- WordPress 7.0 or later with an AI provider connected under **Settings → Connectors**. See [AI overview](/docs/ai/overview/).
+- A provider and model that can "call tools" (also called function calling). This means the AI can ask RevivePress to look something up or make a change. The Assistant needs it to read and change your rules.
+- Permission to manage RevivePress (by default, administrators with the `manage_options` capability).
+
+If the Assistant cannot run, the **Assistant** section explains why:
+
+| Message | What to do |
+| --- | --- |
+| **Manage republishing by chatting** (with **Upgrade to Premium**) | The Assistant is a Premium feature. As a free alternative, connect Claude or ChatGPT under **AI Apps (MCP)**. See [AI apps (MCP)](/docs/ai/mcp/). |
+| **The Assistant is turned off** | Turn it on with the switch at the top of the card, then reload the screen. |
+| **The Assistant needs WordPress 7.0** | Update WordPress, then connect an AI provider. |
+| **Connect an AI provider to start** | Click **Connect a provider** and connect one under **Settings → Connectors**. |
+| "The AI provider in use cannot call tools…" | None of your connected providers can call tools, or **Use another provider if this one fails** is off. Choose another provider under **RevivePress → AI → AI Provider**, or connect one that supports tool calling. See [Provider and model](/docs/ai/provider-and-model/). |
+
+## Open the Assistant
+
+Go to **RevivePress → AI**. The **Assistant** section opens first.
+
+<Screenshot src="/screenshots/ai-assistant.png" caption="RevivePress → AI → Assistant: a chat where the question “Is anything wrong with my republishing setup?” gets a health check, with the lookups it made and the message box below" />
+
+The top of the **RevivePress Assistant** card has:
+
+- **History**: your recent chats.
+- **New chat**: start over. The current chat is kept in **History**.
+- A switch, **Enable the Assistant**. It is on by default. After changing it, click **Save Changes** in the save bar.
+
+A new chat offers suggestions you can click: "What is scheduled to republish this week?", "Find 5 posts not updated in a year", "Summarise my republish rules" and "Is anything wrong with my republishing setup?"
+
+## Chat
+
+<Steps>
+
+1. Type your question in **Ask the Assistant…**. Messages can be up to 2,000 characters.
+2. Press Enter, or click the send button. (Shift+Enter adds a new line.)
+3. Read the answer. If the Assistant wants to change something, approve or cancel it (see [Approving changes](#approving-changes)).
+
+</Steps>
+
+While the Assistant works, it shows each lookup it makes, for example "Checked: RevivePress diagnostics" or "List upcoming republishes · 4 results". Posts it mentions are linked to their editor or page.
+
+What it can do is defined by the RevivePress [abilities](/docs/ai/abilities/), the list of actions RevivePress offers to AI. It can, among other things:
+
+- Give an overview of your setup and run a health check.
+- List and explain your rules, preview a schedule, and show what a rule would pick next.
+- List upcoming and recent republishes, and find stale posts.
+- Create, change, pause, run or delete rules.
+- Schedule, cancel or immediately republish a single post.
+- Suggest titles, update notes and social captions.
+
+It only helps with RevivePress and the republishing of your site's content, and declines anything else. If a request is unclear, it asks one short question instead of guessing.
+
+## Approving changes
+
+The Assistant never changes your site on its own:
+
+- **Lookups run at once.** Anything that only reads your data runs right away.
+- **Changes wait for you.** When the Assistant wants to change something, it shows an approval card instead: **Approve this change?** with the action name and the exact values it will use. For actions that are hard to reverse, such as deleting a rule or republishing a post now, the card says **Approve this change? It cannot be undone easily.**
+- Click **Approve** to run exactly that change, or **Cancel** to drop it. After a change runs you see "Done:" followed by the action.
+- **One approval per change.** If the Assistant wants several changes at once, you approve them one at a time. The card shows how many more changes wait after this one.
+- **Approvals expire.** An approval card can be used once, within 15 minutes. After that you see "This action has expired or was already handled. Ask again if you still want it."
+- **A new message cancels the card.** If you send a new message instead of approving, the waiting change is not run.
+
+Each approved change runs with your WordPress permissions, so the Assistant can never do more than you can.
+
+<Aside type="caution">
+Read the values on the approval card before you click **Approve**. They are what will run, whatever the Assistant said about the change in its message.
+</Aside>
+
+## Usage and limits
+
+- Every AI reply counts against your **AI requests per hour** (default 30, shared with Write with AI). One message can use several requests when the Assistant looks things up first. The line under the message box shows how many requests are left this hour.
+- The Assistant stops after 6 AI requests for one message and says so. Reply "continue" if you want it to carry on.
+- Changes always wait for your approval, whatever the limit.
+
+See [Provider and model](/docs/ai/provider-and-model/#ai-requests-per-hour).
+
+## Chat history
+
+Click **History** to see **Recent chats**: your last 20 chats from the past 30 days, visible only to you. Click a chat to open and continue it, or **Back to chat** to return.
+
+- Chats are saved as you talk, and **New chat** keeps the old chat in the list.
+- Chats untouched for 30 days are removed, and only the 20 most recent are kept.
+- Reopening a chat does not bring back an approval card that was still open. Ask again if you still want that change.
+- To delete a chat, use its delete button and confirm. "This chat is removed for good. Changes it made to your site stay."
+- A user's chats are deleted when the WordPress user is deleted, and when RevivePress is uninstalled.
+
+## Technical details
+
+The `revivepress/ai/assistant/system_prompt` filter changes the Assistant's instructions. See [Hooks](/docs/developers/hooks/).

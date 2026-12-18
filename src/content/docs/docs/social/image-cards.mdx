@@ -1,0 +1,94 @@
+---
+title: Image cards
+description: Generate branded share images with the post title for networks and posts that have no suitable featured image.
+sidebar:
+  order: 5
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+An image card is a picture RevivePress makes for you to go with a shared post. It shows the post title and your site name on top of the featured image, or on a plain color. Use it for posts without a featured image, or to give every share the same tidy look.
+</Aside>
+
+The card shows the post title over the darkened featured image, with your site name. When the post has no featured image, the title sits on your brand color instead.
+
+## Turn on image cards for a network
+
+Each network has its own **Share image** option.
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click the network's tab.
+3. Set **Share image** to one of the choices below.
+4. Click **Save Changes**.
+
+</Steps>
+
+| Choice | What is shared |
+| --- | --- |
+| **Featured image** (default) | The post's featured image. A post without one is shared without an image. |
+| **Generated card** | Always a generated card. |
+| **Featured image, card when missing** | The featured image when the post has one, otherwise a generated card. |
+
+Whether the network uses an image at all also depends on its own options, such as X's **Attach featured image** or Telegram's **Send as photo**. See [Social Sharing settings](/docs/settings/social-sharing/).
+
+Pinterest and Instagram need an image. They skip a post that ends up with none, and log the reason. **Featured image, card when missing** avoids that.
+
+<Aside type="caution" title="Facebook needs Open Graph tags">
+Facebook builds its link preview from the page's `og:image` tag (a hidden line in your page that names the preview image), not from an uploaded file. So for Facebook, a card is used only when **Facebook Open Graph tags** is on in the Facebook tab. With that option off (for example because an SEO plugin outputs these tags), Facebook uses whatever `og:image` the page already has.
+</Aside>
+
+## Choose the card style
+
+The **Image cards** card, below the network tabs, sets the look of every card. Change it, then click **Save Changes**.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Background colour** | "Card background when the post has no featured image, and the tint over the photo." | `#1e293b` (dark slate) |
+| **Text colour** | "Colour of the title and site name." | `#ffffff` (white) |
+| **Font** | The font for the title and site name. Lists the TrueType fonts found on your server, plus **Built-in bitmap font (Latin only)**. | **Automatic (first font found)** |
+| **Show site icon** | Draws the site icon (**Settings → General**) next to the site name. | Off |
+
+Pick a font that covers your language. The built-in bitmap font works without any font file, but it only draws Latin characters (the alphabet used for English and most European languages).
+
+## Sizes
+
+| Network | Size | Format |
+| --- | --- | --- |
+| Instagram | 1080 × 1080 | JPEG |
+| Pinterest | 1000 × 1500 | PNG or JPEG |
+| All other networks | 1200 × 630 | PNG or JPEG |
+
+A card is made as PNG where the network accepts it, and as JPEG otherwise.
+
+## When cards are made and replaced
+
+- Cards are made when a share needs them, in the background. They are never made while a visitor loads a page.
+- A card is reused until the post title, the featured image, the card style or your site name changes. Then a new card is made and the old one is deleted.
+- Deleting a post deletes its cards.
+
+## Troubleshooting cards
+
+When a card cannot be used, the share log gives the reason after "the image card could not be generated:". Common reasons:
+
+| Reason in the log | What to do |
+| --- | --- |
+| no image library (GD or Imagick) is available to draw the card | Ask your web host to enable the PHP GD or Imagick extension. |
+| the uploads folder is not writable | Ask your host to fix the permissions of `wp-content/uploads`. |
+| the card is larger than the network allows | Use a simpler background (a smaller featured image), or the **Featured image** choice for that network. |
+| the network accepts no format a card can be drawn in | Use **Featured image** for that network. |
+
+Networks that download the image from your site (such as Pinterest, Instagram, Threads and Discord) can only show a card when your site is reachable from the internet. See [Troubleshooting](/docs/social/troubleshooting/).
+
+## Technical details
+
+- Cards are drawn with the GD or Imagick image library on your server. The note under the style options says which one is in use. If the server has neither, cards cannot be drawn, and networks set to a card share without an image (the log says why).
+- For Facebook, a visit to a post whose card does not exist yet queues the card to be drawn in the background. The share itself draws it before Facebook reads the page.
+- Cards are saved in `wp-content/uploads/revivepress-cards/`. Uninstalling RevivePress with **Erase all plugin data on uninstall** turned on deletes that folder. See [System & Diagnostics settings](/docs/settings/system-and-diagnostics/).
+- Developers can add fonts with the `revivepress/social/card_fonts` filter.
+- Developers can change the size per network with the `revivepress/social/card_size` filter (200 to 4000 pixels per side).

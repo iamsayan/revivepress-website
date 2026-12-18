@@ -1,0 +1,113 @@
+---
+title: Connect Bluesky
+description: Create a Bluesky App Password and post republished articles with a link card.
+sidebar:
+  label: Bluesky
+  order: 9
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles to your Bluesky account, with a link card. You create an "App Password" in your Bluesky settings and paste it into RevivePress with your handle. You do not need a developer app.
+</Aside>
+
+## What you need
+
+- A Bluesky account.
+- An App Password (created below). Do not use your main Bluesky password.
+
+<Aside type="note" title="Why an App Password">
+An App Password is a separate password just for one app. It can post but cannot change your account settings or password. You can revoke it at any time without signing out anywhere else. RevivePress refuses anything that does not look like an App Password.
+</Aside>
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Handle** | Your Bluesky user name, such as `yourname.bsky.social`. |
+| **App Password** | A separate password that only lets an app post for you. |
+| **PDS URL** | The address of the server your account is stored on. Only people who host their own Bluesky server need it. |
+
+## Step 1: Create an App Password on Bluesky
+
+RevivePress shows the same steps in **RevivePress → Settings → Social Sharing → Bluesky**, under **How to set up Bluesky**.
+
+<Aside type="caution" title="Bluesky's screens can change">
+If a menu looks different from what is described here, look for the closest match in your Bluesky settings.
+</Aside>
+
+<Steps>
+
+1. Sign in at bsky.app and open **Settings → Privacy and security → App passwords**.
+
+2. Click **Add App Password**, name it "RevivePress" and leave direct-message access off.
+
+3. Copy the password it shows. It has four groups of characters, like `xxxx-xxxx-xxxx-xxxx`, and is shown only once.
+
+</Steps>
+
+## Step 2: Connect your account in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+
+2. Under **Network integrations & feeds**, click **Bluesky** and turn on **Auto-publish to Bluesky**. Click **Save Changes**.
+
+3. Under **Connected accounts**, click **Connect Account**.
+
+4. In **Handle**, enter your full handle without the @, for example `yourname.bsky.social`. If you use your own domain as your handle, enter that.
+
+5. Paste the App Password into **App Password**.
+
+6. Leave **PDS URL (optional)** empty unless your account is on a self-hosted server.
+
+7. Click **Verify & Connect**.
+
+</Steps>
+
+Next, select the account in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+A post with your template text, with the link and hashtags made clickable. Below it is a link card showing the title, a summary and the featured image as a small picture (thumbnail).
+
+- **Text limit:** 300 characters. Longer text is trimmed at a word boundary. Only the `%post_content%` part is shortened, so the link and hashtags stay in place.
+- **Thumbnail:** the featured image, up to 1 MB. Turn it off with **Link card image** for a text-only card.
+
+## Bluesky settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Link card image** | **Yes — Featured Image Thumbnail** uses the featured image (up to 1 MB) as the card thumbnail. **No — Text-only Link Card** leaves it out. | Yes |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Post template** | The text of the post. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Post types eligible for Bluesky sharing. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **Bluesky campaign parameters** | Tracking labels added to Bluesky links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+If you revoke the App Password, RevivePress notices on the next share or daily check. The account then shows **Token expired**.
+
+To reconnect, create a new App Password and click **Connect Account** again.
+
+When Bluesky rate-limits a share (asks RevivePress to slow down) and asks to wait an hour or less, RevivePress retries it once automatically. A longer wait is logged as a failed share.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "Invalid identifier or password" | Check the handle spelling, or create a new App Password. |
+| "A sign-in code is required" | The main password was used. Use an App Password instead. |
+| The card has no image | No size of the featured image is under 1 MB, or **Link card image** is off. RevivePress uses a smaller image size when one fits. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

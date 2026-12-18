@@ -1,0 +1,48 @@
+---
+/**
+ * Bottom of the docs' phone menu: the website's main links, so the docs and
+ * the website share one navigation on small screens too.
+ */
+import { LINKS } from '../../data/site';
+import { NAV } from '../../data/nav';
+---
+
+<div class="docs-mm">
+	<p class="docs-mm__title">RevivePress</p>
+	<ul>
+		{NAV.filter((item) => item.href !== '/docs/').map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+		<li><a href={LINKS.accountPage}>My account</a></li>
+	</ul>
+	<a class="btn btn--primary btn--sm" href={LINKS.free}>Get it free</a>
+</div>
+
+<style>
+	.docs-mm {
+		display: grid;
+		gap: 0.75rem;
+		width: 100%;
+		padding-top: 1rem;
+		border-top: 1px solid var(--sl-color-hairline);
+	}
+
+	.docs-mm__title {
+		margin: 0;
+		color: var(--sl-color-gray-3);
+		font-size: 0.85rem;
+	}
+
+	.docs-mm ul {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.docs-mm ul a {
+		display: block;
+		padding: 0.4rem 0;
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+</style>

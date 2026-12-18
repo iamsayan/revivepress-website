@@ -1,0 +1,151 @@
+---
+title: Glossary
+description: Plain-language explanations of the words used in RevivePress and in these docs, from "republish" to "Search Console".
+sidebar:
+  order: 7
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+This page explains the words you meet in RevivePress and in these docs. Each entry is a short, plain answer with a link to the page that covers it in full.
+</Aside>
+
+## Action Scheduler
+
+A free helper library that RevivePress includes. It keeps a list of jobs to do later and starts each one at its time. Many plugins, such as WooCommerce, use it too. See [Background tasks](#background-tasks).
+
+## AI provider
+
+The company whose AI model writes text for you, for example Anthropic, Google or OpenAI. You connect a provider in WordPress itself under **Settings → Connectors** (WordPress 7.0 or later). RevivePress then uses that connection. All AI features are optional. See [AI overview](/docs/ai/overview/) and [Provider and model](/docs/ai/provider-and-model/).
+
+## API key and token
+
+A long secret code that lets one service use another on your behalf, like a password made for a program. Some social networks give you an API key or token that you paste into RevivePress. Treat them like passwords: never share them or post them in public. See [Connect accounts](/docs/social/connect-accounts/).
+
+## Background tasks
+
+Work that happens behind the scenes instead of while a visitor loads a page. RevivePress plans each republish as a background task. Two parts make this work:
+
+- **Action Scheduler** keeps the list of tasks and starts each one on time.
+- **WP-Cron** is WordPress' built-in timer that wakes Action Scheduler up. By default it only runs when someone visits your site.
+
+You can see the tasks on **RevivePress → Scheduled Tasks**. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+## Cache
+
+A saved copy of your pages that a caching plugin, your host or a CDN shows to visitors so the site loads faster. After a republish, the saved copy can still show the old order of posts. RevivePress clears the cache of supported caching plugins for you. See [Troubleshooting](/docs/help/troubleshooting/#caching).
+
+## Category
+
+See [Taxonomy, category and tag](#taxonomy-category-and-tag).
+
+## Click tracking
+
+See [UTM and click tracking](#utm-and-click-tracking).
+
+## Create Duplicate
+
+See [Republish action](#republish-action).
+
+## Global Republish rule
+
+The rule RevivePress creates for you on a fresh install. It is enabled right away and republishes one post older than 120 days each day. People upgrading from version 1.x get it too, filled with their old Global Republish settings. You can edit, disable or delete it on **RevivePress → Dashboard**. See [Installation](/docs/getting-started/installation/#what-happens-on-first-activation).
+
+## IndexNow
+
+A free service that lets your site tell search engines such as Bing and Yandex that a page has changed. With Premium, RevivePress sends the address of each republished post, so these engines can visit it sooner. See [IndexNow](/docs/insights/indexnow/).
+
+## MCP
+
+Short for Model Context Protocol. It is a standard way for AI apps, such as Claude or ChatGPT, to use tools on other sites. RevivePress offers an MCP connection, so an AI app you trust can read and manage your rules after you sign in. See [MCP](/docs/ai/mcp/).
+
+## Metabox
+
+A box on the post editing screen that a plugin adds. RevivePress (Premium) adds a **RevivePress** box where you can schedule a republish for that one post. See [Post metabox](/docs/single-posts/post-metabox/).
+
+## OAuth
+
+A safe way to connect two services without giving one your password for the other. You click **Connect**, sign in on the other site (for example Facebook or Google) and approve access. The other site then gives RevivePress a token. RevivePress uses OAuth for several social networks, Google Search Console and AI apps that use [MCP](#mcp). See [Connect accounts](/docs/social/connect-accounts/).
+
+## Permalink and slug
+
+A **permalink** is the permanent web address of a post, for example `example.com/2024/05/my-post/`. The **slug** is the last part of it, here `my-post`. If your permalinks contain the date, republishing could change the address. RevivePress has its own date tags to prevent that. See the [FAQ](/docs/help/faq/#do-republished-posts-get-a-new-url).
+
+## Post type
+
+A kind of content in WordPress. **Posts** and **Pages** are built-in post types. Plugins add more, such as WooCommerce **Products**. Each rule lets you pick which post types it may republish. See [Post selection](/docs/rules/post-selection/).
+
+## Premium
+
+The paid edition of RevivePress. It adds unlimited rules, single post schedules, social sharing, AI refresh, Results, the Content Calendar and more. The free edition has one rule. See [Free vs Premium](/docs/getting-started/free-vs-premium/).
+
+## Republish
+
+To give an old post a new publish date, so it shows up as new again at the top of your blog, archives and RSS feed. The post keeps its content, comments and (with the right permalink settings) its address. See [Introduction](/docs/getting-started/introduction/).
+
+## Republish action
+
+What RevivePress does to each post it picks:
+
+- **Republish Original** gives the existing post a new date. This is the default, and the only action in the free edition.
+- **Create Duplicate** (Premium) publishes a fresh copy and leaves the original untouched.
+- **Rewrite & Republish** (Premium) makes a copy that you edit and schedule. When the copy publishes, it replaces the original. You start it from a single post, not from a rule.
+
+See [Republish actions](/docs/rules/republish-actions/) and [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
+
+## Republish Original
+
+See [Republish action](#republish-action).
+
+## Rewrite & Republish
+
+See [Republish action](#republish-action).
+
+## Rule
+
+A saved set of instructions that says when to republish, which posts to pick and what to do with them. For example: "every morning, republish one post older than 6 months". You manage rules on **RevivePress → Dashboard**. See [Rules overview](/docs/rules/overview/).
+
+## Run
+
+One moment when a rule goes into action. On each run, the rule picks its posts and plans one republish for each. For example, a rule set to repeat every day has one run per day. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+## Schedule
+
+The "when" part of a rule or of a single post: how often it runs, on which days and at what time. All times use your site's time zone from **Settings → General** in WordPress. See [Schedule](/docs/rules/schedule/).
+
+## Schedule preview
+
+The **Upcoming runs** list in the rule builder's **Rule summary** card: the next five runs of the rule. It updates as you change the settings, so you can check a schedule before you save it. See [Preview and testing](/docs/rules/preview-and-testing/).
+
+## Search Console
+
+Google Search Console is a free Google service that shows how your site does in Google Search: clicks, impressions and average position. With Premium, RevivePress can connect to it (read-only) and use that data to pick posts. See [Search Console](/docs/insights/search-console/).
+
+## Sitemap
+
+A list of your site's pages that WordPress publishes for search engines. Each entry can include the date the page last changed. With Premium, RevivePress adds that date for republished posts. See [IndexNow](/docs/insights/indexnow/).
+
+## Slug
+
+See [Permalink and slug](#permalink-and-slug).
+
+## Tag
+
+See [Taxonomy, category and tag](#taxonomy-category-and-tag).
+
+## Taxonomy, category and tag
+
+A **taxonomy** is a way to group content. **Categories** and **tags** are the two built-in taxonomies for posts. Each group inside a taxonomy, such as the category "Recipes", is called a **term**. Rules can include or exclude posts by their terms. See [Post selection](/docs/rules/post-selection/).
+
+## Token
+
+See [API key and token](#api-key-and-token).
+
+## UTM and click tracking
+
+UTM tags are small labels added to the end of a link, such as `?utm_source=facebook&utm_medium=social`. Analytics tools like Google Analytics read them to tell you where a visitor came from. With Premium, RevivePress adds them to the links it shares on social networks. See [Click tracking](/docs/social/click-tracking/).
+
+## WP-Cron
+
+WordPress' built-in timer for jobs that must happen later. It runs when someone visits your site, so on a quiet site jobs can start a little late. See [Background tasks](#background-tasks) and [How scheduling works](/docs/getting-started/how-scheduling-works/#wp-cron-and-low-traffic-sites).

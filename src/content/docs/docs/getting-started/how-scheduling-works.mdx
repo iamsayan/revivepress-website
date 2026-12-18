@@ -1,0 +1,162 @@
+---
+title: How scheduling works
+description: How RevivePress plans and runs republishes in the background with Action Scheduler and WP-Cron, how it handles time zones and daylight saving time, retries, and the Scheduled Tasks screen.
+sidebar:
+  order: 6
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+RevivePress plans each republish ahead of time and carries it out in the background, never while a visitor loads a page. This page explains what happens, what your site needs for it to work, and where to look when something is late.
+</Aside>
+
+RevivePress never republishes posts while a visitor is loading a page. It plans every run ahead of time. A background queue then carries it out at the right moment. See [background tasks](/docs/getting-started/glossary/#background-tasks) in the Glossary.
+
+## What happens when a rule runs
+
+<Steps>
+
+1. **The rule's time arrives.** The background queue starts the rule's task.
+2. **The rule picks posts.** It finds posts that match the rule's **Post selection** settings. It picks up to **Posts per run** and what is left of the **Daily limit** (Premium). Posts that already have a planned republish are skipped.
+3. **Each post gets its own job.** For every picked post, RevivePress plans one republish. It happens right now, or at a random moment within the rule's **Random delay (Jitter)**.
+4. **The rule plans its next run.** A recurring rule works out its next date and time. A one-time rule (Premium) is finished.
+5. **Each post is republished.** When its job starts, RevivePress checks again that the post can still be republished (for example, it is still published and not excluded). Then it applies the republish action.
+6. **Follow-up work runs.** After a successful republish, RevivePress clears caches. In Premium it also writes the Event Logs entry, and queues email notifications, social shares and other extras as separate tasks. A slow social network can never break the republish itself.
+
+</Steps>
+
+Single post schedules set in the post editor (Premium) skip steps 1 to 4. The post's own schedule plans its republish jobs directly.
+
+### The new publish date
+
+**Republish Original** sets the post's publish date to the time the job was due. If the job runs late, the post still gets its planned time rather than the time it finally ran, as long as that time has passed.
+
+With **Post position** set to **Below the newest post**, the date is set a few minutes after your second-newest post instead. That way your newest post stays on top.
+
+### Daily limit
+
+The **Daily limit** (Premium) counts the posts a rule has picked since midnight in your site's time zone. When the limit is reached, the rule skips that run and tries again at its next run.
+
+For example, with a daily limit of 3 and a rule that runs every hour picking 1 post, the rule republishes 3 posts and then skips the rest of that day's runs.
+
+## WP-Cron and low-traffic sites
+
+The background queue relies on WP-Cron, WordPress' built-in timer. By default WP-Cron only runs when someone visits your site. On a site with little traffic, a run can start late, at the next visit after its due time. Republished posts still get their planned time as the new date.
+
+For reliable timing:
+
+- Make sure nothing blocks WP-Cron. Some security or caching setups do.
+- If `DISABLE_WP_CRON` is set to `true` in your `wp-config.php` file, WordPress never runs WP-Cron on its own. You must then set up a real server cron job (ask your host) that requests your site's `wp-cron.php` every few minutes. Without it, nothing is republished.
+
+<Aside type="tip" title="Check the queue">
+The **RevivePress diagnostics** ability reports whether RevivePress background tasks are more than 10 minutes overdue and whether `DISABLE_WP_CRON` is set. You can run it from the [AI Assistant](/docs/ai/assistant/) (Premium) or an [MCP client](/docs/ai/mcp/). See [Troubleshooting](/docs/help/troubleshooting/).
+</Aside>
+
+## Time zones
+
+- Every date and time you enter in RevivePress uses your site's time zone. This includes rule start times, daily windows and single post dates. You set the time zone in **Settings → General** in WordPress. The RevivePress screens show times in the same zone.
+- RevivePress saves each planned run as one exact moment, so the run happens at the right time no matter where your web server is.
+- If you change your site's time zone, a run that is already planned keeps its exact moment. Later runs follow the new time zone. To re-plan everything at once, re-save your rules. In Premium you can also use **Re-generate Republish Schedules** in **Settings → Tools & Database**.
+
+## Daylight saving time
+
+RevivePress repeats schedules by your local clock, not by adding 24 hours:
+
+- A rule set for 09:00 keeps running at 09:00 local time before and after the clocks change.
+- When the clocks go forward, one hour is skipped. If a run time falls in that hour (for example 02:30), that day's run happens one hour later (03:30). The following days return to the normal time.
+- A **Daily window** is respected on the night the clocks change, so a rule never runs outside its window.
+
+## Running something now
+
+- **A single post** (Premium): the one-click **Republish** action on the Posts screen or in the editor republishes the post immediately, without waiting for the queue. If the post had a planned run, this republish replaces it. See [Republish now](/docs/single-posts/republish-now/).
+- **A rule**: the **Run a rule now** ability runs an enabled rule immediately. You can use it from the [AI Assistant](/docs/ai/assistant/) and [MCP clients](/docs/ai/mcp/).
+  - It picks posts with the same limits as a scheduled run (including posts per run and the daily limit) and queues them. They are usually republished within a minute.
+  - It counts as one run of the rule. A recurring rule keeps its next regular run.
+  - A dry run option lists the posts that would be picked without changing anything.
+
+To see which posts a rule would pick and when it will run, use the builder's **Rule summary**. See [Preview and testing](/docs/rules/preview-and-testing/).
+
+## Retries
+
+Sometimes a republish fails with an error. For example, another plugin throws an error while the post is being saved. Then RevivePress:
+
+1. Writes the error to the log (Premium: **Event Logs**).
+2. Tries again up to 3 times, waiting 5 minutes, then 10, then 20.
+3. If every retry fails:
+   - a post with a **recurring** schedule moves on to its next run, so one bad run never ends the series;
+   - a **one-time** run is marked as failed and stops.
+
+A post that can **no longer be republished** when its job starts is not retried. This happens when it was deleted, unpublished or excluded after it was picked. RevivePress logs the reason ("The post is no longer eligible for republishing."). For a recurring schedule, it plans the next run.
+
+## The background check
+
+Besides the rule and post tasks, RevivePress runs a check every 5 minutes. Each time, it:
+
+- **Catches up** on any run that is due but has no working task, so an overdue run starts as soon as possible.
+- **Recreates lost tasks** for future runs whose task has disappeared. On large sites it checks a rotating sample each time.
+- **Recovers stuck runs.** A run that started but did not finish within 15 minutes (for example, because the server timed out) is tried again. If the republish actually finished before the crash, it is not repeated.
+- **Cleans up** planned runs for posts that have been deleted.
+
+If the check itself goes missing, the next visit to any admin screen (or the next WP-Cron run) creates it again.
+
+### Self-repair
+
+Thanks to the background check, you do not need to fix schedules by hand. This holds after a crash, a database restore, or a cleanup plugin that deleted background tasks.
+
+If you cancel a RevivePress task on the **Scheduled Tasks** screen, the planned run is not lost either: RevivePress recreates the task on the next check. To stop a run, disable the rule or change the post's schedule instead.
+
+## Deactivating and reactivating
+
+When you deactivate RevivePress, it removes its background tasks but keeps your settings, rules and schedules. When you activate it again, the background check recreates the tasks. Runs that came due while the plugin was inactive start as soon as the queue runs again.
+
+## The Scheduled Tasks screen
+
+Go to **RevivePress → Scheduled Tasks**. The link opens in a new tab, already filtered to pending tasks that match "revivepress". The screen comes from Action Scheduler, the background queue that RevivePress includes, so its title is **Scheduled Actions**.
+
+<Screenshot src="/screenshots/scheduled-tasks.png" caption="The Scheduled Tasks screen (titled Scheduled Actions): RevivePress tasks with their hook, status, arguments, group, recurrence, scheduled date and log." />
+
+Use it to check that tasks exist and when they are due. The columns include the task name (hook), status, arguments, group, recurrence, scheduled date and a short log of each task. The task names are listed under [Technical details](#technical-details).
+
+<Aside type="caution" title="Avoid editing tasks by hand">
+Cancelling or deleting a RevivePress task does not stop the planned run; RevivePress recreates it. Disable the rule, edit the post's schedule, or use the tools in **Settings → Tools & Database** instead.
+</Aside>
+
+## Technical details
+
+### The three layers
+
+| Layer | What it is | Its job |
+| --- | --- | --- |
+| Schedules | RevivePress' own table of planned runs: one entry per rule and one per post that has a pending run. | The record of what should happen and when. This is the authority. |
+| Action Scheduler | A background job library bundled with RevivePress (also used by WooCommerce and many other plugins). | Holds one task per planned run and starts it on time. |
+| WP-Cron | WordPress' built-in task runner. | Wakes Action Scheduler up so it can process due tasks. |
+
+Because the schedule table is the authority, a lost or deleted Action Scheduler task does not lose a run: RevivePress notices and creates the task again (see [Self-repair](#self-repair)). Internally, each planned run is stored as an exact moment in UTC.
+
+### Task names
+
+| Task (hook) | What it is | Arguments |
+| --- | --- | --- |
+| `revivepress/tick` | The background check, every 5 minutes. | none |
+| `revivepress/rule_tick` | The next run of a rule. | Rule ID |
+| `revivepress/run` | A planned republish of one post. | Post ID and the source: `rule:3` (from rule 3), `single` (the post's own schedule) or `manual` |
+| `revivepress/migrate_batch` | A batch of the data migration after an upgrade from 1.x. | none |
+| `revivepress/logs/cleanup` | Daily Event Logs pruning (Premium). | none |
+| `revivepress/social/share`, `revivepress/social/maintenance`, `revivepress/social/queue`, `revivepress/social/card` | Social shares, the daily account health check, the re-share queue and image cards (Premium). | varies |
+| `revivepress/insights/cleanup`, `revivepress/insights/weekly_report` | Results data cleanup and the weekly email (Premium). | none |
+| `revivepress/seo/sync`, `revivepress/seo/sync_continue`, `revivepress/seo/indexnow` | Search Console sync and IndexNow submissions (Premium). | varies |
+
+RevivePress tasks belong to the groups `revivepress` and `wp-auto-republish`.
+
+The diagnostics ability is `revivepress/diagnostics`, and the run-now ability is `revivepress/run-rule-now`. See [Abilities](/docs/ai/abilities/).
+
+### Duplicates and overlapping requests
+
+Each planned run can only be claimed once. If Action Scheduler starts the same task twice, or two requests try to run the same post at the same moment, only one of them republishes the post. The background check also uses a lock, so two overlapping checks never run together.
+
+### Action Scheduler screen
+
+- By default, Action Scheduler's own **Tools → Scheduled Actions** menu item is hidden, because the **Scheduled Tasks** screen replaces it. Developers can show it again with the `revivepress/tasks_admin_hide_as_menu` filter.
+- Action Scheduler normally warns about tasks that are more than a day past due. RevivePress tasks are left out of that warning, because the background check catches them up on its own.

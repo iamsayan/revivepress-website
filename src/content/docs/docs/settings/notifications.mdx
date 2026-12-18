@@ -1,0 +1,91 @@
+---
+title: Notifications
+description: Send an email to the post author and other recipients each time RevivePress republishes a post.
+sidebar:
+  order: 4
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Turn this on to get an email each time RevivePress republishes a post. You choose who receives it and what it says. Use it to keep authors and editors informed.
+</Aside>
+
+The **Notifications** tab sends an email each time a post is republished. It does not matter whether a rule, a single post schedule or a one-click action did the republish. For an overview of the feature, see [Email notifications](/docs/tools/notifications/).
+
+## Set up email notifications
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and select the **Notifications** tab.
+2. Turn on **Enable email notifications**.
+3. Optional: turn on **Notify the post author**.
+4. Under **Recipient email addresses**, type an address and press Enter. Repeat for each person.
+5. Check **Filter by post types**, the **Email subject line** and the **Email message template**.
+6. Click **Save Changes** in the bar at the bottom of the screen.
+
+</Steps>
+
+<Screenshot src="/screenshots/settings-notifications.png" caption="Settings → Notifications: email notifications and Notify the post author turned on, one recipient, Posts selected, and an edited subject and message with tag chips above each field." />
+
+## How it works
+
+After a post is republished, RevivePress waits about 20 seconds and then sends the email in the background. That way the republish itself is not slowed down. The email is sent only when:
+
+- **Enable email notifications** is on when the email is sent,
+- the post is published and its post type is in **Filter by post types**,
+- the post's own metabox does not turn emails off for that post, and
+- there is at least one valid recipient.
+
+The email is sent as HTML (formatted email) with the WordPress mail function. It uses whatever mail setup your site has, for example an SMTP plugin that sends mail through your email provider. Each email is recorded in the [Event Logs](/docs/tools/event-logs/) with its recipients.
+
+<Aside type="note" title="Emails not arriving?">
+If other WordPress emails (such as password resets) also do not arrive, the problem is your site's mail setup, not RevivePress. Ask your host, or try an SMTP plugin.
+</Aside>
+
+## Options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable email notifications** | Sends an email after each successful republish. | Off |
+| **Notify the post author** | Adds the post author's email address to the recipients. | Off |
+| **Recipient email addresses** | The addresses that receive the email. Type an address and press Enter to add it; add as many as you need. Invalid addresses are skipped. | The site admin email |
+| **Filter by post types** | Sends emails only for republished posts of these post types. | Posts |
+| **Email subject line** | The subject. Supports the tags below. | `[%site_name%] %post_title% was republished.` |
+| **Email message template** | The email body. HTML is allowed. Supports the tags below. | A short message with the post title, a link, the original publish date and the republish date |
+
+The rows under **Enable email notifications** appear once it is on.
+
+## Template tags
+
+Tags are placeholders that RevivePress fills in for each email. For example, `%post_title%` becomes the title of the republished post. Click a tag above the subject or message field to insert it at the cursor. These tags work in both the subject and the message:
+
+| Tag | Replaced with |
+| --- | --- |
+| `%post_title%` | The post title |
+| `%post_type%` | The post type name, for example `post` |
+| `%post_link%` | The post's URL |
+| `%post_id%` | The post ID |
+| `%author_name%` | The author's display name |
+| `%post_time%` | The post's original publish date (before its first republish) |
+| `%republish_time%` | The post's new publish date |
+| `%site_name%` | Your site title |
+| `%site_url%` | Your site address |
+| `%admin_email%` | The site admin email address |
+
+The subject is plain text: HTML tags in it are removed. In the message, values from the post are escaped, so a post title cannot add HTML to the email.
+
+<Aside type="tip" title="Turn emails off for one post">
+The [post metabox](/docs/single-posts/post-metabox/) has a per-post option to skip the email for that post.
+</Aside>
+
+## Related pages
+
+- [Email notifications](/docs/tools/notifications/)
+- [Event Logs](/docs/tools/event-logs/)

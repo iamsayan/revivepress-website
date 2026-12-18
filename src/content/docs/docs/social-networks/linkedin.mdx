@@ -1,0 +1,152 @@
+---
+title: Connect LinkedIn
+description: Create a LinkedIn app and share republished posts to your personal LinkedIn profile.
+sidebar:
+  label: LinkedIn
+  order: 3
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles to your personal LinkedIn feed. You create a free app on LinkedIn's developer website, copy two values from it into RevivePress, and approve access. LinkedIn makes you reconnect about every 60 days.
+</Aside>
+
+## What you need
+
+- A LinkedIn account.
+- A LinkedIn Page you administer. LinkedIn asks you to link the app to one when you create it.
+- A logo image for the app.
+
+<Aside type="note" title="Company pages are not supported yet">
+Shares go to the **personal profile** that connected. Posting as a company page needs LinkedIn's Community Management API, which LinkedIn grants only after it reviews the app. RevivePress does not support it yet.
+</Aside>
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **LinkedIn app** | A registration on LinkedIn's developer site that lets your website post for you. |
+| **Products** | Features you switch on for your app. RevivePress needs two of them. |
+| **Client ID** | The public name of your app. You paste it into RevivePress. |
+| **Client secret** | The password of your app. LinkedIn calls it **Primary Client Secret**. Keep it private. |
+| **Redirect URI** | The address LinkedIn sends you back to after you approve access. RevivePress gives it to you; you paste it into your LinkedIn app. |
+
+See also [OAuth](/docs/getting-started/glossary/#oauth) and [Token](/docs/getting-started/glossary/#token) in the glossary.
+
+## Step 1: Open the LinkedIn tab in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click **LinkedIn**.
+3. Turn on **Auto-publish to LinkedIn** and click **Save Changes**.
+4. Click **How to set up LinkedIn** to open the setup guide. It shows the **Redirect URI to register** with a **Copy** button.
+
+</Steps>
+
+## Step 2: Create the LinkedIn app
+
+These steps match the setup guide in RevivePress.
+
+<Aside type="caution" title="LinkedIn's screens change often">
+LinkedIn changes its developer website from time to time. If a tab or button looks different, look for the closest match, or see LinkedIn's documentation: [Share on LinkedIn](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin).
+</Aside>
+
+<Steps>
+
+1. Go to linkedin.com/developers/apps and click **Create app**. Link the app to a LinkedIn Page you administer and add a logo.
+
+2. On the **Products** tab, add **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**. Both are self-serve and available right away.
+
+3. On the **Auth** tab, add this redirect URI under **Authorized redirect URLs for your app**:
+
+   ```text
+   https://api.wprevivepress.com/auth/linkedin
+   ```
+
+4. On the same **Auth** tab, copy the **Client ID** and the **Primary Client Secret**.
+
+</Steps>
+
+## Step 3: Connect your profile in RevivePress
+
+<Steps>
+
+1. Back in RevivePress, in the LinkedIn tab, click **Connect Account** under **Connected accounts**.
+
+2. Paste the **Client ID** into **Client ID** and the **Primary Client Secret** into **Client secret**. Click **Confirm**.
+
+3. A window opens on LinkedIn. Allow access.
+
+4. When the window closes, the settings page reloads and your profile is listed.
+
+</Steps>
+
+Next, select the profile in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+The **Post type format** setting controls the post:
+
+| Option | What is posted |
+| --- | --- |
+| **Post as Status with Featured Image** (default) | Your template text with the featured image attached. |
+| **Post as Link Preview** | Your template text with an article card: the post title, a description and the featured image as thumbnail. |
+| **Post as Status Message** | Your template text only. |
+
+- Posts without a featured image use the link preview automatically.
+- If the image cannot be uploaded, the post is shared as a link preview and the Event Logs say why.
+- LinkedIn does not read your page's Open Graph tags for the article card. RevivePress sends the title, description and image itself.
+- The text is limited to 3,000 characters. When it is too long, RevivePress shortens only the `%post_content%` part. See [Share templates](/docs/social/share-templates/).
+
+## LinkedIn settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Post type format** | How the update appears in your LinkedIn feed (see the table above). | Post as Status with Featured Image |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Update template** | The text of the update. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Post types eligible for LinkedIn sharing. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **LinkedIn campaign parameters** | Tracking labels added to LinkedIn links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+## Reconnect every 60 days
+
+LinkedIn access (the token) lasts 60 days, and self-serve apps cannot renew it. You need to reconnect about every two months.
+
+- A daily check marks the account **Expires soon** two weeks before the access ends. A notice in WordPress, "RevivePress: social connections expiring soon.", lists it too.
+- When the access has ended, the account shows **Token expired** and is no longer used for shares.
+
+To reconnect:
+
+<Steps>
+
+1. Click **Connect Account** again.
+2. Paste the **Client ID**. You can leave **Client secret** empty to keep the stored secret.
+3. Approve the same profile.
+
+</Steps>
+
+Your rule and post selections are kept.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "The redirect_uri does not match the registered value" | The redirect URI is missing from the **Auth** tab or differs by a character. |
+| "unauthorized_scope_error" | One of the two products was not added to the app. |
+| "LinkedIn did not return a member profile" | Add the **Sign In with LinkedIn using OpenID Connect** product to the app. |
+| 401 (REVOKED_ACCESS_TOKEN or expired) | Reconnect the account. |
+| 429 | LinkedIn's daily limit for the member or the app was reached. The next run tries again. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).
+
+## Technical details
+
+RevivePress asks for these scopes (permissions) when you connect: `openid`, `profile` and `w_member_social`. The two products above provide them.

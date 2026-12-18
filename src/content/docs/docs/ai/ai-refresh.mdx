@@ -1,0 +1,141 @@
+---
+title: AI refresh on republish
+description: Let a rule give each post it republishes a fresh title, excerpt, "Updated on" note, updated facts and a new meta description.
+sidebar:
+  order: 3
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+When a rule brings an old post back, AI refresh can tidy it up at the same moment: a new title, a short "Updated on" note, a fresh summary and corrected dates or numbers. You choose what the AI may change, and you can ask to approve each change first.
+</Aside>
+
+A post that comes back to the top of your blog with a new title, an "Updated on" note and a current excerpt looks maintained, not recycled. You turn AI refresh on per rule. A **rule** is a set of instructions that tells RevivePress which posts to republish and when (see [Rules overview](/docs/rules/overview/)).
+
+## What you need first
+
+- RevivePress Premium.
+- WordPress 7.0 or later with an AI provider connected under **Settings → Connectors**. See [AI overview](/docs/ai/overview/).
+
+## Turn it on in a rule
+
+<Steps>
+
+1. Go to **RevivePress** and edit a rule, or create one. (You can also go to **RevivePress → AI → In the Editor** and click **Turn it on in a rule** in the **AI refresh in republish rules** card. It takes you to your rules.)
+2. In the rule builder, select the **AI refresh & selection** section. The card says: "Freshen each post this rule republishes, and pick only posts that are still evergreen, with your connected AI provider."
+3. Choose a **Refresh level**, or turn on the parts you want, and set the **Daily AI limit**.
+4. Save the rule.
+
+</Steps>
+
+<Screenshot src="/screenshots/rule-ai.png" caption="Rule builder, AI refresh & selection card: the AI provider row shows Connected, the Refresh level choice (Light, Standard, Deep, Custom), then switches for Fresh title, “Updated on” note, Fresh excerpt, Outdated facts, Meta description and Review before applying, the Daily AI limit, and Pick evergreen posts only" />
+
+The top row of the card, **AI provider**, shows **Connected** or **Not connected**. When a provider is connected it reminds you: "If a refresh fails, the post is still republished unchanged and the reason is logged." Without one it says "No AI provider is connected yet, so posts are republished unchanged." and links to **Settings → Connectors**.
+
+In the free edition the card is visible but every row is locked. See [AI options in a rule](/docs/rules/ai-options/) for a short summary of the card.
+
+<Aside type="tip" title="Not sure yet? Start with review">
+Turn on **Review before applying** for the first week. The rule then republishes posts unchanged and keeps the AI's suggestions for you to approve. Once you trust the results, turn it off.
+</Aside>
+
+## Refresh levels
+
+**Refresh level** turns on a set of parts in one click:
+
+| Level | Parts |
+| --- | --- |
+| **Light** | Only the "Updated on" note. |
+| **Standard** | Fresh title, "Updated on" note, fresh excerpt and meta description. |
+| **Deep** | Everything in Standard, plus outdated facts checked on the web. |
+| **Custom** | The parts you turn on yourself. Changing any switch selects Custom. |
+
+Deeper levels use more AI tokens per post. **Review before applying**, the title tone and the daily limit are not changed by a level.
+
+## What each option does
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Fresh title** | Give the post a new, accurate title that keeps its topic and keywords. A post's own alternate titles always take priority. | Off |
+| **Title tone** | Writing style of the new title: **Clear and neutral**, **Professional**, **Friendly** or **Bold (never clickbait)**. Shown when **Fresh title** is on. | Clear and neutral |
+| **"Updated on" note** | Add a short note at the top of the post saying it was reviewed and refreshed. An earlier note is replaced, never stacked. | Off |
+| **Fresh excerpt** | Rewrite the excerpt, the short summary used in archives and by many SEO plugins. | Off |
+| **Outdated facts** | Find sentences that look out of date (old years, "currently", prices, versions, statistics) and rewrite them. | Off |
+| **Check facts on the web** | With **Outdated facts** on: let the AI search the web for the current value of each fact and use a new value only when a source confirms it. | Off |
+| **Meta description** | Write a new meta description (up to 155 characters) to your SEO plugin: Yoast SEO, Rank Math, SEOPress or All in One SEO. Without one, the excerpt is used. | Off |
+| **Review before applying** | Republish the post unchanged and keep the AI changes for your approval in **RevivePress → AI → Review Queue**. Off: changes are applied right away. | Off |
+| **Daily AI limit** | Most posts this rule refreshes with AI per day (1 to 100). Posts over the limit are still republished, just unchanged. | 5 posts per day |
+
+For example, with **Daily AI limit** set to 5 and a rule that republishes 8 posts in a day, the first 5 are refreshed and the other 3 are republished as they are.
+
+The daily limit counts per rule and per day in your site's time zone. A request that reached the provider counts even when it failed, so a broken provider is not called again on every republish that day.
+
+The same card also holds **Evergreen selection**. See [Evergreen selection](/docs/ai/evergreen-selection/).
+
+### Outdated facts
+
+The AI is told today's date and told never to invent facts. When it cannot know the new value, it removes the time-bound claim instead of guessing. For example, "The plugin currently costs $49" might become "The plugin is a paid product" rather than a made-up new price.
+
+With **Check facts on the web** on, the AI looks up current values instead, for example the latest version number, and puts the source next to each change ("Source: https://…"). It still drops the claim when no source confirms a new value. This needs an AI model that can search the web. When the model cannot, the facts are checked without the web and the result says "Web search is not available with this AI model, so the facts were checked without it." Web searches may cost extra on your provider account.
+
+Without **Review before applying**, only confident rewrites that drop the time-bound claim are applied. With review on, every proposed rewrite waits for you, with its reason and a confidence level.
+
+### Meta description
+
+A **meta description** is the short summary search engines may show under your page title in results. RevivePress writes it to the first supported SEO plugin it finds:
+
+- Yoast SEO
+- Rank Math
+- SEOPress
+- All in One SEO
+
+With none of them active, the post excerpt is used instead, which most themes print as the description. If your version of All in One SEO cannot be updated by RevivePress, the target is shown as "All in One SEO (this version cannot be updated by RevivePress)".
+
+### Review before applying
+
+With this on, a rule republishes the post unchanged and stores the AI's proposed changes on the post. The post then appears in **RevivePress → AI → Review Queue**, where you approve or reject each change. Approved changes are saved with a revision (a saved earlier version of the post you can go back to). See [AI Content Refresh Pro](/docs/ai/content-refresh-pro/#review-queue).
+
+Turning on **Outdated facts**, **Meta description** or **Review before applying** uses the AI Content Refresh Pro analysis. It is still one AI request per post.
+
+## How it works
+
+When a rule republishes a post, RevivePress sends the post to your AI provider and applies the result in the same save as the republish. It is built to run on its own, so it never stands in the way of a republish:
+
+- **The republish always happens.** If no provider is connected, the provider fails, the hourly AI limit is reached or the rule's daily AI limit is used up, the post is republished unchanged. The reason is written to the [Event Logs](/docs/tools/event-logs/) under **AI Refresh**.
+- **Password-protected posts are never sent** to the AI provider.
+- **Your own alternate titles win.** If the post has alternate titles in its RevivePress box and one of them was picked for this republish, the AI does not replace it.
+- **Only rule runs are refreshed.** Per-post schedules and one-click republishing do not use AI refresh, because they have no rule settings.
+- **Duplicates.** With **Duplicate** as the republish action, the AI changes go to the new copy and the original stays as it is.
+
+## Undo an automatic refresh
+
+When a refresh is applied right away (review off), RevivePress keeps the previous title, excerpt and note before changing them. To restore them:
+
+<Steps>
+
+1. Open the post in the editor.
+2. Find the **Refresh with AI** panel (block editor sidebar) or box (classic editor).
+3. Click **Undo the last automatic AI refresh**.
+
+</Steps>
+
+Only the values the AI wrote are restored. If you edited the title or excerpt after the refresh, your edit stays, and you see "Undone, except parts you edited since the refresh." Otherwise you see "The automatic AI refresh was undone."
+
+<Aside type="note">
+Fact and meta description changes applied by a rule are covered by the same undo. Changes you approve yourself in the review queue or the editor are saved with a WordPress revision instead, so you restore those from **Revisions**.
+</Aside>
+
+## Check what happened
+
+Every refresh writes an **AI Refresh** entry to the [Event Logs](/docs/tools/event-logs/), for example:
+
+- "AI refreshed: title, excerpt, update note."
+- "AI refresh: 3 changes are waiting in the review queue. The post was republished unchanged."
+- "AI refresh found nothing to change."
+- "AI refresh skipped: the rule's daily AI refresh limit is reached. The post was republished unchanged."

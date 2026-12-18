@@ -1,0 +1,94 @@
+---
+/**
+ * A screenshot, or a placeholder until one exists.
+ *
+ * Usage in MDX:
+ *   import Screenshot from '~/components/Screenshot.astro';
+ *   <Screenshot caption="Rule builder, Schedule card" />
+ *   <Screenshot caption="…" src="/screenshots/rule-builder.png" />
+ *
+ * Put image files in public/screenshots/. Without `src` a dashed box shows
+ * the caption, so missing screenshots are easy to find: search the
+ * content for `<Screenshot` without `src=`.
+ *
+ * The image is framed and links to the full-size file. With JavaScript the
+ * link opens a full-size view on the page instead (Esc, a click or the
+ * close button closes it); without it, the browser opens the PNG.
+ */
+interface Props {
+	caption: string;
+	src?: string;
+	alt?: string;
+}
+
+const { caption, src, alt } = Astro.props;
+---
+
+{
+	src ? (
+		<figure class="rp-shot rp-shot--image">
+			<a class="rp-shot__link" href={src} data-rp-zoom data-caption={caption} aria-label={`Open full size: ${alt ?? caption}`}>
+				<img src={src} alt={alt ?? caption} loading="lazy" decoding="async" />
+				<span class="rp-shot__zoom" aria-hidden="true">
+					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+					Full size
+				</span>
+			</a>
+			<figcaption>{caption}</figcaption>
+		</figure>
+	) : (
+		<div class="rp-shot" role="img" aria-label={`Screenshot coming soon: ${caption}`}>
+			<strong>Screenshot coming soon</strong>
+			<span>{caption}</span>
+		</div>
+	)
+}
+
+<script>
+	// One shared <dialog> for every screenshot on the page. Content is set
+	// with properties (src, textContent), never as HTML.
+	let dialog: HTMLDialogElement | null = null;
+	let opener: HTMLElement | null = null;
+
+	function getDialog(): HTMLDialogElement {
+		if (dialog) return dialog;
+
+		dialog = document.createElement('dialog');
+		dialog.className = 'rp-zoom';
+		dialog.setAttribute('aria-label', 'Screenshot');
+
+		const close = document.createElement('button');
+		close.type = 'button';
+		close.className = 'rp-zoom__close';
+		close.setAttribute('aria-label', 'Close');
+		close.textContent = '×';
+
+		const img = document.createElement('img');
+		img.alt = '';
+		const caption = document.createElement('p');
+
+		dialog.append(close, img, caption);
+		document.body.append(dialog);
+
+		// Any click closes it: on the image, the button or the backdrop.
+		dialog.addEventListener('click', () => dialog?.close());
+		dialog.addEventListener('close', () => opener?.focus());
+
+		return dialog;
+	}
+
+	document.addEventListener('click', (event) => {
+		const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-rp-zoom]');
+		if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+
+		event.preventDefault();
+		opener = link;
+
+		const box = getDialog();
+		const img = box.querySelector('img')!;
+		img.src = link.getAttribute('href') ?? '';
+		img.alt = link.querySelector('img')?.alt ?? '';
+		box.querySelector('p')!.textContent = link.dataset.caption ?? '';
+		box.showModal();
+	});
+</script>

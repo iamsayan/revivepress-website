@@ -1,0 +1,160 @@
+---
+title: FAQ
+description: Answers to common questions about RevivePress, including URLs and permalinks, SEO, caching, multilingual sites, multisite, the free rule limit and uninstalling.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+Quick answers to the questions site owners ask most often, such as "Will my post addresses change?" and "Is this bad for SEO?". Each answer links to the page with the full details.
+</Aside>
+
+Words you may not know, such as [permalink](/docs/getting-started/glossary/#permalink-and-slug) or [cache](/docs/getting-started/glossary/#cache), are explained in the [Glossary](/docs/getting-started/glossary/).
+
+## General
+
+### Will RevivePress work with my theme?
+
+Yes. RevivePress works independently of your theme. It changes the post's date in WordPress, and your theme shows posts as it always does.
+
+### Are my posts duplicated?
+
+Not by default. **Republish Original** updates the existing post's publish date. The address stays the same and comments stay with the post.
+
+With Premium, a rule can use **Create Duplicate** to publish a fresh copy and leave the original untouched. Single posts can also use **Rewrite & Republish**. See [Republish actions](/docs/rules/republish-actions/).
+
+### Which content can RevivePress republish?
+
+Any public [post type](/docs/getting-started/glossary/#post-type), including posts, pages and custom post types (such as WooCommerce products), in both editions. You choose the types in each rule's **Post types** field. See [Post selection](/docs/rules/post-selection/).
+
+### Why can I only create one rule?
+
+The free edition includes exactly one Republish Rule, and a fresh install creates it for you (**Global Republish**). Edit that rule to fit your needs. If you delete it, you can create a new one. Premium removes the limit. See [Free vs Premium](/docs/getting-started/free-vs-premium/).
+
+### RevivePress republished a post right after I installed it. Why?
+
+On a fresh install, RevivePress creates an enabled **Global Republish** rule that republishes one post older than 120 days each day, shortly after midnight in your site's time zone. Edit or disable it on **RevivePress → Dashboard**. See [Installation](/docs/getting-started/installation/#what-happens-on-first-activation).
+
+### Does RevivePress slow down my site?
+
+Republishing runs in the background, never during a visitor's page view. See [background tasks](/docs/getting-started/glossary/#background-tasks).
+
+When a visitor views a page, the plugin does very little work. Most of its code loads only in the admin area. The only script it adds to your public pages is the view counter of the Premium Results dashboard.
+
+### Do I need an AI subscription?
+
+No. Every AI feature is optional. RevivePress uses the [AI provider](/docs/getting-started/glossary/#ai-provider) you connect in WordPress itself (**Settings → Connectors**, WordPress 7.0 or later). Without one, the AI features ask you to connect a provider, and everything else works as usual. See [AI overview](/docs/ai/overview/).
+
+## URLs, dates and SEO
+
+### Do republished posts get a new URL?
+
+Only if your permalink structure contains date tags such as `%year%`, `%monthnum%` or `%day%`. The permalink structure is the pattern WordPress uses to build post addresses, set in **Settings → Permalinks**. With date tags, the address is built from the publish date, so it would change on every republish.
+
+For example, with the structure `/%year%/%postname%/`, a 2022 post at `/2022/my-post/` would move to a new year's address after a republish.
+
+RevivePress adds its own date tags that always use the **original** publish date:
+
+| WordPress tag | RevivePress tag |
+| --- | --- |
+| `%year%` | `%rvp_year%` |
+| `%monthnum%` | `%rvp_monthnum%` |
+| `%day%` | `%rvp_day%` |
+| `%hour%` | `%rvp_hour%` |
+| `%minute%` | `%rvp_minute%` |
+| `%second%` | `%rvp_second%` |
+
+When your structure contains the WordPress date tags, administrators see a notice with a **Fix Permalink Structure** button. It replaces the tags for you and opens **Settings → Permalinks**. You can also type the tags into a custom structure yourself; they are listed with the other available tags on that screen. **Dismiss Notice** hides the notice if you want URLs to change on every republish.
+
+With the RevivePress tags, a URL whose date does not match the post's original date returns a 404 page, so each post has one valid URL. When you deactivate RevivePress, it switches its tags back to the WordPress date tags.
+
+<Aside type="caution" title="Changing permalinks on a live site">
+If some posts were already republished with the WordPress date tags, their URLs change back to the original date when you switch. Add redirects for any links you need to keep.
+</Aside>
+
+### Is republishing bad for SEO?
+
+RevivePress keeps the URL, content and comments of the post, so links to it keep working. Some options help republishing look natural and reach search engines quickly:
+
+- **Random delay (Jitter)** spreads republish times so updates do not all land at the same minute.
+- With Premium, [IndexNow](/docs/getting-started/glossary/#indexnow) tells Bing, Yandex and other engines about the republished address. RevivePress also adds `lastmod` (last changed) dates to the WordPress [sitemaps](/docs/getting-started/glossary/#sitemap). See [IndexNow](/docs/insights/indexnow/).
+- With Premium, **Search Console targeting** picks posts whose search clicks are falling or that rank just off page one. See [Search targeting](/docs/insights/search-targeting/).
+- With Premium, the [Results](/docs/insights/results/) dashboard shows the traffic before and after each republish, so you can check the effect on your own site.
+
+Republish content that is still accurate and useful. With Premium, AI refresh and AI Content Refresh Pro can update outdated facts, titles and meta descriptions as part of the republish. See [AI refresh](/docs/ai/ai-refresh/).
+
+### Can I show readers the original publication date?
+
+Yes. In **RevivePress → Settings → Display & Ordering**, set **Banner display placement** to **Above Content** or **Below Content**. The banner appears only on posts that have been republished at least once and reads, for example, "Originally posted on" followed by the date. Premium can choose the post types and the date format. See [Display and ordering](/docs/settings/display-and-ordering/).
+
+To change the date format with code, add this to your theme's `functions.php` or a code snippets plugin:
+
+```php
+add_filter( 'revivepress/published_date_format', function () {
+	return 'F jS, Y \a\t h:i a';
+} );
+```
+
+<Aside type="note">
+Older guides use the filter name `wpar/published_date_format`. Since version 2.0 the filter is `revivepress/published_date_format`.
+</Aside>
+
+### Can I put the original dates back?
+
+Yes. Go to **RevivePress → Settings**, open the **Tools & Database** tab and use **De-schedule Republished Posts**. It sets every republished post's publish date back to its original date.
+
+This cannot be undone, so back up your database first. See [Tools and database](/docs/settings/tools-and-database/).
+
+### Will republishing notify my subscribers or trigger other plugins?
+
+A republish updates the post through WordPress, so plugins that react to post updates may run.
+
+With Premium, a rule's **Silent publishing** option skips the WordPress "new post published" signal on republish. Other plugins that act on new posts (for example OneSignal push notifications) then do not react. See [Republish actions](/docs/rules/republish-actions/).
+
+## Caching
+
+### Does RevivePress clear my cache?
+
+Yes. After a republish, the free edition flushes the object cache and the full page cache of the supported caching plugins: W3 Total Cache, WP Super Cache, WP Rocket, WP Fastest Cache, Cachify, Comet Cache, Zen Cache, LiteSpeed Cache, Cache Enabler, Hyper Cache, Autoptimize, SiteGround Optimizer, Breeze and Swift Performance. Premium purges only the republished post where the cache supports it. A CDN or host cache that is not on the list must be cleared separately. See [Troubleshooting](/docs/help/troubleshooting/#caching).
+
+## Multilingual and multisite
+
+### Does RevivePress work with WPML and Polylang?
+
+Yes, with Premium. Turn on **Synchronize translated posts (WPML / Polylang)** in **Settings → System & Diagnostics** (the option appears when WPML or Polylang is active). Then:
+
+- when a rule picks a post, its translations are republished together with it;
+- per-post schedule settings saved in the editor are written to every translation;
+- with Polylang, the RevivePress settings of a post are copied to new translations (except the original publish date and the Rewrite & Republish links).
+
+See [System and diagnostics](/docs/settings/system-and-diagnostics/).
+
+### Does RevivePress work on multisite?
+
+Each site in a network has its own rules, settings, schedules and database tables. For Premium, each site in the network that uses it counts as one site of your plan; see [Licenses and plans](/docs/account/licenses-and-plans/#can-i-use-my-license-on-a-multisite-network). A network deactivation runs the deactivation steps on every site, and uninstalling runs the data removal on every site that has **Erase all plugin data on uninstall** turned on.
+
+## Access
+
+### Can editors manage RevivePress?
+
+By default, the RevivePress screens need the `manage_options` permission, which only administrators have. Developers can change the capability with the `revivepress/manage_options_capability` filter. In Premium, **Settings → Editor & Actions** controls which roles see the post editor box and the one-click actions. See [Capabilities](/docs/developers/capabilities/) and [Editor and actions](/docs/settings/editor-and-actions/).
+
+### Does the view counter use cookies or store IP addresses?
+
+No. The Premium Results dashboard counts daily views per post and channel only. It stores no cookies, IP addresses or user IDs, ignores bots and logged-in editors, and can be turned off. See [View tracking](/docs/insights/view-tracking/).
+
+## Deactivating and uninstalling
+
+### What happens when I deactivate RevivePress?
+
+RevivePress removes its background tasks, switches the `%rvp_*%` permalink tags back to the WordPress date tags, and clears its temporary data. Your settings, rules and schedules are kept. When you activate it again, it recreates the background tasks, and runs that came due in the meantime start as soon as the queue runs.
+
+### What happens when I uninstall RevivePress?
+
+By default, RevivePress keeps its data when you delete the plugin, so you can reinstall without losing anything. To remove everything, turn on **Erase all plugin data on uninstall** in **Settings → System & Diagnostics** before you delete the plugin. It then deletes the plugin's options, schedules and database tables.
+
+<Aside type="danger" title="Erasing data">
+With **Erase all plugin data on uninstall** on, deleting the plugin removes your rules, schedules and logs for good. Export your rules first if you may need them again. See [Import and export](/docs/rules/import-export/).
+</Aside>

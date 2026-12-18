@@ -1,0 +1,368 @@
+---
+title: Hooks reference
+description: Actions and filters RevivePress fires, with their parameters and examples.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+RevivePress exposes WordPress actions and filters so you can react to republishes, change which posts a rule picks, adjust social shares, tune the scheduling engine and more. Every plugin hook starts with `revivepress/`, except the Freemius hook `revivepress_fs_loaded`.
+
+Put customizations in a small site-specific plugin or a must-use plugin, not in RevivePress' own files, so updates do not remove them.
+
+<Aside type="note" title="How the names are built">
+Internally, many hooks are fired through a helper trait that adds the `revivepress/` prefix, so the source may show `$this->do_filter( 'query_args', … )` for the filter `revivepress/query_args`. When you search the code for a hook, search for both the bare name and the prefixed one. All names on this page are the full names you pass to `add_action()` / `add_filter()`.
+</Aside>
+
+Hooks marked **(Premium)** are only fired by the Premium edition, because the code that fires them is not part of the free build.
+
+## Lifecycle
+
+| Hook | Type | Parameters | When |
+| --- | --- | --- | --- |
+| `revivepress/loaded` | Action | none | After RevivePress loaded its options, initialized Freemius and registered its services. It fires while the plugin file loads, before `plugins_loaded`, so only a must-use plugin (or a plugin loaded earlier) can catch it. |
+| `revivepress_fs_loaded` | Action | none | After the Freemius SDK instance is created. |
+| `revivepress/plugin_activate` | Action | none | On plugin activation (per site). |
+| `revivepress/plugin_deactivate` | Action | none | On plugin deactivation (per site), after RevivePress' scheduled actions are removed. |
+
+## Republish events
+
+### `revivepress/republished`
+
+Action. Fires after a post was successfully republished or duplicated, as the last step of the run. Social sharing, cache purging, IndexNow, LinkBoost and the Results cache all listen to it.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `$payload['post_id']` | int | The source post ID. |
+| `$payload['new_post_id']` | int | The affected post: the same ID for a republish, the new post for a duplicate. |
+| `$payload['mode']` | string | `republish` or `clone`. `scheduled` when a Rewrite & Republish copy replaced its original. |
+| `$payload['source']` | string | What scheduled the run: `rule:N`, `single`, `manual`, and so on. `scheduled` for a Rewrite & Republish copy. |
+| `$payload['run_at_utc']` | int | The scheduled UTC timestamp, or `0`. |
+| `$payload['republished_at_local']` | string | The new local post date (`Y-m-d H:i:s`). |
+
+A listener that republishes again inside this action does not trigger a second event in the same request.
+
+```php
+add_action( 'revivepress/republished', function ( $payload ) {
+	$post_id = (int) $payload['new_post_id'];
+
+	// Example: ping your own service about the updated URL.
+	wp_remote_post( 'https://example.com/hook', array(
+		'timeout'  => 5,
+		'blocking' => false,
+		'body'     => array( 'url' => get_permalink( $post_id ) ),
+	) );
+} );
+```
+
+### Other events
+
+| Hook | Type | Parameters | When |
+| --- | --- | --- | --- |
+| `revivepress/do_one_click_process` | Action (Premium) | `string $action` (`republish`, `clone` or `rewrite`), `int $post_id` (resulting post) | After a one-click action from the posts list or editor, or the Republish Now ability, succeeded. |
+| `revivepress/schedule_finished` | Action | `string $object_type` (`post` or `rule`), `int $object_id`, `array $config` | A schedule series ended (no more occurrences). |
+| `revivepress/rule_deleted` | Action | `int $rule_id` | A rule was deleted. RevivePress disarms its schedule on this hook. |
+| `revivepress/global_unified` | Action | `int $rule_id` | The legacy 1.x Global Republish settings were converted into a rule. |
+| `revivepress/log` | Action | `array $entry` | An event is written to the activity log. See below. |
+| `revivepress/linkboost/link_added` | Action (Premium) | `int $source_id`, `int $post_id` | LinkBoost added a link to a republished post in a source post. |
+| `revivepress/social/maintenance_complete` | Action (Premium) | `array $attention` | The daily social account health check finished. `$attention` lists accounts whose tokens are expiring or expired. |
+
+### `revivepress/log`
+
+The activity log listens to this action. You can fire it to add your own entries, or listen to mirror entries elsewhere.
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `status` | bool | `true` for success, `false` for an error. |
+| `event` | string | Event key, such as `republish`, `clone`, `share`, `indexnow`, `search`, `email-report`. Custom keys are stored but have no label on the Event Logs screen. |
+| `post_id` | int or null | Related post. |
+| `post_type` | string or null | Its post type. |
+| `rule_id` | int | Optional. Related rule. |
+| `message` | string | Human-readable message. |
+| `context` | array or null | Extra data, stored as JSON. |
+| `user_id` | int | The current user, or `0`. |
+
+```php
+do_action( 'revivepress/log', array(
+	'status'    => true,
+	'event'     => 'republish',
+	'post_id'   => $post_id,
+	'post_type' => get_post_type( $post_id ),
+	'message'   => 'Republished by my custom workflow.',
+	'context'   => null,
+	'user_id'   => get_current_user_id(),
+) );
+```
+
+## Rule selection
+
+These filters run every time a rule picks posts, in this order: `query_args_rule`, `query_args`, `rule_selection_query_args`, (`post_query_args`), `rule_selected_posts`, `filtered_post_ids`. Rule previews run them too; check `$context['live']` before doing anything costly.
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/query_args_rule` | Filter | `array $args` (WP_Query args), `int $rule_id` | `array` |
+| `revivepress/query_args` | Filter | `array $args`, `array $post_types` | `array` |
+| `revivepress/rule_selection_query_args` | Filter | `array $args`, `int $rule_id`, `array $config`, `int $limit`, `array $context` | `array`. Raise `posts_per_page` above `$limit` to over-fetch candidates; it is never lowered below `$limit`. |
+| `revivepress/post_query_args` | Filter | `array $args` | `array`. Only when the rule has force-included post IDs: the final query that merges them with the pool. |
+| `revivepress/rule_selected_posts` | Filter | `int[] $ids` (ordered candidates), `int $rule_id`, `array $config`, `int $limit`, `array $context` | `int[]`. Return a subset in order; the first `$limit` IDs are used. |
+| `revivepress/filtered_post_ids` | Filter | `int[] $ids` | `int[]`. Final list. Premium uses it to add translations (WPML, Polylang). |
+| `revivepress/post_before_date_republish_rule` | Filter | `string $before` (local `Y-m-d H:i:s`), `int $now_utc` | `string`. Upper date bound from the rule's minimum age. |
+| `revivepress/post_after_date_republish_rule` | Filter | `string $after` (local `Y-m-d H:i:s`), `int $now_utc` | `string`. Lower date bound from the maximum age or "exclude before" date. |
+| `revivepress/executable_statuses` | Filter | `string[] $statuses`, `WP_Post $post` | `string[]`. Post statuses a post may have when its run executes. |
+| `revivepress/republish_action` | Filter (Premium) | `string $kind` (`repost` or `clone`), `int $post_id` | `string` |
+| `revivepress/rule_templates` | Filter | `array $templates` (key => title, desc, icon, config, schedule) | `array`. Templates on the Add Rule screen. |
+| `revivepress/woo/active` | Filter | `bool $active` | `bool`. Whether RevivePress treats WooCommerce as active. |
+
+`$context` holds `live` (bool): `true` for a real run that schedules the returned posts, `false` for previews.
+
+<Aside type="caution" title="post__in and post__not_in">
+When a filter sets `post__in`, WordPress ignores `post__not_in`. If you set `post__in`, subtract any excluded IDs yourself.
+</Aside>
+
+Example: skip posts that have a custom field set.
+
+```php
+add_filter( 'revivepress/rule_selected_posts', function ( $ids, $rule_id, $config, $limit, $context ) {
+	return array_values( array_filter( $ids, function ( $id ) {
+		return ! get_post_meta( $id, 'my_do_not_republish', true );
+	} ) );
+}, 10, 5 );
+```
+
+## Republish processing
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/update_process_args` | Filter | `array $args` (for `wp_update_post()`), `int $post_id`, `WP_Post $post`, `array $ctx` | `array`. Republish (re-date) of the original post. |
+| `revivepress/clone_process_args` | Filter (Premium) | `array $args` (for `wp_insert_post()`), `int $post_id`, `WP_Post $post`, `array $ctx` | `array`. Duplicate. |
+| `revivepress/clone_post_link` | Filter (Premium) | `string $post_name`, `int $post_id` | `string`. Slug of an immediate duplicate. |
+| `revivepress/clone_meta_denylist` | Filter (Premium) | `string[] $keys` | `string[]`. Meta keys not copied to a duplicate. |
+| `revivepress/republished_post_title` | Filter (Premium) | `string $title`, `int $post_id` | `string`. Title picked from the post's alternative titles. |
+| `revivepress/republished_post_link` | Filter (Premium) | `string $post_name`, `int $post_id` | `string`. New slug when the post is set to update its URL with the new title. |
+| `revivepress/second_position_interval` | Filter | `int $minutes` (default: random 1–15) | `int`. Gap after the newest post when the position is "second". |
+| `revivepress/republish_position_args` | Filter | `array $args` (get_posts args), `WP_Post $post` | `array`. Query that finds the post to place the republished post after. |
+| `revivepress/woo/clone_reset_meta` | Filter (Premium) | `array $reset` (meta key => value), `int $clone_id`, `int $source_id` | `array`. Product meta reset on a duplicated product. |
+
+Example: keep a custom field from being copied to duplicates.
+
+```php
+add_filter( 'revivepress/clone_meta_denylist', function ( $keys ) {
+	$keys[] = 'my_external_id';
+	return $keys;
+} );
+```
+
+## Scheduling engine
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/tick_interval` | Filter | `int $seconds` (default 300) | `int`, at least 60. Interval of the recurring engine tick. |
+| `revivepress/run_lease_seconds` | Filter | `int $seconds` (default 900) | `int`. How long a running post is locked before it counts as crashed. |
+| `revivepress/backoff_seconds` | Filter | `int $backoff`, `int $attempt`, `int $object_id` | `int`. Delay before retrying a failed run. Default 300 seconds doubled per attempt, capped at one day. |
+| `revivepress/rearm_from` | Filter | `int $from` (0), `string $object_type`, `int $object_id` | `int`. UTC epoch to compute the next occurrence after. Used by the Content Calendar. |
+| `revivepress/reconcile_batch_size` | Filter | `int $size` (default 100) | `int`. Rows per reconciler pass. |
+| `revivepress/reconcile_scan_size` | Filter | `int $size` (default up to 50) | `int`. Rows checked for lost Action Scheduler actions per pass. |
+| `revivepress/reconcile_scan_window` | Filter | `int $size` (default 200) | `int` |
+| `revivepress/preview/runs` | Filter | `int $runs` (default 5) | `int`. Upcoming runs shown in schedule previews. |
+
+## Admin screens and editor
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/manage_options_capability` | Filter | `string $capability` (default `manage_options`) | `string`. See [Capabilities](/docs/developers/capabilities/). |
+| `revivepress/post_statuses` | Filter | `array $statuses` (status => label) | `array`. Selectable statuses in settings and rules. |
+| `revivepress/not_allowed_post_statuses` | Filter (Premium) | `string[] $statuses` | `string[]`. Post statuses for which the one-click actions are not offered or allowed. |
+| `revivepress/show_republish_action` | Filter (Premium) | `bool $show`, `WP_Post $post` | `bool`. One-click republish link. |
+| `revivepress/show_clone_action` | Filter (Premium) | `bool $show`, `WP_Post $post` | `bool`. One-click duplicate link. |
+| `revivepress/show_rewrite_action` | Filter (Premium) | `bool $show`, `WP_Post $post` | `bool`. Rewrite & Republish link. |
+| `revivepress/show_share_action` | Filter (Premium) | `bool $show`, `WP_Post $post` | `bool`. Share link. |
+| `revivepress/show_republish_meta_boxes` | Filter (Premium) | `bool $show`, `WP_Post $post` | `bool`. Whether the RevivePress metabox is added. |
+| `revivepress/after_metabox_content` | Action (Premium) | `WP_Post $post` | Fires at the end of the RevivePress metabox. |
+| `revivepress/post_social_panel` | Action (Premium) | `WP_Post $post` | Fires at the end of the per-post social sharing panel when an account is connected. |
+| `revivepress/show_republish_count` | Filter (Premium) | `int $count` (default 15) | `int`. Past republishes listed in the metabox. |
+| `revivepress/admin_column_date_format` | Filter (Premium) | `string $format` (default `M j, Y`) | `string`. Date format in the admin column. |
+| `revivepress/admin_column_full_datetime_format` | Filter (Premium) | `string $format` (site date and time format) | `string` |
+| `revivepress/filter_post_types` | Filter (Premium) | `string[] $post_types` | `string[]`. Post types that get the "Republish Pending" view on their list screen. |
+| `revivepress/show_filter_link` | Filter (Premium) | `bool $show`, `string $post_type` | `bool` |
+| `revivepress/dashboard_widget_global_args` | Filter (Premium) | `array $query_args` | `array`. WP_Query args of the dashboard widget's "Upcoming Republishing" block. |
+| `revivepress/dashboard_widget_single_args` | Filter (Premium) | `array $query_args` | `array`. The "Single Republish Scheduled" block. |
+| `revivepress/tasks_admin_hide_as_menu` | Filter | `bool $hide` (default `true`) | `bool`. Hide Action Scheduler's own **Tools → Scheduled Actions** item. |
+| `revivepress/hide_sticky_rating_notice` | Filter | `bool $hide` (default `false`) | `bool` |
+| `revivepress/deschedule_posts_args` | Filter | `array $args` | `array`. Query of the "deschedule posts" database tool. |
+
+## Front end
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/published_date_priority` | Filter | `int $priority` (default 10) | `int`. Priority of the `the_content` filter that shows the original publish date. |
+| `revivepress/published_date_format` | Filter | `string $format` | `string`. Date format of that line. |
+
+## Caches, notifications and third-party plugins
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/enable_single_post_cache` | Filter (Premium) | `bool $purge` (default `true`), `int $post_id` | `bool`. Purge the post's page cache after a republish. |
+| `revivepress/flush_wpengine_aggressive` | Filter (Premium) | `bool $aggressive` (default `false`) | `bool`. Also purge memcached and MaxCDN on WP Engine. |
+| `revivepress/flush_wpengine_methods` | Filter (Premium) | `string[] $methods` | `string[]`. `WpeCommon` methods called. |
+| `revivepress/fake_post_status` | Filter (Premium) | `string $status` (default `pending`) | `string`. The "old" status presented to publish listeners when the publish hooks are re-fired. |
+| `revivepress/enable_jetpack_publicize` | Filter (Premium) | `bool $enable` (default `true`), `int $post_id` | `bool` |
+| `revivepress/do_onesignal` | Filter (Premium) | `bool $enable` (default `true`), `int $post_id`, `WP_Post $post` | `bool` |
+| `revivepress/custom_email_headers` | Filter (Premium) | `string[] $headers` | `string[]`. Headers of republish notification emails. |
+| `revivepress/logs/enabled` | Filter (Premium) | `bool $enabled` | `bool`. Whether log entries are written. |
+
+## Social sharing
+
+All social hooks are Premium.
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/social/share_args_{provider}` | Filter | Provider request body, then the post (see below) | `array` |
+| `revivepress/social/share_image` | Filter | `array or null $image` (`url`, `mime`, `alt`, `card`, optional `path`, `width`, `height`), `int $post_id`, `string $provider`, `string $choice` | `array` or `null` for no image. |
+| `revivepress/social/image_choice` | Filter | `string $choice` (`featured`, `card` or `none`), `int $post_id`, `string $provider`, `string $mode` | `string` |
+| `revivepress/social/hashtags` | Filter | `string[] $terms`, `string $provider`, `int $post_id` | `string[]`. Hashtags built from taxonomy terms. |
+| `revivepress/social/click_tracking` | Filter | `array $tags` (parameter => value), `string $provider` | `array`. UTM parameters added to shared links. |
+| `revivepress/social/is_public_url` | Filter | `bool $public`, `string $url`, `string $host` | `bool`. Whether a URL can be fetched by the networks. |
+| `revivepress/social/card_engine` | Filter | `string $engine` (`gd`, `imagick` or empty) | `string`. Empty turns image cards off. |
+| `revivepress/social/card_size` | Filter | `int[] $size` (width, height), `string $provider` | `int[]` |
+| `revivepress/social/card_fonts` | Filter | `array $fonts` (path => label) | `array`. Add a TrueType font that covers your language. |
+| `revivepress/social/ai_caption_limit` | Filter | `int $limit`, `string $provider` | `int`, at least 60. |
+| `revivepress/social/ai_caption_ttl` | Filter | `int $seconds` (default 6 hours) | `int` |
+| `revivepress/social/queue_posts` | Filter | `int[] $picked`, `array $settings` | `int[]`. Posts an evergreen queue run shares. |
+| `revivepress/social/media_poll_delay` | Filter | `int $seconds` (default 2) | `int`. Mastodon media processing wait. |
+| `revivepress/social/instagram_container_poll`, `revivepress/social/threads_container_poll` | Filter | `array $settings` (`attempts` 3, `interval` 3) | `array`, each value capped at 10. |
+| `revivepress/social/instagram_image`, `revivepress/social/threads_image` | Filter | `array $image` (`url`, `width`, `height`, `mime`), `int $post_id`, `int $thumb_id` | `array`. Point Meta at a CDN copy or a converted JPEG. |
+| `revivepress/social/instagram_api_version`, `revivepress/social/threads_api_version` | Filter | `string $version` | `string` |
+| `revivepress/social/facebook_graph_version` | Filter | `string $version` | `string` |
+| `revivepress/social/linkedin_api_version` | Filter | `string $version` | `string` |
+| `revivepress/social/x_media_upload_url` | Filter | `string $url` | `string` |
+| `revivepress/facebook_og_image` | Filter | `array or false $image` (from `wp_get_attachment_image_src()`), `int $post_id` | Fallback `og:image` when no image card exists. |
+
+Parameters of `revivepress/social/share_args_{provider}`:
+
+| Provider slug | Parameters |
+| --- | --- |
+| `facebook`, `linkedin`, `pinterest`, `tumblr` | `array $args`, `WP_Post $post` |
+| `twitter` and then `x` (both fire for X) | `array $args`, `WP_Post $post` |
+| `instagram`, `threads` | `array $params`, `WP_Post $post` |
+| `mastodon`, `bluesky`, `discord` | `array $body`, `WP_Post $post`, `string $account_id` |
+| `telegram` | `array $args`, `string $chat` |
+
+```php
+// Add a fixed hashtag to every Mastodon status.
+add_filter( 'revivepress/social/share_args_mastodon', function ( $body, $post, $account_id ) {
+	if ( isset( $body['status'] ) ) {
+		$body['status'] .= ' #blog';
+	}
+	return $body;
+}, 10, 3 );
+```
+
+<Aside type="caution">
+Share bodies are sent as-is to the network. Keep within each network's length limit when you add text, or the share fails.
+</Aside>
+
+## Insights
+
+All Insights hooks are Premium. See [View tracking](/docs/insights/view-tracking/) and [Results](/docs/insights/results/).
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/insights/counting_enabled` | Filter | `bool $enabled` | `bool`. Whether views are counted. |
+| `revivepress/insights/is_countable` | Filter | `bool $countable`, `WP_Post $post` | `bool`. Whether a post's views are counted. |
+| `revivepress/insights/is_bot` | Filter | `bool $is_bot`, `string $user_agent` | `bool` |
+| `revivepress/insights/rate_limit` | Filter | `int $limit` (default 30), `int $post_id` | `int`. Counted views per post per 10 seconds. `0` or less turns the limit off. |
+| `revivepress/insights/channel` | Filter | `string $channel`, `string $host` (referrer host), `string $utm` | `string`. Reduced to `a-z`, `0-9`, `_`, `-` and `:`, 32 characters at most. |
+| `revivepress/insights/social_slugs` | Filter | `string[] $slugs` | `string[]`. `utm_source` values that count as a social network. |
+| `revivepress/insights/post_views` | Filter | `mixed $value` (null), `int $post_id`, `string $start`, `string $end` (site-local `Y-m-d`, inclusive) | `array( 'views' => int, 'channels' => array )`, or `null`. |
+| `revivepress/insights/search_metrics` | Filter | `mixed $value` (null), `int $post_id`, `string $start`, `string $end` | `array` with `clicks`, `impressions`, `ctr`, `position`, or `null`. |
+| `revivepress/insights/report_recipients` | Filter | `string[] $emails` | `string[]`. Weekly report recipients. |
+| `revivepress/insights/report_skip_empty` | Filter | `bool $skip` (default `true`) | `bool`. Skip the scheduled weekly report for a week without activity. |
+
+`revivepress/insights/post_views` is the one place every feature reads views from (Results, the Content Calendar, LinkBoost, the evergreen social queue). The built-in counter answers it; you can answer it from another analytics source by returning a value before it, at a priority below 10:
+
+```php
+add_filter( 'revivepress/insights/post_views', function ( $value, $post_id, $start, $end ) {
+	if ( null !== $value ) {
+		return $value;
+	}
+
+	$views = my_analytics_views( $post_id, $start, $end ); // Your own function.
+
+	return array(
+		'views'    => (int) $views,
+		'channels' => array(),
+	);
+}, 5, 4 );
+```
+
+## Search & SEO
+
+All Search & SEO hooks are Premium. See [Search Console](/docs/insights/search-console/), [Search Console targeting](/docs/insights/search-targeting/) and [IndexNow](/docs/insights/indexnow/).
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/seo/url_to_post` | Filter | `int or null $post_id` (null), `string $url` | `int`. The post a Search Console page URL belongs to. Return `null` to use `url_to_postid()`. |
+| `revivepress/seo/candidate_limit` | Filter | `int $limit` (default 2000) | `int`. Most posts Search Console targeting chooses from. |
+| `revivepress/seo/declining_min_clicks` | Filter | `int $min` (default 5) | `int`. Clicks a post needs in the previous 28 days before a drop counts. |
+| `revivepress/seo/indexnow_on_publish` | Filter | `bool $submit`, `WP_Post $post` | `bool`. Whether a newly published post is submitted. Default: only posts RevivePress republished or created. |
+| `revivepress/seo/indexnow_url` | Filter | `string $url`, `WP_Post $post` | `string`. URL submitted; return `''` to skip the post. |
+| `revivepress/seo/non_public_reason` | Filter | `string $reason` (`''` when public) | `string`. Return `''` to allow IndexNow on a host RevivePress considers non-public. |
+
+```php
+// Submit every newly published post to IndexNow, not only republished ones.
+add_filter( 'revivepress/seo/indexnow_on_publish', '__return_true' );
+```
+
+## AI
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/ai/prompt_builder` | Filter | `WP_AI_Client_Prompt_Builder $builder`, `array $args` | The builder. Override the provider or model from code. Runs once for each provider tried, so with the fallback on a request can pass through it more than once. |
+| `revivepress/ai/provider_schema` | Filter | `array $out` (reduced schema), `array $schema` (original) | `array`. Schema sent for structured output. |
+| `revivepress/ai/hourly_limit` | Filter | `int $limit` | `int`. AI generations per user per hour. |
+| `revivepress/ai/post_locale` | Filter | `string $locale`, `WP_Post $post` | `string`. Language AI writing answers in. |
+| `revivepress/ai/editor_enabled` | Filter | `bool $applies`, `WP_Post $post` | `bool`. Show the "Write with AI" helpers. |
+| `revivepress/ai/editor_post_types` | Filter | `string[] $types` | `string[]`. Post types that show the AI tools in the editor (from **Show on these post types** on RevivePress → AI). |
+| `revivepress/ai/editor_box/sections` | Filter | `array $sections`, `WP_Post $post` | `array`. Tabs of the RevivePress AI box (classic editor): tab ID => `label`, `icon` (a Dashicon name), `order`, `render` (callable given the post). Built-in: `write` (20), `refresh` (30, Premium). |
+| `revivepress/ai/ability_classes` | Filter | `string[] $classes` | `string[]`. Ability classes; each must extend `RevivePress\AI\Abilities\Ability`. |
+| `revivepress/ai/page_nav` | Filter | `array $nav` (sections keyed by panel ID) | `array`. Sections of the RevivePress → AI screen. |
+| `revivepress/ai/page_panels` | Action | none | Print the panels added with `revivepress/ai/page_nav`. |
+| `revivepress/ai/assistant/system_prompt` | Filter (Premium) | `string $prompt`, `int $user_id` | `string` |
+| `revivepress/ai/evergreen_fetch_limit` | Filter (Premium) | `int $fetch`, `int $limit`, `int $rule_id` | `int`. Candidates fetched for AI evergreen selection. |
+| `revivepress/ai/evergreen_cache_ttl` | Filter (Premium) | `int $seconds` (default 90 days) | `int`, at least one hour. |
+| `revivepress/ai_review/editor_enabled` | Filter (Premium) | `bool $applies`, `WP_Post $post` | `bool`. Show "Refresh with AI". |
+| `revivepress/ai_review/seo_target` | Filter (Premium) | `array $target` (`id`, `label`, `key`) | `array`. Where meta descriptions are written; `id` => `none` turns meta proposals off. |
+| `revivepress/linkboost/enabled` | Filter (Premium) | `bool $enabled`, `int $post_id`, `array $payload` | `bool` |
+| `revivepress/linkboost/keep` | Filter (Premium) | `int $keep`, `int $post_id` | `int`. Suggestions kept per post. |
+| `revivepress/linkboost/score` | Filter (Premium) | `float $score`, `WP_Post $candidate`, `WP_Post $target` | `float` |
+| `revivepress/linkboost/anchor` | Filter (Premium) | `string $anchor`, `int $post_id` | `string` |
+| `revivepress/linkboost/stopwords` | Filter (Premium) | `string[] $words` | `string[]`. Words ignored when matching posts. |
+
+### MCP server
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/mcp/allowed_origins` | Filter | `string[] $origins` | `string[]`. Browser origins allowed to call the endpoint. Requests without an `Origin` header are always allowed. |
+| `revivepress/mcp/rate_limit` | Filter | `array $limit` (max hits, window seconds), `string $bucket` (`auth`, `call` or `register`) | `array` |
+| `revivepress/mcp/client_ip` | Filter | `string $ip` (`REMOTE_ADDR`) | `string`. Only read a forwarded header here if your proxy is trusted to set it. |
+| `revivepress/mcp/oauth_max_clients` | Filter | `int $max` (default 100) | `int` |
+| `revivepress/mcp/oauth_custom_schemes` | Filter | `string[] $schemes` (default `cursor`, `vscode`, `vscode-insiders`) | `string[]`. Private-use redirect URI schemes accepted. |
+| `revivepress/mcp/serve_root_metadata` | Filter | `bool $serve` (default `true`) | `bool`. Turn off when another plugin serves `/.well-known/oauth-*`. |
+
+See [MCP server](/docs/ai/mcp/) for how these fit together.
+
+## Internal hooks
+
+These hooks connect parts of RevivePress to each other or exist for automated tests. They are not a stable extension API; their arguments can change between versions.
+
+| Hook | Purpose |
+| --- | --- |
+| `revivepress/run_rule` | Runs a rule tick. |
+| `revivepress/rule_schedule_config`, `revivepress/rule_selection_config` | Resolve a rule's stored config for the engine. |
+| `revivepress/single_post_updated` | Asks the engine to arm or re-arm a post's own schedule after the metabox is saved. |
+| `revivepress/tools/{action}` | Handlers of the database tools on the Settings screen. |
+| `revivepress/social/connect_{provider}`, `revivepress/social/accounts/{provider}` | Social account connection and the account list on the Settings screen. |
+| `revivepress/insights/redirect`, `revivepress/seo/before_exit` | Let tests intercept redirects and `exit`. |
+
+Hooks that Action Scheduler runs (such as `revivepress/run` and `revivepress/seo/sync`) are listed in the [Data reference](/docs/developers/data-reference/#action-scheduler-hooks). Do not call them yourself.

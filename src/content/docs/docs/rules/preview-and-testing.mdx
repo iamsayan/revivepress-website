@@ -1,0 +1,135 @@
+---
+title: Preview and testing
+description: Use the schedule preview, its warnings and the rule list to check a rule before it runs, then confirm what it did in Scheduled Tasks and the Event Logs.
+sidebar:
+  order: 8
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+While you build a rule, the **Rule summary** shows the next five times it will run, and warns you about anything that needs fixing. After it runs, check the post's date, the rule's **Last run**, and the **Event Logs** to see what happened.
+</Aside>
+
+Before a rule goes live, you can see exactly when it will run. After it runs, you can check what it picked and what happened to each post. This page covers:
+
+- the live schedule preview in the rule builder,
+- the warnings that stop you from saving,
+- where to look once the rule has run.
+
+## Schedule preview
+
+The schedule preview is part of the **Rule summary** card in the right column of the rule builder. Its description reads "Updated as you edit. Click a line to go to it."
+
+<Screenshot src="/screenshots/rule-builder.png" caption="The rule builder: the Rule summary on the right shows Every day and lists the next five runs of Global Republish, each day at 5:00 am" />
+
+It shows:
+
+- **A summary** of the schedule on the **Schedule** line, such as "Every day", "Every 2 weeks", "Once after 3 days", "Once on 2026-06-01 09:00:00" or "Custom schedule (4 dates)". The same text appears on the rule's card in the list.
+- **Upcoming runs**, under the summary lines: the next five run times, in your site time zone and date format. When the schedule produces no runs it shows **No upcoming runs**.
+- **Warnings**, if anything in the form needs fixing.
+
+The preview is worked out again each time you change a schedule field. It uses the same calculation as the real schedule, so the times you see are the times the rule will fire. A [random delay](/docs/rules/republish-actions/#random-delay-jitter) can still move each post's republish a little after the run time.
+
+<Aside type="note">
+The preview lists when the rule **fires**. On each run, the [daily limit](/docs/rules/post-selection/#daily-limit-premium) or a lack of eligible posts can mean that nothing is republished.
+</Aside>
+
+## Warnings
+
+Warnings appear in the preview card. While any warning is shown, you cannot click the **Create Rule** / **Save Rule** button.
+
+| Warning | What to do |
+| --- | --- |
+| Give this rule a name before saving. | Fill in **Rule name**. |
+| Select at least one post type — otherwise no posts can be picked. | Tick at least one box under **Post types**. |
+| Pick a start date for this schedule. | Fill in **Starts on** (Recurring). |
+| Recurring schedules need a start date. | Same as above. |
+| Start date and time cannot be in the past. | Pick a later **Starts on**. A start that was already saved is accepted. |
+| Pick a date for this schedule. | Fill in **Publish on** (One-time, On date). |
+| Selected date and time cannot be in the past. | Pick a later **Publish on**. |
+| This date and time is in the past — it will run right away once saved. | Shown for a saved **Publish on** that has passed. Change it unless you want an immediate run. |
+| Add at least one valid date (YYYY-MM-DD HH:MM:SS). | Add dates to **Dates & times** (Custom dates). |
+| All custom dates are in the past — add future dates. | Add future dates. |
+| Select an end date. / Pick an end date for this schedule. | Fill in the date for **Ends: On a date**. |
+| End date cannot be in the past. / The end date is in the past — the schedule will never run. | Pick a later end date. |
+| The daily window start and end are identical. | Give **Daily window** different start and end times. |
+| No upcoming runs — this schedule has finished. | The schedule has nothing left to run (for example, an end date or the last custom date has passed). |
+| The schedule is disabled — nothing will run. | The schedule has no type selected. |
+
+## Check the rule in the list
+
+After saving, go back to **RevivePress → Dashboard**. The rule's card shows:
+
+- **Next:** the next run time and how far away it is, while the rule is enabled.
+- **Not scheduled**: the rule is disabled, or its schedule has nothing left to run.
+- **Last run:** when the rule last fired, and how many runs it has had.
+
+If an enabled rule shows **Not scheduled**, open it and look at the preview warnings.
+
+## Test a new rule
+
+A safe way to see a rule work end to end:
+
+<Steps>
+
+1. Create the rule with a narrow selection: one post type. If you want to control which post it picks, add the ID of a test post under **Force include posts**.
+2. Set a **Recurring** schedule that starts a few minutes from now (Premium users can also use **One-time** → **After interval**).
+3. Leave **Random delay (Jitter)** on **None — exact time** so the republish happens right at the run time.
+4. Save the rule with the **Enabled** switch on, and check **Next:** on its card.
+5. After the run time, check the post's publish date, the rule card's **Last run:**, and the places below.
+6. Adjust the rule (or disable it) when you are done testing.
+
+</Steps>
+
+<Aside type="caution">
+A test run really republishes posts. It changes their publish date or creates duplicates. If the rule has social accounts selected, it can also share them publicly. Use a test post, or clear the rule's **Social sharing** selection while testing.
+</Aside>
+
+## Where to check results
+
+### Scheduled Tasks
+
+**RevivePress → Scheduled Tasks** lists the background tasks RevivePress has planned. It opens in a new browser tab, showing RevivePress's pending tasks. Each rule's next run is one task, and each post waiting to be republished is another. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+<Screenshot src="/screenshots/scheduled-tasks.png" caption="RevivePress → Scheduled Tasks: the Scheduled Actions list with the All view open, showing completed revivepress/rule_tick tasks" />
+
+The task names are technical. A rule's next run appears as `revivepress/rule_tick`, and each post a run has lined up appears as `revivepress/run` until it is republished.
+
+### Event Logs (Premium)
+
+**RevivePress → Event Logs** lists what happened to each post:
+
+| Event | Meaning |
+| --- | --- |
+| **Queued by Rule** | A rule picked the post and queued it, with the time it will be republished. |
+| **Republish Post** | The post was republished ("Post Updated."). |
+| **Duplicate Post** | A duplicate was published ("Post Duplicated. New Post: …"). |
+| **AI Selection**, **AI Refresh** | Evergreen scoring and AI refresh results, when those options are on. |
+| **Social Share** | A share to one of the rule's social accounts. |
+
+A post that was picked but could no longer be republished (for example, it was unpublished in the meantime) is logged with "The post is no longer eligible for republishing." See [Event Logs](/docs/tools/event-logs/).
+
+### Content Calendar (Premium)
+
+The [Content Calendar](/docs/tools/calendar/) shows upcoming rule runs and lets you move them.
+
+## Preview picks with AI
+
+The rule builder previews **when** a rule runs, not **which** posts it will pick. If you have AI set up, you can ask the [AI Assistant](/docs/ai/assistant/) (Premium) or an outside AI app connected through [MCP](/docs/ai/mcp/). They use these *abilities* (actions RevivePress lets AI tools perform):
+
+| Ability | What it does |
+| --- | --- |
+| `find-stale-posts` | With a rule ID, lists the posts that rule would pick next, in pick order. Read-only. |
+| `run-rule-now` | Runs an enabled rule right away, with the same limits as a scheduled run. With `dry_run` it only lists the posts that would be picked and changes nothing. |
+| `preview-rule-schedule` | Checks a schedule and lists its next runs, like the builder's preview. Read-only. |
+
+AI evergreen selection only scores posts during real runs, so a preview can list posts that a real run would skip. See [Abilities](/docs/ai/abilities/).
+
+## If a rule does not run
+
+- Check that the rule is enabled and shows **Next:** on its card.
+- Check the preview for warnings.
+- Make sure some posts match the selection. Strict age windows, taxonomies or a reached daily limit can leave a run with nothing to pick.
+- RevivePress runs in the background. Background tasks start when someone visits your site or a server timer (cron) calls WordPress. A site with almost no visitors can run late. Technically, the background queue is Action Scheduler, which relies on WP-Cron or site traffic. See [Troubleshooting](/docs/help/troubleshooting/).

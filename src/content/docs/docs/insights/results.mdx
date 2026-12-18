@@ -1,0 +1,122 @@
+---
+title: Results dashboard
+description: See what each republish did for your traffic, with views before and after, traffic sources and the posts that gained the most.
+sidebar:
+  order: 1
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+The Results screen shows whether republishing is working. For each republished post, it compares how many people viewed it before and after, shows where those visitors came from, and lists the posts that gained the most.
+</Aside>
+
+Use it to find out which republishes pay off and which posts do not respond. Go to **RevivePress → Results**. The page title is **Republish Results**.
+
+<Screenshot src="/screenshots/results.png" caption="RevivePress → Results: the Compare and period switches, the four summary tiles, the Daily views chart, Top 5 winners, Where visitors came from, and the Every republish table" />
+
+## What you need first
+
+- **View counting turned on.** Results are built from the views RevivePress counts itself. Counting is on by default in Premium. See [View tracking](/docs/insights/view-tracking/).
+- **Event logging turned on.** The dashboard reads republishes from the activity log, so a republish only appears if it was logged. See [Event Logs](/docs/tools/event-logs/).
+- **Time.** Data appears after the first republish once counting is on. A full before/after comparison needs the whole window (7 or 30 days) to pass.
+
+If there is no data yet, the screen shows **No results yet** with a link to **Manage republish rules**.
+
+<Aside type="note" title="Free edition">
+In the free edition, **RevivePress → Results** shows a preview with sample data and a **Premium feature** label. The numbers on that preview are not from your site. Use **Unlock Results with Premium** to upgrade.
+</Aside>
+
+## Choose the period and window
+
+The toolbar at the top has two switches. Changing them only changes what you see; it can't affect your posts.
+
+| Switch | Options | Default |
+| --- | --- | --- |
+| **Compare** | **7 days before vs after**, **30 days before vs after** | 7 days |
+| Reporting period | **Last 30 days**, **Last 90 days**, **Last 12 months** | Last 90 days |
+
+The reporting period decides which republishes are analyzed (those that happened in that period) and the range of the chart. Up to 500 of the most recent republishes in the period are analyzed.
+
+## How the comparison works
+
+For every republish in the reporting period, RevivePress compares two stretches of time of the same length. This includes every copy created by a **Duplicate** action.
+
+- **Before**: the N days before the republish day.
+- **After**: the republish day and the N−1 days that follow, cut off at today.
+
+N is the comparison window you choose (7 or 30 days). All days are your site's local days (**Settings → General → Timezone**).
+
+**Example.** A post had 70 views in the 7 days before a republish, which is 10 a day. In the 7 days after, it had 130 views. That is +60 **extra views** (130 minus the 70 it would have had at its old pace) and a +85.7% change.
+
+While a window is still open, the change compares **daily averages**, not totals. For example, a post republished 3 days ago with a 7-day window is compared by views per day. That way a recent republish is not reported as a drop just because fewer days have passed. These rows show **in progress (3 of 7 days)** under the date.
+
+Only successful republishes count. Failed runs (logged as errors) are left out.
+
+## Summary tiles
+
+| Tile | What it shows |
+| --- | --- |
+| **Republishes** | Republishes and duplicates in the period, with the total views counted in the period. |
+| **Extra views** | The sum of extra views across all republishes, compared with the days before each republish. |
+| **Average lift** | The average change in daily views after republishing, across republishes that had views before. |
+| **Posts with no lift** | Posts whose full window has passed and whose views did not grow. |
+
+Positive values are shown in green with a `+` sign, negative values in red with a `−` sign.
+
+## Daily views
+
+The **Daily views** card is a bar chart of all counted views per day in the period. Markers under the bars show days with a republish. Hover over a bar or marker to see the exact numbers.
+
+Select **Show the chart data as a table** to see the same data as a table (date, views, republishes). This is also the version that screen readers can use.
+
+## Top 5 winners
+
+**Top 5 winners** lists the republishes that brought the most extra views, with the percentage change in brackets. Post titles link to the post editor.
+
+Below the list, **N posts with no lift** expands to show up to 10 posts whose full window passed without a gain. These are good candidates to exclude from a rule, rewrite, or refresh with [AI Content Refresh Pro](/docs/ai/content-refresh-pro/).
+
+## Where visitors came from
+
+This card splits all views in the period by source, with the share of each:
+
+| Source | Meaning |
+| --- | --- |
+| **Search** | The visitor came from a search engine (Google, Bing, DuckDuckGo, Yahoo, Yandex, Baidu, Ecosia, Brave Search, Startpage, Qwant, Naver, Seznam, Sogou, Kagi, Mojeek and others). |
+| A social network name | The link carried a `utm_source` naming a network, or the visit was referred by a network. |
+| **Internal** | The visitor came from another page on your site. |
+| **Direct** | No referring site (typed address, bookmark, many apps and email programs). |
+| **Other sites** | Any other referring site. |
+
+**Social clicks by network** lists the visits from each social network.
+
+`utm_source` is a small label added to the end of a link, such as `?utm_source=facebook`, that says where the link was shared. Links shared by RevivePress carry it when [click tracking](/docs/social/click-tracking/) is on. That way their visits are credited to the right network even when the network hides where the visitor came from. See [View tracking](/docs/insights/view-tracking/#how-a-visit-is-attributed) for the exact rules.
+
+## Every republish
+
+The **Every republish** table has one row per republish in the period, newest first. It shows the 100 most recent.
+
+| Column | What it shows |
+| --- | --- |
+| **Post** | The post, linked to its editor. |
+| **Republished** | The date, and whether it was a **Republish** or a **Duplicate**. Open windows show **in progress**. |
+| **Before** / **After** | Views in the before and after windows. |
+| **Change** | The percentage change. **no views before** means the post had no views before, so no percentage can be calculated. |
+| **Sources after** | The top four sources of views in the after window. |
+| **Search clicks**, **Impressions**, **Avg. position** | Google Search data for the after window. These columns appear only when [Search Console](/docs/insights/search-console/) is connected and has data for at least one row. |
+
+## Settings
+
+The **View counting** and **Weekly email report** cards at the bottom of the screen hold the settings. See [View tracking](/docs/insights/view-tracking/) and [Weekly report](/docs/insights/weekly-report/).
+
+## Common questions
+
+**Why don't I see a republish I just made?** The dashboard is cached (stored for reuse) for about 10 minutes. A new republish clears the cache, so it shows up on the next page load. Saving the settings also clears the cache.
+
+**Who can see Results?** Users who can manage RevivePress: by default, administrators with the `manage_options` capability. Developers can change it with the `revivepress/manage_options_capability` filter. See [Capabilities](/docs/developers/capabilities/).

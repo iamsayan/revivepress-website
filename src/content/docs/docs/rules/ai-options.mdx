@@ -1,0 +1,99 @@
+---
+title: AI options
+description: The AI refresh & selection card in a rule - refresh the title, note, excerpt, facts and meta description of each republished post, and pick only evergreen posts.
+sidebar:
+  order: 6
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+With Premium and an AI service connected, a rule can tidy up each post as it brings it back: a fresher title, an "Updated on" note, a new summary. It can also skip posts that are out of date. Everything here is off until you turn it on.
+</Aside>
+
+The **AI refresh & selection** card lets a rule use AI in two ways:
+
+- freshen each post it republishes,
+- skip posts that are no longer *evergreen* (still useful today, not tied to a past date or event).
+
+The AI work is done by your connected AI [provider](/docs/getting-started/glossary/#ai-provider): the AI company whose service you connect to WordPress, such as Anthropic, Google or OpenAI. The card description reads "Freshen each post this rule republishes, and pick only posts that are still evergreen, with your connected AI provider."
+
+Every option is off by default. On the free edition the card is locked and its options are always off.
+
+## Requirements
+
+AI options need two things:
+
+- WordPress 7.0 or later, which includes a built-in AI client.
+- An AI provider connected in WordPress under **Settings → Connectors**.
+
+The **AI provider** row at the top of the card shows the status:
+
+| Pill | Message |
+| --- | --- |
+| **Connected** | "If a refresh fails, the post is still republished unchanged and the reason is logged." |
+| **Not connected** | "No AI provider is connected yet, so posts are republished unchanged." with a **Settings → Connectors** button. |
+| **Not connected** | "AI refresh needs WordPress 7.0 or later with an AI provider connected." |
+
+<Screenshot src="/screenshots/rule-ai.png" caption="The AI refresh & selection card with the AI provider Connected, every refresh option off, Daily AI limit 5, and Pick evergreen posts only off" />
+
+See [AI overview](/docs/ai/overview/) to connect a provider and [Provider and model](/docs/ai/provider-and-model/) to choose which one RevivePress uses.
+
+## AI refresh
+
+These options change the post as it is republished. For example, with **Fresh title** and **"Updated on" note** on, a post called "Best laptops for students" might come back with a refreshed title and a short note at the top saying it was reviewed.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Fresh title** | "Give the post a new, accurate title that keeps its topic and keywords. A post's own alternate titles always take priority." | Off |
+| **Title tone** | "Writing style of the new title." Shown when **Fresh title** is on. Choices: **Clear and neutral**, **Professional**, **Friendly**, **Bold (never clickbait)**. | **Clear and neutral** |
+| **"Updated on" note** | "Add a short note at the top of the post saying it was reviewed and refreshed. An earlier note is replaced, never stacked." | Off |
+| **Fresh excerpt** | "Rewrite the excerpt (used as the description in archives and by many SEO plugins)." | Off |
+| **Outdated facts** | Finds sentences that look out of date (old years, "currently", prices, versions, statistics) and rewrites them. The AI never invents new facts: without review it only applies confident rewrites that drop the time-bound claim. | Off |
+| **Meta description** | Writes a new meta description (up to 155 characters) to your SEO plugin: Yoast SEO, Rank Math, SEOPress or All in One SEO. Without one, the excerpt is used. | Off |
+| **Review before applying** | Republishes the post unchanged and keeps the AI changes for your approval in **RevivePress → AI → Review queue**. When off, changes are applied right away, and the previous values are kept so you can undo them from the editor. | Off |
+| **Daily AI limit** | Most posts this rule refreshes with AI per day, 1 to 100 ("posts per day"). Posts over the limit are still republished, just unchanged. | 5 |
+
+**Outdated facts** and **Meta description** are part of AI Content Refresh Pro. Learn more in [AI refresh](/docs/ai/ai-refresh/) and [AI Content Refresh Pro](/docs/ai/content-refresh-pro/).
+
+<Aside type="tip">
+Turn on **Review before applying** while you get used to the results. Nothing on the post changes until you approve it in the review queue.
+</Aside>
+
+## Evergreen selection
+
+The **Evergreen selection** group changes which posts the rule picks.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Pick evergreen posts only** | Before each run, the AI scores candidates from 0 to 10 for how accurate and useful they still are, and posts below the minimum are skipped (time-bound news, past events, outdated prices or versions). Scores are kept until the post is edited or for 90 days. If the AI is unavailable, posts are picked as usual. | Off |
+| **Minimum score** | "Posts scoring below this are not picked. 6 skips clearly dated posts; raise it to be stricter." 1 to 10 ("out of 10"). | 6 |
+| **Low-scoring posts** | **Skip**: not picked while the score stands (they are scored again once edited). **Exclude**: also turn off automatic republishing for the post, which you can undo in its RevivePress box. | **Skip** |
+| **Daily AI limit** | Most AI scoring requests this rule makes per day, 1 to 100 ("requests per day"). Each request scores up to 10 posts. Past the limit, unscored posts are picked as usual. | 10 |
+
+**Minimum score**, **Low-scoring posts** and the second **Daily AI limit** appear only when **Pick evergreen posts only** is on.
+
+Evergreen scoring runs only during real runs of the rule, not in previews. See [Evergreen selection](/docs/ai/evergreen-selection/) for how scores are worked out.
+
+<Aside type="caution" title="Exclude is a lasting change">
+With **Exclude**, a low-scoring post is opted out of automatic republishing by every rule, not only this one, until you turn it back on in the post's RevivePress box.
+</Aside>
+
+## How the two limits differ
+
+- The **Daily AI limit** under AI refresh counts **posts refreshed** per day.
+- The **Daily AI limit** under Evergreen selection counts **scoring requests** per day, each covering up to 10 posts.
+
+Neither limit stops the rule from republishing. They only control how much AI work it does. Your AI provider usually charges per request, so these limits also keep your AI costs in check.
+
+## Related
+
+- [AI overview](/docs/ai/overview/)
+- [Republish actions](/docs/rules/republish-actions/)
+- [Event Logs](/docs/tools/event-logs/): AI refresh and AI selection events are logged.

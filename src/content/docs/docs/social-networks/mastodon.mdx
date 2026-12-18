@@ -1,0 +1,122 @@
+---
+title: Connect Mastodon
+description: Create an access token on your Mastodon instance and post republished articles as statuses.
+sidebar:
+  label: Mastodon
+  order: 8
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles to your Mastodon account. You create an access token in your Mastodon settings and paste it into RevivePress. There is no login window and no developer website to visit.
+</Aside>
+
+## What you need
+
+- A Mastodon account on a server (instance) with a public `https://` address.
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Instance** | The Mastodon server your account lives on, such as mastodon.social. |
+| **Instance URL** | The web address of that server, such as `https://mastodon.social`. |
+| **Application** | An entry you create in your Mastodon settings so RevivePress can post for you. |
+| **Scopes** | The things the application is allowed to do, such as "write statuses". |
+| **Access token** | A long code that lets RevivePress post without your password. Treat it like a password. |
+| **Status** | A Mastodon post. |
+
+See also [Token](/docs/getting-started/glossary/#token) in the glossary.
+
+## Step 1: Create an access token on Mastodon
+
+RevivePress shows the same steps in **RevivePress → Settings → Social Sharing → Mastodon**, under **How to set up Mastodon**.
+
+<Aside type="caution" title="Mastodon's screens can differ">
+Menus can differ slightly between Mastodon versions and servers. If a menu looks different, look for the closest match, or see the Mastodon documentation: [access tokens](https://docs.joinmastodon.org/client/token/).
+</Aside>
+
+<Steps>
+
+1. Sign in to your Mastodon server in a browser (for example mastodon.social). Its address, such as `https://mastodon.social`, is your **Instance URL**.
+
+2. Open **Preferences** (the gear icon), then **Development**, and click **New application**.
+
+3. Give it a name such as "RevivePress". Leave the redirect URI as it is.
+
+4. Under **Scopes**, untick the broad "read", "write" and "follow" boxes. Tick only:
+   - `write:statuses`
+   - `write:media`
+   - `read:accounts`
+
+   Click **Submit**.
+
+5. Open the application you just created and copy **Your access token**.
+
+</Steps>
+
+## Step 2: Connect your account in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+
+2. Under **Network integrations & feeds**, click **Mastodon** and turn on **Auto-publish to Mastodon**. Click **Save Changes**.
+
+3. Under **Connected accounts**, click **Connect Account**.
+
+4. Enter the **Instance URL** (for example `https://mastodon.social`) and paste the token into **Access token**.
+
+5. Click **Verify & Connect**. RevivePress checks both with your Mastodon server before saving.
+
+</Steps>
+
+RevivePress never shows the access token again after saving. Next, select the account in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+A status on the connected account with your template text and the post link.
+
+- **Link preview:** by default, your Mastodon server builds the preview card from the page's Open Graph tags (hidden lines in your page that name the title and image).
+- **Featured image:** with **Attach featured image** set to **Yes — Attach Featured Image**, the image is uploaded with its alt text instead. Mastodon then shows the image rather than a card. The image must fit your server's upload size limit.
+- **Visibility:** follows the **Visibility** setting (public, unlisted or followers only).
+- **Text limit:** usually 500 characters. RevivePress reads your server's own limit when you connect and trims the text to it. Only the `%post_content%` part is shortened.
+
+## Mastodon settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Visibility** | Who can see the statuses: **Public**, **Unlisted (quiet public)** or **Followers only**. | Public |
+| **Attach featured image** | **No — Link Preview Card** lets your server show its own card. **Yes — Attach Featured Image** uploads the image. | No |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Status template** | The text of the status. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Post types eligible for Mastodon sharing. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **Mastodon campaign parameters** | Tracking labels added to Mastodon links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+A daily check confirms the token still works. If you delete the application or the token, the account is marked **Token expired**.
+
+To reconnect, create a new access token and click **Connect Account** again.
+
+When Mastodon rate-limits a share (asks RevivePress to slow down) and asks to wait an hour or less, RevivePress retries it once automatically. A longer wait is logged as a failed share.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "The access token is invalid" (401) | The application or token was deleted. Create a new token and reconnect. |
+| "This action is outside the authorized scopes" (403) | The `write:statuses` (or `write:media`) scope was not ticked. |
+| "Server address is private" | The **Instance URL** must be a public `https://` address. |
+| "This does not look like a Mastodon access token." | Copy **Your access token** from the application page on your server again. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

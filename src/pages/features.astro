@@ -1,724 +1,444 @@
 ---
 import Base from '../layouts/Base.astro';
+import NetIcon from '../components/NetIcon.astro';
+import { NETWORKS } from '../data/networks';
 import { LINKS } from '../data/site';
 
-type Shot = { src: string; alt: string; w: number; h: number; path: string };
-type Item = { text: string; premium?: boolean; shot?: string };
+type Shot = { src: string; w: number; h: number; alt: string; caption: string };
+type Item = { text: string; premium?: boolean };
 type Area = {
 	id: string;
 	title: string;
 	short: string;
-	intro: string;
-	icon: string;
-	shots: Record<string, Shot>;
+	lede: string;
+	docs: { href: string; label: string };
+	main: Shot;
+	more?: Shot[];
 	items: Item[];
-	docs: string;
+	networks?: boolean;
 };
 
-const shot = (name: string, w: number, h: number, path: string, alt: string): Shot => ({ src: `/screens/${name}.webp`, w, h, path, alt });
+const shot = (src: string, w: number, h: number, caption: string, alt: string): Shot => ({ src, w, h, caption, alt });
 
-// Facts come from the plugin and its documentation. Each item names the
-// screenshot of the screen where it lives; items without one have no
-// screen of their own yet.
+// Facts come from the plugin and its documentation (src/content/docs/docs).
+// Sizes are the real pixel sizes of the files in public/.
 const areas: Area[] = [
 	{
 		id: 'rules',
 		title: 'Republish rules',
 		short: 'Pick posts and bring them back on a schedule.',
-		intro: 'A rule picks posts and republishes them on a schedule. Build one from scratch, start from a template, or describe it in a sentence and let AI draft it.',
-		icon: 'M4 6h16M4 12h10M4 18h6M17 15l3 3-3 3',
-		shots: {
-			schedule: shot('rule-schedule', 1600, 1306, 'Rules › Schedule', 'The Schedule card of a rule: repeats every day, on every weekday, between 5:00 AM and 11:59 PM.'),
-			add: shot('rule-add', 1600, 767, 'Rules › Add Rule', 'The Add Rule screen: start blank, from a template, or build the rule with AI.'),
-			selection: shot('rule-selection', 1600, 2057, 'Rules › Post selection', 'The Post selection card: post types, statuses, taxonomies, authors, pick order, post age and posts per run.'),
-			action: shot('rule-action', 1600, 1183, 'Rules › Republish action', 'The Republish action card: republish the original or a duplicate, the post position and a random delay.'),
-		},
-		items: [
-			{ text: 'Repeat every few minutes, hours, days, weeks or months, on chosen weekdays and inside a daily time window', shot: 'schedule' },
-			{ text: 'Start blank, from a template, or describe the rule and let AI fill it in', shot: 'add' },
-			{ text: 'Pick by post type, category or tag, post age and order; force posts in or out', shot: 'selection' },
-			{ text: 'Bring the post back to the top, or just below your newest post, with a random delay', shot: 'action' },
-			{ text: 'One-time and custom-date schedules, and an end date or run count', premium: true, shot: 'schedule' },
-			{ text: 'Any number of rules, several posts per run and a daily limit', premium: true, shot: 'selection' },
-			{ text: 'Filter by author, post status, featured image or sticky posts', premium: true, shot: 'selection' },
-			{ text: 'Publish a fresh duplicate instead, or republish silently', premium: true, shot: 'action' },
+		lede: 'A rule picks posts and republishes them on a schedule. Build one from scratch, start from a template, or describe it in a sentence and let AI draft it. The builder lists the next runs while you edit.',
+		docs: { href: '/docs/rules/overview/', label: 'How rules work' },
+		main: shot('/screens/rule-builder.png', 1600, 1333, 'The rule builder, with the rule summary and the next runs.', 'The RevivePress rule builder: cards for Schedule, Post selection and Republish action, with a summary of the rule and its upcoming runs.'),
+		more: [
+			shot('/screens/rule-add.webp', 1600, 767, 'Start blank, from a template, or with AI.', 'The Add Rule screen: start with a blank rule, pick a template, or build the rule with AI.'),
+			shot('/screens/rule-schedule.webp', 1600, 1306, 'How often, on which days and between which hours.', 'The Schedule card of a rule: repeats every day, on every weekday, between 5:00 AM and 11:59 PM.'),
+			shot('/screens/rule-selection.webp', 1600, 2057, 'Which posts, in which order, and how many.', 'The Post selection card: post types, statuses, taxonomies, authors, pick order, post age and posts per run.'),
+			shot('/screens/rule-action.webp', 1600, 1183, 'Republish the original or a duplicate.', 'The Republish action card: republish the original or a duplicate, the post position and a random delay.'),
 		],
-		docs: 'rules/overview/',
+		items: [
+			{ text: 'Repeat every few minutes, hours, days, weeks or months, on chosen weekdays and inside a daily time window' },
+			{ text: 'Start blank, from a template, or describe the rule and let AI fill it in' },
+			{ text: 'Pick by post type, category or tag, post age and order; force posts in or out' },
+			{ text: 'Skip unchanged posts: a post comes back again only after someone edited it' },
+			{ text: 'Bring the post back to the top, or just below your newest post, with a random delay' },
+			{ text: 'One-time and custom-date schedules, and an end date or run count', premium: true },
+			{ text: 'Any number of rules, several posts per run and a daily limit', premium: true },
+			{ text: 'Filter by author, post status, featured image or sticky posts', premium: true },
+			{ text: 'Publish a fresh duplicate instead, or republish silently', premium: true },
+		],
+	},
+	{
+		id: 'health',
+		title: 'Content Health',
+		short: 'See what has gone stale, and undo what you did not want.',
+		lede: 'Content Health lists the posts you have not updated in a while, oldest first, and counts how many are Aging, Stale or Very stale. From there you keep a post out of republishing, or undo a republish.',
+		docs: { href: '/docs/tools/content-health/', label: 'How Content Health works' },
+		main: shot('/screens/content-health.webp', 1600, 1327, 'Content Health: the age bands and the stale posts, oldest first.', 'Content Health: three tiles for Aging, Stale and Very stale posts, and the list of stale posts with Exclude and Republish links.'),
+		more: [
+			shot('/screens/content-health-overlap.webp', 1600, 821, 'The Overlap tab: posts that compete for the same search.', 'The Overlap tab of Content Health: pairs of posts with the same focus keyphrase or near-identical titles.'),
+			shot('/screens/undo-republish.webp', 1600, 385, 'Undo puts the old publish date back.', 'The Undo republish dialog in Content Health: the publish date goes back to the previous one, and the post stays published.'),
+		],
+		items: [
+			{ text: 'Stale after 3 months, 6 months or 1 year, with Aging, Stale and Very stale bands' },
+			{ text: 'Exclude a post from every rule, one by one or in bulk' },
+			{ text: 'An Overlap tab finds posts with the same focus keyphrase or near-identical titles' },
+			{ text: 'The post editor shows each post’s health while you write' },
+			{ text: 'Undo a republish from the Posts screen or the Recently republished tab' },
+			{ text: 'Republish stale posts straight from the list', premium: true },
+			{ text: 'Undo also reverts the AI refresh made with the republish', premium: true },
+			{ text: 'A Content health section in the weekly email', premium: true },
+		],
 	},
 	{
 		id: 'single',
 		title: 'Single posts',
 		short: 'Schedule or act on one post from the editor.',
-		intro: 'Schedule one specific post from the editor, or act on it right away from the posts list.',
-		icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',
-		shots: {
-			box: shot('post-metabox', 1600, 1247, 'Post editor › RevivePress', 'The RevivePress box in the post editor with a schedule for this post.'),
-		},
+		lede: 'Schedule one specific post from the editor, or act on it right away from the posts list.',
+		docs: { href: '/docs/single-posts/post-metabox/', label: 'Single posts in the docs' },
+		main: shot('/screens/post-metabox.webp', 1600, 1247, 'The RevivePress box in the post editor.', 'The RevivePress box in the post editor with a republish schedule for this post.'),
 		items: [
-			{ text: 'A schedule for one post: after a wait, on a date, repeating, or on your own dates', premium: true, shot: 'box' },
+			{ text: 'A schedule for one post: after a wait, on a date, repeating, or on your own dates', premium: true },
 			{ text: 'One click to republish, duplicate or share a post', premium: true },
 			{ text: 'Rewrite & Republish: edit a copy while the original stays live, then swap it in', premium: true },
 			{ text: 'Republish tags and columns that show when each post last came back', premium: true },
 		],
-		docs: 'single-posts/post-metabox/',
 	},
 	{
 		id: 'social',
 		title: 'Social sharing',
 		short: 'Post each comeback to 11 networks.',
-		intro: 'Share each republished post to your accounts as it goes live, with a message written for each network.',
-		icon: 'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
-		shots: {
-			networks: shot('social-networks', 1228, 790, 'Settings › Social Sharing', 'The 11 social networks RevivePress can share to, each with its own settings.'),
-		},
+		lede: 'Share each republished post to your accounts as it goes live, with a message written for each network.',
+		docs: { href: '/docs/social/overview/', label: 'Social sharing in the docs' },
+		main: shot('/screens/social-networks.webp', 1228, 790, 'Settings, Social Sharing: one panel per network.', 'The 11 social networks RevivePress can share to, each with its own settings.'),
+		networks: true,
 		items: [
-			{ text: 'Facebook, X, LinkedIn, Threads, Instagram, Pinterest, Tumblr, Mastodon, Bluesky, Telegram and Discord', premium: true, shot: 'networks' },
+			{ text: 'Facebook, X, LinkedIn, Threads, Instagram, Pinterest, Tumblr, Mastodon, Bluesky, Telegram and Discord', premium: true },
 			{ text: 'One template per network with tags for the title, link, excerpt and custom fields', premium: true },
 			{ text: 'AI-written captions in the tone you choose', premium: true },
 			{ text: 'Generated image cards with the post title over its photo', premium: true },
 			{ text: 'An evergreen queue that keeps sharing older posts without republishing them', premium: true },
 			{ text: 'Click tracking per network with campaign parameters', premium: true },
 		],
-		docs: 'social/overview/',
 	},
 	{
 		id: 'ai',
 		title: 'AI',
 		short: 'Write, refresh and plan with your own AI provider.',
-		intro: 'Connect the AI provider you already use in WordPress. RevivePress never stores AI keys, and nothing it suggests changes a post until you allow it.',
-		icon: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z',
-		shots: {
-			writer: shot('ai-writer-box', 1600, 759, 'Post editor › RevivePress AI', 'Write with AI in the editor: title ideas with a tone and focus keyword, and an update note.'),
-			add: shot('rule-add', 1600, 767, 'Rules › Add Rule', 'The Add Rule screen, where Build with AI drafts a rule from a description.'),
-			ruleai: shot('rule-ai', 1600, 2217, 'Rules › AI refresh & selection', 'The AI card of a rule: what to refresh on republish, and evergreen selection.'),
-			refresh: shot('ai-refresh-box', 1600, 759, 'Post editor › Refresh with AI', 'The Refresh with AI tab in the editor: outdated facts, broken links, a new section and the meta description.'),
-			assistant: shot('ai-assistant', 1600, 1091, 'RevivePress › AI › Assistant', 'The RevivePress Assistant chat inside WordPress.'),
-		},
+		lede: 'Connect the AI provider you already use in WordPress. RevivePress never stores AI keys, and nothing it suggests changes a post until you allow it.',
+		docs: { href: '/docs/ai/overview/', label: 'AI in the docs' },
+		main: shot('/screens/ai-refresh-box.webp', 1600, 759, 'Refresh with AI in the post editor.', 'The Refresh with AI tab in the editor: outdated facts, broken links, a new section and the meta description, each to approve.'),
+		more: [
+			shot('/screens/rule-ai.webp', 1600, 2443, 'AI refresh in a rule, with the refresh level.', 'The AI refresh and selection card of a rule: the Refresh level choice (Light, Standard, Deep, Custom) and switches for each part to refresh.'),
+			shot('/screens/ai-writer-box.webp', 1600, 759, 'Write with AI: title ideas and an update note.', 'Write with AI in the editor: title ideas with a tone and focus keyword, and an update note.'),
+			shot('/screens/ai-assistant.webp', 1600, 1091, 'The Assistant, inside WordPress.', 'The RevivePress Assistant chat inside WordPress.'),
+			shot('/screens/ai-usage.webp', 1600, 1281, 'Usage & Costs, with a monthly token limit.', 'The Usage & Costs screen: tokens and estimated cost by feature and model, and the monthly token limit.'),
+		],
 		items: [
-			{ text: 'Write with AI: title ideas and an update note in the editor', shot: 'writer' },
-			{ text: 'Build a rule by describing it in your own words', shot: 'add' },
+			{ text: 'Write with AI: title ideas and an update note in the editor' },
+			{ text: 'Build a rule by describing it in your own words' },
 			{ text: 'MCP access, so AI apps such as Claude and ChatGPT can work with your rules' },
 			{ text: 'If your AI provider fails, the next one you connected steps in' },
-			{ text: 'Refresh on republish: a new title, "Updated on" note, excerpt, facts and meta description, with undo', premium: true, shot: 'ruleai' },
-			{ text: 'Refresh with AI in the editor: finds outdated facts and broken links, proposes fixes you approve', premium: true, shot: 'refresh' },
-			{ text: 'Evergreen selection: the AI scores posts and skips ones that have aged badly', premium: true, shot: 'ruleai' },
-			{ text: 'An Assistant you can chat with inside WordPress', premium: true, shot: 'assistant' },
+			{ text: 'Usage & Costs: tokens and estimated cost by feature, with a monthly token limit' },
+			{ text: 'Refresh on republish: a new title, “Updated on” note, excerpt, facts and meta description, with undo', premium: true },
+			{ text: 'Refresh levels: Light, Standard or Deep, or pick the parts yourself', premium: true },
+			{ text: 'Check facts on the web: dated facts are checked against current sources, with the source shown', premium: true },
+			{ text: 'Refresh with AI in the editor: finds outdated facts and broken links, proposes fixes you approve', premium: true },
+			{ text: 'Evergreen selection: the AI scores posts and skips ones that have aged badly', premium: true },
+			{ text: 'An Assistant you can chat with inside WordPress', premium: true },
 		],
-		docs: 'ai/overview/',
 	},
 	{
 		id: 'results',
 		title: 'Results and search',
 		short: 'See what each republish brought back.',
-		intro: 'See what each republish brought back, and point rules at the posts search engines are already noticing.',
-		icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-		shots: {
-			results: shot('results', 1600, 1733, 'RevivePress › Results', 'The Results screen with views before and after republishing.'),
-			seo: shot('search-seo', 1600, 1452, 'RevivePress › Search & SEO', 'The Search & SEO screen with Google Search Console clicks, impressions and position per post.'),
-		},
-		items: [
-			{ text: 'View counting without cookies, IP addresses or user IDs', premium: true, shot: 'results' },
-			{ text: 'Views before and after each republish, top winners and where visitors came from', premium: true, shot: 'results' },
-			{ text: 'A weekly summary by email', premium: true, shot: 'results' },
-			{ text: 'Google Search Console: clicks, impressions and position per post', premium: true, shot: 'seo' },
-			{ text: 'Rules that pick posts by search position, such as "page 2 of Google"', premium: true, shot: 'seo' },
-			{ text: 'IndexNow: tell Bing and others about a republished post right away', premium: true, shot: 'seo' },
+		lede: 'See what each republish brought back, and point rules at the posts search engines are already noticing.',
+		docs: { href: '/docs/insights/results/', label: 'Results in the docs' },
+		main: shot('/screens/results.webp', 1600, 1733, 'Results: views before and after each republish.', 'The Results screen with views before and after republishing, top posts and where visitors came from.'),
+		more: [
+			shot('/screens/search-seo.webp', 1600, 1452, 'Search & SEO: Search Console data per post.', 'The Search & SEO screen with Google Search Console clicks, impressions and position per post.'),
 		],
-		docs: 'insights/results/',
+		items: [
+			{ text: 'View counting without cookies, IP addresses or user IDs', premium: true },
+			{ text: 'Views before and after each republish, top winners and where visitors came from', premium: true },
+			{ text: 'A weekly summary by email', premium: true },
+			{ text: 'Google Search Console: clicks, impressions and position per post', premium: true },
+			{ text: 'Rules that pick posts by search position, such as “page 2 of Google”', premium: true },
+			{ text: 'Skip top-ranking posts: posts already near the top of Google stay out of a rule', premium: true },
+			{ text: 'IndexNow: tell Bing and others about a republished post right away', premium: true },
+		],
 	},
 	{
 		id: 'tools',
 		title: 'Calendar, logs and more',
 		short: 'Plan ahead and keep a record of every run.',
-		intro: 'Everything planned in one view, a record of everything that happened, and the extras that fit your site.',
-		icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
-		shots: {
-			calendar: shot('calendar', 1600, 1264, 'RevivePress › Calendar', 'The republish calendar showing planned runs for the month.'),
-			logs: shot('event-logs', 1600, 1200, 'RevivePress › Event Logs', 'The Event Logs: every republish, share and email, with filters and CSV export.'),
-			email: shot('settings-notifications', 1600, 1235, 'Settings › Notifications', 'The email notification settings: recipients, post types, subject and message template.'),
-		},
+		lede: 'Everything planned in one view, a record of everything that happened, and the extras that fit your site.',
+		docs: { href: '/docs/tools/calendar/', label: 'The calendar in the docs' },
+		main: shot('/screens/calendar.webp', 1600, 1264, 'The calendar of planned republishes.', 'The republish calendar showing planned runs for the month.'),
+		more: [
+			shot('/screens/event-logs.webp', 1600, 1200, 'Event Logs: every republish, share and email.', 'The Event Logs: every republish, share and email, with filters and CSV export.'),
+			shot('/screens/settings-notifications.webp', 1600, 1235, 'Email notifications to authors and admins.', 'The email notification settings: recipients, post types, subject and message template.'),
+		],
 		items: [
-			{ text: 'A calendar of planned republishes; drag a run to another day', premium: true, shot: 'calendar' },
-			{ text: 'An event log of every republish, share and email', premium: true, shot: 'logs' },
-			{ text: 'Email alerts to the author and admins', premium: true, shot: 'email' },
+			{ text: 'A calendar of planned republishes; drag a run to another day', premium: true },
+			{ text: 'An event log of every republish, share and email', premium: true },
+			{ text: 'Email alerts to the author and admins', premium: true },
 			{ text: 'WooCommerce filters: in stock, on sale or highly rated products', premium: true },
 			{ text: 'LinkBoost: link suggestions from other posts to the one you republished', premium: true },
 			{ text: 'WPML and Polylang: keep translations in step', premium: true },
 		],
-		docs: 'tools/calendar/',
 	},
 ];
 
-// The first screenshot an item points to is shown first.
-const firstShot = (area: Area) => area.items.find((item) => item.shot)?.shot ?? Object.keys(area.shots)[0];
+const allPremium = (area: Area) => area.items.every((item) => item.premium);
 ---
 
-<Base title="Features" description="Everything RevivePress does: republish rules, single-post schedules, sharing to 11 social networks, AI refresh, Results, Search Console, a calendar and more.">
-	<section class="night page-hero feat-hero">
-		<div class="wrap page-hero__inner">
-			<span class="chip chip--dark"><span class="chip__dot" aria-hidden="true"></span>Six areas, one plugin</span>
-			<h1 class="glow-text">Everything it does.</h1>
-			<p class="lede">RevivePress starts with one job, putting your best older posts back in front of readers. Around it sit the tools to share, refresh and measure them.</p>
+<Base title="Features" description="Everything RevivePress does: republish rules, Content Health, single-post schedules, sharing to 11 social networks, AI refresh, Results, Search Console, a calendar and more.">
+	<section class="page-hero" aria-labelledby="page-title">
+		<div class="wrap">
+			<h1 id="page-title">Everything RevivePress does.</h1>
+			<p class="lede">It starts with one job: putting your best older posts back in front of readers. Around it sit the tools to check, refresh, share and measure them. Everything not marked Premium is in the free plugin.</p>
+			<div class="actions">
+				<a class="btn btn--primary" href={LINKS.free}>Get the free plugin</a>
+				<a class="btn btn--ghost" href="/free-vs-premium/">Compare free and Premium</a>
+			</div>
 		</div>
-		<nav class="wrap atlas" aria-label="Feature areas">
-			{areas.map((area) => (
-				<a class="atlas__card" href={`#${area.id}`}>
-					<span class="atlas__icon" aria-hidden="true">
-						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={area.icon} /></svg>
-					</span>
-					<span class="atlas__text">
-						<strong>{area.title}</strong>
-						<span>{area.short}</span>
-					</span>
-					<span class="atlas__count">{area.items.length} features</span>
-				</a>
-			))}
-		</nav>
 	</section>
 
-	<nav class="subnav" aria-label="Jump to an area" data-subnav>
-		<div class="wrap subnav__row">
-			{areas.map((area) => <a href={`#${area.id}`} data-for={area.id}>{area.title}</a>)}
+	<section class="hero-follow">
+		<div class="wrap">
+			<nav aria-label="Feature areas">
+				<ul class="toc">
+					{areas.map((area) => (
+						<li>
+							<a href={`#${area.id}`}>{area.title}</a>
+							<p class="muted">{area.short}</p>
+						</li>
+					))}
+				</ul>
+			</nav>
 		</div>
-	</nav>
+	</section>
 
-	{areas.map((area, i) => {
-		const allPremium = area.items.every((item) => item.premium);
-		const start = firstShot(area);
-		const interactive = Object.keys(area.shots).length > 1;
-		return (
-			<section class:list={['section area', { 'section--paper': i % 2 === 1 }]} id={area.id} aria-labelledby={`${area.id}-title`}>
-				<div class="wrap">
-					<header class="area__head reveal">
-						<span class="area__icon" aria-hidden="true">
-							<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={area.icon} /></svg>
-						</span>
-						<div class="area__titles">
-							<h2 id={`${area.id}-title`}>{area.title}</h2>
-							<p class="lede">{area.intro}</p>
-						</div>
-						<div class="area__meta">
-							{allPremium ? <span class="chip">Premium</span> : <span class="chip chip--free">Free + Premium</span>}
-							<a class="more" href={`${LINKS.docs}${area.docs}`}>Read the guide</a>
-						</div>
-					</header>
+	{areas.map((area, i) => (
+		<section class:list={['section area', { 'section--tint': i % 2 === 0 }]} id={area.id} aria-labelledby={`${area.id}-title`}>
+			<div class="wrap">
+				<div class="intro intro--split">
+					<div class="area__title">
+						{allPremium(area) && <span class="pill pill--premium">Premium</span>}
+						<h2 id={`${area.id}-title`}>{area.title}</h2>
+					</div>
+					<div class="area__lede">
+						<p class="lede">{area.lede}</p>
+						<p><a href={area.docs.href}>{area.docs.label}</a></p>
+					</div>
+				</div>
 
-					<div class="explorer" data-explorer>
-						<ul class="feats" role="list">
+				<div class:list={['split', { 'split--flip': i % 2 === 1 }]}>
+					<div class="split__copy">
+						<ul class="flist">
 							{area.items.map((item) => (
 								<li>
-									{interactive && item.shot ? (
-										<button type="button" class="feat" data-shot={item.shot} aria-pressed={item.shot === start && item === area.items.find((it) => it.shot === start) ? 'true' : 'false'} aria-controls={`${area.id}-window`}>
-											<span class:list={['feat__mark', { 'feat__mark--free': !item.premium }]} aria-hidden="true"></span>
-											<span class="feat__text">
-												{item.text}
-												{item.premium && !allPremium && <span class="pill">Premium</span>}
-											</span>
-											<span class="feat__go" aria-hidden="true"></span>
-										</button>
-									) : (
-										<div class="feat feat--static">
-											<span class:list={['feat__mark', { 'feat__mark--free': !item.premium }]} aria-hidden="true"></span>
-											<span class="feat__text">
-												{item.text}
-												{item.premium && !allPremium && <span class="pill">Premium</span>}
-											</span>
-										</div>
+									<span>{item.text}</span>
+									{!allPremium(area) && (
+										<span class:list={['pill', item.premium ? 'pill--premium' : 'pill--brand']}>{item.premium ? 'Premium' : 'Free'}</span>
 									)}
 								</li>
 							))}
 						</ul>
-
-						<figure class="window" id={`${area.id}-window`}>
-							<div class="window__bar" aria-hidden="true">
-								<span class="window__dots"><i></i><i></i><i></i></span>
-								<span class="window__path" data-path>{area.shots[start].path}</span>
-							</div>
-							<div class="window__view">
-								{Object.entries(area.shots).map(([key, s]) => (
-									<img
-										src={s.src}
-										alt={s.alt}
-										width={s.w}
-										height={s.h}
-										loading={i === 0 && key === start ? 'eager' : 'lazy'}
-										decoding="async"
-										data-key={key}
-										data-path={s.path}
-										class:list={{ 'is-on': key === start }}
-										hidden={key !== start}
-									/>
+						{area.networks && (
+							<ul class="nets" aria-label="Networks RevivePress shares to">
+								{NETWORKS.map((n) => (
+									<li><NetIcon id={n.id} size={18} /><span>{n.name}</span></li>
 								))}
-							</div>
-						</figure>
+							</ul>
+						)}
 					</div>
+					<figure class="shot">
+						<div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+						<img src={area.main.src} alt={area.main.alt} width={area.main.w} height={area.main.h} loading="lazy" decoding="async" />
+						<figcaption>{area.main.caption}</figcaption>
+					</figure>
 				</div>
-			</section>
-		);
-	})}
 
-	<section class="section cta-wrap" aria-labelledby="cta-title">
-		<div class="wrap">
-			<div class="cta">
+				{area.more && (
+					<ul class:list={['shots', { 'shots--wide': area.more.length < 3 }]} aria-label={`More ${area.title} screens`}>
+						{area.more.map((s) => (
+							<li>
+								<figure class="shot shot--thumb">
+									<div class="thumb">
+										<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
+									</div>
+									<figcaption>{s.caption}</figcaption>
+								</figure>
+							</li>
+						))}
+					</ul>
+				)}
+			</div>
+		</section>
+	))}
+
+	<section class="wrap closer-wrap" aria-labelledby="cta-title">
+		<div class="closer">
+			<div>
 				<h2 id="cta-title">Start free. Upgrade when you need more.</h2>
-				<p class="lede">The free plugin covers one rule. Premium unlocks everything on this page.</p>
-				<div class="actions">
-					<a class="btn btn--light btn--lg" href={LINKS.free}>Get the free plugin</a>
-					<a class="btn btn--glass btn--lg" href="/pricing/">See Premium plans</a>
-				</div>
+				<p>The free plugin gives you a republish rule, Content Health, Undo and Write with AI. Try every Premium feature for 7 days; the trial needs no credit card.</p>
+			</div>
+			<div class="actions">
+				<a class="btn btn--light" href={LINKS.free}>Get the free plugin</a>
+				<a class="btn btn--line-light" href="/pricing/">See Premium plans</a>
 			</div>
 		</div>
 	</section>
 </Base>
 
-<script>
-	// Feature explorer: each feature shows the screen where it lives.
-	document.querySelectorAll<HTMLElement>('[data-explorer]').forEach((explorer) => {
-		const buttons = [...explorer.querySelectorAll<HTMLButtonElement>('button[data-shot]')];
-		const images = [...explorer.querySelectorAll<HTMLImageElement>('.window__view img')];
-		const path = explorer.querySelector<HTMLElement>('[data-path]');
-		const view = explorer.querySelector<HTMLElement>('.window__view');
-
-		const show = (button: HTMLButtonElement) => {
-			const key = button.dataset.shot;
-			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-
-			const next = images.find((img) => img.dataset.key === key);
-			const current = images.find((img) => img.classList.contains('is-on'));
-			if (path && next) path.textContent = next.dataset.path ?? '';
-			if (!next || next === current) return;
-
-			next.hidden = false;
-			// Next frame, so the fade runs from the hidden state.
-			requestAnimationFrame(() => {
-				current?.classList.remove('is-on');
-				next.classList.add('is-on');
-				view?.scrollTo({ top: 0 });
-			});
-			if (current) {
-				window.setTimeout(() => {
-					if (!current.classList.contains('is-on')) current.hidden = true;
-				}, 350);
-			}
-		};
-
-		buttons.forEach((button) => button.addEventListener('click', () => show(button)));
-	});
-
-	// Highlight the area in view in the sticky bar.
-	const links = new Map<string, HTMLAnchorElement>();
-	document.querySelectorAll<HTMLAnchorElement>('[data-subnav] a').forEach((a) => links.set(a.dataset.for!, a));
-	if ('IntersectionObserver' in window) {
-		const spy = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					if (!entry.isIntersecting) return;
-					links.forEach((a) => a.removeAttribute('aria-current'));
-					const link = links.get(entry.target.id);
-					if (link) {
-						link.setAttribute('aria-current', 'true');
-						link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-					}
-				});
-			},
-			{ rootMargin: '-45% 0px -50% 0px' }
-		);
-		links.forEach((_, id) => {
-			const el = document.getElementById(id);
-			if (el) spy.observe(el);
-		});
-	}
-</script>
-
 <style>
-	/* ---------------- Hero: the six areas as a map ---------------- */
-	.feat-hero {
-		padding-bottom: clamp(3.5rem, 2.5rem + 4vw, 5.5rem);
-	}
-
-	.atlas {
-		position: relative;
+	/* Contents: the areas as a ruled list, not cards. */
+	.toc {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.9rem;
-		margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: 0 2rem;
+		margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--line-2);
 	}
 
-	.atlas__card {
+	.toc li {
 		display: grid;
-		grid-template-columns: auto 1fr;
-		grid-template-rows: 1fr auto;
-		gap: 0.3rem 1rem;
-		padding: 1.25rem 1.3rem;
-		border: 1px solid rgb(255 255 255 / 0.12);
-		border-radius: var(--radius-m);
-		background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
-		color: var(--on-dark);
-		text-decoration: none;
-		transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.25s var(--ease-out);
-	}
-
-	.atlas__card:hover {
-		border-color: rgb(103 211 255 / 0.45);
-		background-color: rgb(255 255 255 / 0.06);
-		transform: translateY(-3px);
-	}
-
-	.atlas__card:focus-visible {
-		outline: 2.5px solid var(--cyan);
-		outline-offset: 3px;
-	}
-
-	.atlas__icon {
-		grid-row: span 2;
-		display: grid;
-		place-items: center;
-		width: 2.8rem;
-		height: 2.8rem;
-		border-radius: 12px;
-		background: linear-gradient(160deg, var(--sky), var(--blue));
-		color: #fff;
-		box-shadow: 0 10px 24px -10px rgb(61 139 255 / 0.8);
-	}
-
-	.atlas__text {
-		display: grid;
-		gap: 0.2rem;
-		min-width: 0;
-	}
-
-	.atlas__text strong {
-		color: #fff;
-		font-size: 1.1rem;
-		font-weight: 600;
-	}
-
-	.atlas__text span {
-		font-size: 0.95rem;
-		line-height: 1.4;
-	}
-
-	.atlas__count {
-		color: var(--cyan);
-		font-size: 0.85rem;
-		font-weight: 500;
-	}
-
-	/* ---------------- Sticky jump bar ---------------- */
-	.subnav {
-		position: sticky;
-		top: 4.75rem;
-		z-index: 40;
+		align-content: start;
+		gap: 0.25rem;
+		padding: 1.1rem 0 1.25rem;
 		border-bottom: 1px solid var(--line);
-		/* Solid, not frosted: a blur on a sticky bar is redrawn on every
-		   scroll frame and flickers. */
-		background: rgb(255 255 255 / 0.97);
 	}
 
-	.subnav__row {
-		display: flex;
-		gap: 0.3rem;
-		padding-block: 0.6rem;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-
-	.subnav__row::-webkit-scrollbar {
-		display: none;
-	}
-
-	.subnav a {
-		flex: none;
-		padding: 0.45rem 0.95rem;
-		border-radius: 999px;
-		color: var(--ink-2);
-		font-size: 0.98rem;
-		font-weight: 500;
-		text-decoration: none;
-		transition: background-color 0.2s ease, color 0.2s ease;
-	}
-
-	.subnav a:hover {
-		background: var(--paper);
-		color: var(--ink);
-	}
-
-	.subnav a[aria-current] {
-		background: var(--night);
-		color: #fff;
-	}
-
-	/* ---------------- Area ---------------- */
-	.area {
-		scroll-margin-top: 8rem;
-	}
-
-	.area__head {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		align-items: start;
-		gap: 1.25rem 1.5rem;
-		margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
-	}
-
-	.area__icon {
-		display: grid;
-		place-items: center;
-		width: 3.4rem;
-		height: 3.4rem;
-		border-radius: 16px;
-		background: var(--night);
-		color: var(--cyan);
-		box-shadow: 0 14px 30px -14px rgb(5 13 31 / 0.7);
-	}
-
-	.area__titles {
-		display: grid;
-		gap: 0.6rem;
-		max-width: 46rem;
-	}
-
-	.area__meta {
-		display: grid;
-		justify-items: end;
-		gap: 0.7rem;
-		padding-top: 0.4rem;
-	}
-
-	.chip--free {
-		background: var(--green-soft);
-		color: var(--mint-deep);
-	}
-
-	.more {
+	.toc a {
+		justify-self: start;
+		font-size: 1.125rem;
 		font-weight: 600;
-		white-space: nowrap;
+		text-decoration: none;
 	}
 
-	/* ---------------- Explorer: features on the left, the screen on the right ---------------- */
-	.explorer {
+	.toc a:hover {
+		text-decoration: underline;
+	}
+
+	.toc p {
+		font-size: 0.95rem;
+	}
+
+	/* Area */
+	.area__title {
 		display: grid;
-		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-		gap: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+		justify-items: start;
+		gap: 0.9rem;
+	}
+
+	.area__lede {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.area__lede a {
+		font-weight: 560;
+	}
+
+	.split {
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
 		align-items: start;
+		gap: clamp(2rem, 5vw, 4.5rem);
 	}
 
-	.feats {
+	.split--flip .split__copy {
+		order: 2;
+	}
+
+	.split__copy {
 		display: grid;
-		gap: 0.35rem;
+		gap: 1.75rem;
+	}
+
+	/* The feature list: ruled rows, with Free or Premium at the end. */
+	.flist {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--line-2);
+	}
+
+	.flist li {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+		padding: 0.8rem 0;
+		border-bottom: 1px solid var(--line);
+		color: var(--ink-2);
+		line-height: 1.5;
+	}
+
+	.flist .pill {
+		flex: none;
+	}
+
+	.nets {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+		gap: 0.5rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.feat {
-		position: relative;
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		align-items: start;
-		gap: 0.85rem;
-		width: 100%;
-		padding: 0.85rem 1rem;
-		border: 1px solid transparent;
-		border-radius: var(--radius-m);
-		background: transparent;
-		color: var(--ink-2);
-		font: inherit;
-		font-size: 1.02rem;
-		line-height: 1.45;
-		text-align: left;
-	}
-
-	button.feat {
-		cursor: pointer;
-		transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-	}
-
-	button.feat:hover {
-		border-color: var(--line);
-		background: rgb(255 255 255 / 0.7);
-		color: var(--ink);
-	}
-
-	button.feat:focus-visible {
-		outline: 2.5px solid var(--sky);
-		outline-offset: 2px;
-	}
-
-	/* The feature on screen: a white card with a blue edge, not colour alone. */
-	button.feat[aria-pressed='true'] {
-		border-color: var(--line);
-		background: #fff;
-		color: var(--ink);
-		box-shadow: 0 14px 30px -20px rgb(11 23 48 / 0.45), inset 3px 0 0 var(--blue);
-	}
-
-	.feat__mark {
-		width: 1.4rem;
-		height: 1.4rem;
-		margin-top: 0.05rem;
-		border-radius: 50%;
-		background: var(--blue-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23005ae0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5'/%3E%3C/svg%3E") center / 0.85rem no-repeat;
-	}
-
-	.feat__mark--free {
-		background-color: var(--green-soft);
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23109868' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5'/%3E%3C/svg%3E");
-	}
-
-	.feat__go {
-		width: 1.1rem;
-		height: 1.4rem;
-		opacity: 0;
-		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23005ae0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5L10.5 8 6 12.5'/%3E%3C/svg%3E") center / 0.9rem no-repeat;
-		transition: opacity 0.2s ease, transform 0.25s var(--ease-out);
-	}
-
-	button.feat:hover .feat__go,
-	button.feat[aria-pressed='true'] .feat__go {
-		opacity: 1;
-		transform: translateX(2px);
-	}
-
-	.pill {
-		display: inline-block;
-		margin-left: 0.4rem;
-		padding: 0.05rem 0.55rem;
-		border-radius: 999px;
-		background: var(--blue-soft);
-		color: var(--blue-deep);
-		font-size: 0.78rem;
-		font-weight: 600;
-		vertical-align: 0.1em;
-	}
-
-	/* The screen, in a quiet browser frame. */
-	.window {
-		position: sticky;
-		top: 9rem;
-		margin: 0;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-l);
-		background: #fff;
-		box-shadow: var(--shadow-screen);
-	}
-
-	.window__bar {
+	.nets li {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		padding: 0.75rem 1.1rem;
-		border-bottom: 1px solid var(--line);
-		background: var(--paper);
+		gap: 0.5rem;
+		padding: 0.5rem 0.65rem;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: var(--surface);
+		font-size: 0.925rem;
+		font-weight: 520;
 	}
 
-	.window__dots {
-		display: flex;
-		gap: 0.4rem;
+	/* More screens of the same area, cropped from the top. */
+	.shots {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: 1.25rem;
+		margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+		padding: 0;
+		list-style: none;
 	}
 
-	.window__dots i {
-		width: 0.65rem;
-		height: 0.65rem;
-		border-radius: 50%;
-		background: #cdd7e6;
+	.shots--wide {
+		grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
 	}
 
-	.window__path {
+	.shot--thumb {
+		height: 100%;
+		box-shadow: var(--shadow);
+	}
+
+	.thumb {
+		aspect-ratio: 16 / 10;
 		overflow: hidden;
-		color: var(--ink-3);
-		font-size: 0.9rem;
-		font-weight: 500;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		background: var(--paper-2);
 	}
 
-	.window__view {
-		position: relative;
-		aspect-ratio: 16 / 12;
-		overflow: hidden;
-		background: #f0f2f5;
-	}
-
-	/* Long screens fade out at the bottom edge of the frame. */
-	.window__view::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 0;
-		height: 4.5rem;
-		background: linear-gradient(180deg, transparent, rgb(240 242 245 / 0.95));
-		pointer-events: none;
-	}
-
-	.window__view img {
-		position: absolute;
-		inset: 0 0 auto;
+	.thumb img {
 		width: 100%;
-		height: auto;
-		opacity: 0;
-		transform: translateY(6px);
-		transition: opacity 0.3s ease, transform 0.35s var(--ease-out);
+		height: 100%;
+		object-fit: cover;
+		object-position: top left;
 	}
 
-	.window__view img.is-on {
-		opacity: 1;
-		transform: none;
+	.closer-wrap {
+		margin-top: var(--section);
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.window__view img {
-			transform: none;
-			transition: none;
-		}
-	}
-
-	/* ---------------- Responsive ---------------- */
-	@media (max-width: 1020px) {
-		.atlas {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-
-	@media (max-width: 960px) {
-		.explorer {
+	@media (max-width: 900px) {
+		.split {
 			grid-template-columns: 1fr;
 		}
 
-		/* The screen goes first and stays in view while the list scrolls under it. */
-		.window {
-			order: -1;
-			top: 8.2rem;
-			z-index: 5;
-		}
-
-		.window__view {
-			aspect-ratio: 16 / 10;
+		.split--flip .split__copy {
+			order: 0;
 		}
 	}
 
-	@media (max-width: 720px) {
-		.area__head {
-			grid-template-columns: auto minmax(0, 1fr);
+	@media (max-width: 480px) {
+		.flist li {
+			flex-direction: column;
+			gap: 0.4rem;
 		}
 
-		.area__meta {
-			grid-column: 1 / -1;
-			grid-auto-flow: column;
-			justify-content: start;
-			align-items: center;
-			padding-top: 0;
-		}
-	}
-
-	@media (max-width: 560px) {
-		.atlas {
+		.shots,
+		.shots--wide {
 			grid-template-columns: 1fr;
-		}
-
-		.area__icon {
-			width: 2.8rem;
-			height: 2.8rem;
 		}
 	}
 </style>

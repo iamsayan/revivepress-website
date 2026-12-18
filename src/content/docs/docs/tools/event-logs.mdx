@@ -1,0 +1,143 @@
+---
+title: Event Logs
+description: Review every republish, share, email and AI change RevivePress made, filter and search the log, export it as CSV, delete entries and set automatic pruning.
+sidebar:
+  order: 4
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+The Event Logs are a diary of everything RevivePress did: each republish, copy, social share, email and AI change, and whether it worked. Look here when you want to check that a rule ran, or find out why something did not happen.
+</Aside>
+
+The Event Logs screen records what RevivePress did on your site: every republish, duplicate, share, email and AI change, with its result. Use it to:
+
+- confirm that a rule ran,
+- find out why a post was not republished,
+- check which social shares failed.
+
+Go to **RevivePress → Event Logs**. By default, only administrators can open it. (Technically, it needs the RevivePress manage capability, `manage_options` by default.)
+
+<Screenshot src="/screenshots/event-logs.png" caption="RevivePress → Event Logs: the search box, the filter card with Export CSV, and a list of successful Republish Post, Queued by Rule, Email Sent and Weekly Report entries" />
+
+## Turn logging on or off
+
+Logging is on by default. The settings are in **RevivePress → Settings**, **System & Diagnostics** tab, **Event logging & audit trail** card:
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable event logging** | Stores a log entry for each event. When off, nothing new is recorded. | On |
+| **Automatic log pruning & retention** | Deletes entries older than the chosen age, once a day: **3 Days**, **7 Days**, **15 Days**, **30 Days**, **45 Days**, **60 Days**, **90 Days** or **Unlimited (Never Delete)**. | Unlimited (Never Delete) |
+
+See [System & Diagnostics settings](/docs/settings/system-and-diagnostics/).
+
+<Aside type="note">
+The [Content Calendar](/docs/tools/calendar/) and the [weekly report](/docs/insights/weekly-report/) read past events from this log. If you turn logging off or delete old entries, they have less history to show.
+</Aside>
+
+## The log list
+
+Entries are listed newest first, 20 per page.
+
+| Column | What it shows |
+| --- | --- |
+| **Timestamp** | When the event happened, in the site timezone. |
+| **Level** | How the event went (see below). |
+| **Event** | What happened (see below). |
+| **Post** | The post the event is about, with its post type. A deleted post shows its ID with **deleted**. |
+| **Provider** | The social network, for share events. |
+| **Message** | A short summary. Click it to see the full message and any technical details. |
+
+### Levels
+
+| Level | Meaning |
+| --- | --- |
+| **Error** | The action failed. |
+| **Warning** | Something needs attention. |
+| **Success** | The action worked. |
+| **Info** | For information. |
+| **Debug** | Extra detail for troubleshooting. |
+
+Most entries are **Success** or **Error**.
+
+### Events
+
+| Event | What it records |
+| --- | --- |
+| **Republish Post** | A post was republished. |
+| **Duplicate Post** | A post was duplicated. The message links to the new post. |
+| **Scheduled Post** | A [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/) copy replaced its original. |
+| **Email Sent** | A [notification email](/docs/tools/notifications/) was sent, with the recipients. |
+| **Cache Cleared** | RevivePress cleared the [cache](/docs/getting-started/glossary/#cache) (saved copies of your pages) so visitors see the new date. |
+| **Queued by Rule** | A rule picked the post and scheduled its republish. |
+| **Queued by Post Schedule** | The post's per-post schedule was set. The message shows the date ("Single Scheduled at:"). |
+| **Social Share** | A post was shared to a social network. The **Provider** column names the network. |
+| **Retrying Publish** | A retry of a failed run. |
+| **AI Refresh** | [AI refresh](/docs/ai/ai-refresh/) changed a post. |
+| **AI Selection** | [AI evergreen selection](/docs/ai/evergreen-selection/) scored or skipped a post. |
+| **IndexNow** | A URL was submitted to [IndexNow](/docs/insights/indexnow/). |
+| **Search Console** | A rule's [Search Console targeting](/docs/insights/search-targeting/) had no recent data for a run. The message says whether the rule fell back to its normal ordering or picked no posts. |
+| **Weekly Report** | The [weekly report](/docs/insights/weekly-report/) email was sent. |
+| **Legacy Event** | An entry imported from an older RevivePress version. |
+
+## Filter the log
+
+The filter card above the list has:
+
+| Filter | What it does | Default |
+| --- | --- | --- |
+| **Level** | Shows one level only. | All Levels |
+| **Event** | Shows one event type only. | All Events |
+| **Provider** | Shows one social network only (Facebook, X (Twitter), Pinterest, Tumblr, LinkedIn, Threads, Instagram, Mastodon, Bluesky, Telegram, Discord). | All Providers |
+| **From** | First day to include, in the site timezone. | Empty |
+| **To** | Last day to include, in the site timezone. | Empty |
+
+Click **Filter** to apply. **Clear filters** appears while any filter is active and resets them all.
+
+## Search
+
+The search box at the top of the screen (it says **Message or post ID…**) searches the message text. A number also matches the post ID, so you can type a post ID to see all its entries. Click **Search Logs** to run it. The search keeps the active filters.
+
+For example, to see everything that happened to the post with ID 42, type `42` and click **Search Logs**.
+
+## Export to CSV
+
+Click **Export CSV** in the filter card to download the entries that match the current filters and search. A CSV file opens in any spreadsheet app, such as Excel or Google Sheets. The file is named `revivepress-event-logs-` followed by the date and time.
+
+The CSV has these columns: `id`, `timestamp_local`, `timestamp_gmt`, `level`, `event`, `provider`, `post_id`, `post_type`, `rule_id`, `user_id`, `message`, `context`.
+
+Cells that start with `=`, `+`, `-` or `@` get an apostrophe in front, so spreadsheet apps do not treat them as formulas.
+
+## Delete entries
+
+- **One entry**: click **Delete** under its message.
+- **Several entries**: tick them, choose **Delete** in the **Bulk actions** menu and click **Apply**.
+
+A notice confirms how many entries were deleted. Deleting is permanent.
+
+<Aside type="caution">
+Deleted log entries cannot be restored. Export the log first if you may need it later.
+</Aside>
+
+## Automatic cleanup
+
+When **Automatic log pruning & retention** is set to a number of days, a daily background task deletes older entries. Each run deletes up to 25,000 entries. A larger backlog is finished over the following days. For example, with **30 Days**, an entry from 1 March is deleted around 31 March.
+
+## Privacy and security
+
+Log details never store secrets: values whose names look like tokens, secrets, passwords, API keys or authorization data are replaced with `[redacted]`.
+
+## Technical details
+
+- The daily cleanup is the Action Scheduler task `revivepress/logs/cleanup`.
+- `revivepress/logs/enabled` filters whether an entry is recorded.
+- `revivepress/log` is the action that records an entry.
+
+See [Hooks](/docs/developers/hooks/).

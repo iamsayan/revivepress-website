@@ -1,0 +1,92 @@
+---
+title: Capabilities
+description: Which WordPress capabilities RevivePress checks, and how to let other roles manage it.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+RevivePress does not add its own capabilities or roles. It checks standard WordPress capabilities, and most of its admin screens use one capability that you can change with a filter: `revivepress/manage_options_capability`.
+
+## The management capability
+
+`revivepress/manage_options_capability` returns the capability needed to manage RevivePress. The default is `manage_options`, which only administrators have.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `$capability` | string | Capability to check. Default `manage_options`. |
+
+**Returns:** string, the capability.
+
+It controls:
+
+- the **RevivePress** menu, the **Republish Rules** screen and the rule builder,
+- **RevivePress → Settings** (viewing it and saving it),
+- **Scheduled Tasks**, **Event Logs** (Premium), **Results** (Premium), **Calendar** (Premium) and **Republish Tags** (Premium),
+- the **RevivePress → AI** screen, the AI settings, Build with AI, the Assistant and the MCP admin tools,
+- reading a rule's schedule over REST and previewing schedules,
+- seeing LinkBoost suggestions for posts the user cannot edit.
+
+### Example: let editors manage RevivePress
+
+```php
+add_filter( 'revivepress/manage_options_capability', function () {
+	return 'edit_others_posts';
+} );
+```
+
+Add the code to a small site-specific plugin or a must-use plugin. Return a capability that exists; a capability no user has hides the screens from everyone.
+
+<Aside type="caution" title="Think about what the role can change">
+Users with the capability can change every option on the Settings screen, create and run rules, and use the AI Assistant. Only grant it to roles you trust with all republishing on the site.
+</Aside>
+
+## What still needs administrator rights
+
+Some areas check `manage_options` directly and ignore the filter, because they handle credentials or destructive tools:
+
+| Area | Capability |
+| --- | --- |
+| **RevivePress → Search & SEO** (Google Search Console connection, IndexNow) | `manage_options` |
+| Connecting, editing and removing social accounts, and the social re-share queue (REST `social/*` routes) | `manage_options` |
+| Database tools (`toolsAction` REST route) | `manage_options` |
+| Plugin data update routines | `manage_options` |
+
+So with the example above, an editor can open the Settings screen but cannot connect a social account or Google Search Console.
+
+## Per-post capabilities
+
+Actions on a single post use the post's own WordPress capabilities:
+
+| Action | Checks |
+| --- | --- |
+| RevivePress metabox in the editor (Premium) | `publish_posts`, the metabox setting and its **Allowed user roles** |
+| Saving a post's republish schedule (REST) | `edit_post` on the post |
+| One-click actions (Premium): Republish, duplicate, Rewrite & Republish | `edit_post` on the post (`publish_posts` for the editor action box) and the **Allowed user roles** of the one-click actions |
+| Share now (Premium) | `edit_posts`, then `edit_post` on the post |
+| Write with AI, Refresh with AI | `edit_post` on the post, a post type in **Show on these post types** and a role in **Who can use it** (RevivePress → AI → In the Editor; empty = every role) |
+| LinkBoost suggestions (Premium) | `edit_post` on the post, or the management capability; adding a link also needs `edit_post` on the source post |
+| Taxonomy term search in rule and metabox fields | `edit_posts` |
+
+## Role settings (Premium)
+
+Two features have their own role lists on **RevivePress → Settings**:
+
+| Card | Setting | Default |
+| --- | --- | --- |
+| **Post editor metabox** | **Allowed user roles**: roles that see the RevivePress metabox. | Administrator |
+| **One-click quick actions** | **Allowed user roles**: roles that can run one-click actions. | Administrator |
+
+These lists are checked in addition to the WordPress capabilities above. A user needs both. See [Editor and actions](/docs/settings/editor-and-actions/).
+
+## Legacy capabilities cleanup
+
+Before 2.0, RevivePress registered two post types, `republish_rule` and `republish_log`, and gave administrators their capabilities (such as `edit_republish_rules`). Version 2.0 replaced them with database tables, so the capabilities are no longer used.
+
+The Premium `Capabilities` class removes these leftover capabilities from the Administrator role:
+
+- once after updating (tracked with the `wpar_caps_version` option),
+- on every plugin activation and deactivation.
+
+Uninstalling with **Erase all plugin data on uninstall** on also removes them from every role. See [Data reference](/docs/developers/data-reference/#uninstall).

@@ -1,0 +1,284 @@
+---
+title: AI apps (MCP)
+description: Connect Claude, ChatGPT, Cursor, VS Code or another AI app to RevivePress through the built-in MCP server, with OAuth or an application password.
+sidebar:
+  order: 9
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+Connect an AI app you already use, such as Claude or ChatGPT, to your site. You can then ask it about your republishing in plain words, for example "Which posts will RevivePress republish next?". By default the app can only look; it can change things only if you allow it. This is part of the free edition.
+</Aside>
+
+## What this lets you do
+
+Once an AI app is connected, you can ask it questions like:
+
+- "Which posts will RevivePress republish next?"
+- "Find 5 posts that have not been updated in a year."
+- "Why didn't my rule run yesterday?"
+- "Is anything wrong with my republishing setup?"
+
+If you allow changes, you can also ask it to create or change rules, schedule or cancel a post's republish, or republish a post now.
+
+The AI app brings its own AI. You do **not** need an AI provider connected in WordPress for this.
+
+### Words on this page
+
+- **MCP** (Model Context Protocol): a common "plug" that lets AI apps talk to other software, like your site. RevivePress has an MCP server built in. See the [glossary](/docs/getting-started/glossary/#mcp).
+- **Server URL**: the web address of your site's MCP server. You paste it into the AI app.
+- **OAuth**: a way to sign in where the app sends you to WordPress, you click **Approve**, and no password is copied anywhere. Claude and ChatGPT use it.
+- **Application password**: a separate password WordPress creates for one app. It lets the app act as you without knowing your real password, and you can revoke it any time. Claude Code, Cursor and VS Code use it.
+
+## What you need first
+
+- WordPress 6.9 or later. The AI client from WordPress 7.0 is not needed, except for the AI writing tools (`suggest-titles`, `suggest-update-note`, `suggest-social-captions`), which only appear when a provider is connected.
+- For web apps such as Claude.ai and ChatGPT: your site must be public and use HTTPS (the padlock in the browser). These apps connect from the internet, so they cannot reach a site that runs only on your computer. Apps on your own computer can.
+- For application passwords: WordPress only offers them on sites served over HTTPS (or local development sites), unless a plugin turned them off.
+- Your site's REST API must be reachable, and the web server must pass the `Authorization` header to WordPress. You don't need to check this by hand: the [connection check](#connection-health) tests it.
+- For OAuth: "pretty permalinks" work best, which means any setting other than **Plain** under **Settings → Permalinks**.
+
+## Turn on the MCP server
+
+<Steps>
+
+1. Go to **RevivePress → AI** and select **AI Apps (MCP)**.
+2. In the **MCP server** card, turn on **Enable the MCP server**.
+3. Decide whether apps may change things (see [Allow changes](#allow-changes)). If you are not sure, leave it off.
+4. Click **Save Changes** in the save bar.
+
+</Steps>
+
+<Screenshot src="/screenshots/ai-apps.png" caption="RevivePress → AI → AI Apps (MCP): the MCP server switched on with changes not allowed, the Server URL with a Copy button, the Claude setup steps, Connected AI apps and Connection health" />
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable the MCP server** | AI apps can connect only while this is on. Each app signs in as a WordPress user and can never do more than that user. | Off |
+| **Allow AI apps to make changes** | Off: apps can only read rules, schedules and posts. On: apps may also create and edit rules, schedule, cancel and republish posts. Shown when the server is on. | Off |
+| **Server URL** | The address to paste into the AI app, with a **Copy** button. Shown when the server is on. | |
+
+While the server is off, AI apps cannot connect, the approval page shows **MCP is turned off**, and the top of the page shows **MCP off**. The setup steps, connected apps and connection check appear once you turn it on.
+
+Always copy the **Server URL** from this screen. It has this form, with your own site address:
+
+```text
+https://example.com/wp-json/revivepress/v1/mcp
+```
+
+## Connect an AI app
+
+The **Connect an AI app** card has a tab per app with step-by-step setup. Pick your app below.
+
+<Tabs>
+<TabItem label="Claude">
+
+Claude (web, desktop or mobile) signs in with OAuth.
+
+<Steps>
+
+1. In Claude, open **Settings → Connectors** and choose **Add custom connector**.
+2. Name it "RevivePress" and paste your **Server URL**.
+3. Click **Connect**. A WordPress sign-in page opens. Log in if needed and approve access. Tick **Also allow changes** only if Claude should be able to edit rules and schedules.
+4. Turn on the connector in a chat (the tools menu) and ask, for example, "Which posts will RevivePress republish next?"
+
+</Steps>
+
+</TabItem>
+<TabItem label="ChatGPT">
+
+ChatGPT signs in with OAuth.
+
+<Steps>
+
+1. In ChatGPT, open **Settings → Apps & Connectors → Advanced settings** and turn on developer mode (needed for custom connectors).
+2. Choose **Create** (or **Add connector**), name it "RevivePress", paste your **Server URL** and pick **OAuth** as the authentication.
+3. Save. A WordPress sign-in page opens. Log in if needed and approve access.
+4. Select the connector in a new chat and ask about your republish schedule.
+
+</Steps>
+
+</TabItem>
+<TabItem label="Claude Code">
+
+Claude Code uses an application password.
+
+<Steps>
+
+1. On the **Claude Code** tab, click **Create application password for Claude Code**.
+2. RevivePress shows a ready-made terminal command with your server URL and the `Authorization` header. Copy it and run it in a terminal. Add `--scope user` to use it in every project.
+3. Click **Done — hide the password**.
+
+</Steps>
+
+The command has this form:
+
+```bash
+claude mcp add --transport http revivepress https://example.com/wp-json/revivepress/v1/mcp --header "Authorization: Basic YOUR_ENCODED_CREDENTIALS"
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor uses an application password.
+
+<Steps>
+
+1. On the **Cursor** tab, click **Create application password for Cursor**.
+2. Click **Add to Cursor** to install the server in Cursor, or copy the JSON shown into `~/.cursor/mcp.json`.
+3. Click **Done — hide the password**.
+
+</Steps>
+
+The JSON has this form:
+
+```json
+{
+  "mcpServers": {
+    "revivepress": {
+      "url": "https://example.com/wp-json/revivepress/v1/mcp",
+      "headers": { "Authorization": "Basic YOUR_ENCODED_CREDENTIALS" }
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code uses an application password.
+
+<Steps>
+
+1. On the **VS Code** tab, click **Create application password for VS Code**.
+2. Click **Add to VS Code** to install the server, or copy the JSON shown into `.vscode/mcp.json`.
+3. Click **Done — hide the password**.
+
+</Steps>
+
+The JSON has this form:
+
+```json
+{
+  "servers": {
+    "revivepress": {
+      "type": "http",
+      "url": "https://example.com/wp-json/revivepress/v1/mcp",
+      "headers": { "Authorization": "Basic YOUR_ENCODED_CREDENTIALS" }
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Other apps">
+
+Most other MCP apps accept a JSON configuration or separate fields. On the **Other apps** tab, click **Create application password for Other apps**. RevivePress then shows:
+
+- **JSON**: a configuration most apps accept.
+- **Authorization header**: for apps that ask for the URL and a header separately.
+- **Username and application password**: for apps that ask for those.
+
+The app must connect over HTTP ("Streamable HTTP" transport) to your **Server URL**.
+
+</TabItem>
+</Tabs>
+
+### About application passwords
+
+When you click **Create application password for…**, WordPress creates a new application password for your own user, named "RevivePress MCP – " followed by the app name. It is shown only in your browser. RevivePress builds the setup from it there and never stores or sees the password.
+
+<Aside type="danger" title="Treat it like a password">
+The application password is shown only once and lets the app act as you. Do not paste it into chats or share it. Revoke it any time under **Profile → Application Passwords** (the **Manage application passwords** button).
+</Aside>
+
+If application passwords are not available, the tab shows **Application passwords are not available** with the reason:
+
+- The site is not served over HTTPS. Switch to HTTPS, or use Claude or ChatGPT, which sign in with OAuth.
+- They are turned off on the site (by a plugin, a security tool or the `wp_is_application_passwords_available` filter), or for your account.
+
+### The approval page
+
+When Claude, ChatGPT or another OAuth app connects, WordPress opens an approval page titled **Connect an AI app**. It shows:
+
+- "Connect *app* to *your site*", and who you are signed in as, with a **Not you?** link.
+- Where access will be sent after you approve, and the home page the app claims (marked as not verified).
+- A warning: "Only approve if you just started this connection yourself, in an app you trust. The app will act as you on this site."
+- **Access**: **Read** — see republish rules, schedules, history, stale posts and diagnostics.
+- **Also allow changes** — create, edit and delete rules, schedule or cancel republishing, and republish posts now. Leave it unticked for read-only access. This checkbox only appears when **Allow AI apps to make changes** is on; otherwise the page says the connection is read-only.
+- **Approve** and **Deny**.
+
+Only users who can manage RevivePress can approve. Other accounts see **Not allowed**. If you leave the page open too long, it expires and shows **Link expired**; start the connection again from the app.
+
+## Allow changes
+
+By default, connected apps can only read. When you turn on **Allow AI apps to make changes**, RevivePress asks you to confirm: "Connected AI apps will be able to create, edit and delete rules, and schedule, cancel or republish posts as the user they signed in as. Only allow this for apps you trust." Click **Allow changes** to confirm.
+
+<Aside type="caution" title="Changes are real">
+With changes allowed, apps act on your live site: they can delete rules and republish posts right away. Only allow changes for apps you trust, and use a read-only connection for exploring.
+</Aside>
+
+Even with this on:
+
+- An app that signs in with **OAuth** can only change things if you also ticked **Also allow changes** when you approved it. Otherwise that connection stays read-only.
+- An app that uses an **application password** can make changes as soon as this switch is on.
+- Apps are told that changes affect the live site and that they should confirm with you before creating, changing or deleting rules or republishing posts. Whether an app actually asks you first depends on the app; many AI apps also ask before each action.
+
+With the switch off, actions that change things are hidden from apps. If an app tries one anyway, it gets an explanation that changes by AI apps are turned off.
+
+## Connected AI apps
+
+The **Connected AI apps** card lists apps that signed in with OAuth. For each app you see its name, the user it signed in as, when it was added and last used, and whether it has **Read & write** or **Read only** access.
+
+- **Revoke** signs an app out at once. It has to be approved again to reconnect.
+- **Revoke all** signs out every OAuth app. Application passwords are not affected.
+
+Apps that use an application password (Claude Code, Cursor, VS Code and others) are listed under **Profile → Application Passwords**. Revoke them there.
+
+## Connection health
+
+The **Connection health** card checks that AI apps can reach and sign in to your site. Click **Run check** after setting things up, or when an app cannot connect. A summary line comes first: "Everything is ready. AI apps can connect.", "Some items below need a look." or "AI apps can’t connect yet. Fix the items marked in red." Each check then shows a pass, warning or failure with an explanation:
+
+| Check | What it tests |
+| --- | --- |
+| **MCP endpoint reachable** | The site can reach its own MCP server. A failure often means the host or a firewall blocks the site from calling itself ("loopback requests"), or a security plugin, cache or a disabled REST API is in the way. |
+| **Sign-in challenge** | Requests without credentials get the answer that points AI apps to the OAuth sign-in. |
+| **Authorization header** | The web server passes the `Authorization` header to WordPress. Without it, neither application passwords nor OAuth work. On Apache, add `CGIPassAuth On` (or a `SetEnvIf Authorization` rule) to `.htaccess`; on other servers, ask your host. |
+| **Protected resource metadata** and **Authorization server metadata** | The OAuth discovery documents are served and match your site's URLs. If `/.well-known/` addresses do not reach WordPress, OAuth apps may fail to connect. |
+| **OAuth discovery** | Shown as a warning while MCP is off: discovery documents are only published while MCP is on. |
+| **Application Passwords** | Whether application passwords are available. |
+| **Pretty permalinks** | Plain permalinks work with application passwords, but apps that discover OAuth through `/.well-known/` addresses may not. |
+| **Public HTTPS** | Web apps such as Claude.ai and ChatGPT need a public HTTPS address. |
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| The app says the server is turned off. | Turn on **Enable the MCP server** and save. |
+| The app cannot connect or sign in. | Run **Connection health**. The **Authorization header** and OAuth metadata checks catch most server problems. |
+| Claude.ai or ChatGPT cannot reach the site. | They need a public HTTPS address. A site on your own computer works only with apps on your own computer. |
+| The app only sees read tools. | Turn on **Allow AI apps to make changes**. For OAuth apps, revoke the app under **Connected AI apps**, reconnect, and tick **Also allow changes**. |
+| "This account cannot manage RevivePress." | Connect as a user who can manage RevivePress. |
+| "Rate limit reached for RevivePress tool calls." | Wait the number of seconds given, then try again. |
+
+## Security and limits
+
+- **Signing in is required.** The server accepts only OAuth sign-ins and application passwords. Being logged in to WordPress in your browser is not enough.
+- **Requests from web pages on other sites are refused.** A request that carries a browser `Origin` header from another site is rejected.
+- **The user must still be allowed.** If the user behind a connection can no longer manage RevivePress (by default, `manage_options`), the connection stops working.
+- **Every call is checked.** Each tool runs through the ability's own permission check and input validation. Tools that touch one post also check that the user can edit that post.
+- **Failed sign-ins are rate limited.** After 10 failed sign-in attempts from one IP address within 15 minutes, that address is blocked until the 15 minutes are over.
+- **Tool calls are rate limited.** Each user can make 120 tool calls per 10 minutes. Past that, the app is told how many seconds to wait.
+- **App registrations are rate limited.** 20 OAuth app registrations per IP address per hour.
+- **AI writing tools use your hourly limit.** `suggest-titles` and the other writing tools count against the user's **AI requests per hour**.
+
+IP addresses are not stored; the counters use a hash of the address.
+
+## Technical details
+
+- **One endpoint.** All AI apps talk to `/wp-json/revivepress/v1/mcp` on your site. The **Server URL** on the screen follows your site's permalink and REST settings, so use that one.
+- **Tools are abilities.** Every RevivePress [ability](/docs/ai/abilities/) is offered to the app as a tool with the same name, such as `site-overview` or `list-rules`. The four Premium abilities are only offered in Premium.
+- **OAuth 2.1.** Apps register themselves (dynamic client registration), PKCE with `S256` is required, and the approval page expires if left too long. Access tokens last one hour and are renewed automatically with a refresh token that lasts 30 days. An app that registered but never finished connecting is removed after a day.
+- **Protocol.** The endpoint speaks JSON-RPC 2.0 over Streamable HTTP with plain JSON responses, and supports MCP protocol versions 2025-11-25, 2025-06-18 and 2025-03-26.
+- **Filters.** `revivepress/mcp/rate_limit` changes a limit, `revivepress/mcp/client_ip` maps the client IP behind a trusted proxy, and `revivepress/mcp/allowed_origins` allows more browser origins. See [Hooks](/docs/developers/hooks/) and [REST API](/docs/developers/rest-api/).

@@ -1,0 +1,167 @@
+---
+title: Abilities reference
+description: Every RevivePress ability that AI apps and the Assistant can use, what it does, its inputs, and whether it reads or changes your site.
+sidebar:
+  order: 10
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+Abilities are the list of things an AI is allowed to do with RevivePress, such as "list my rules" or "republish this post now". You never use them directly. This page is a reference for when you want to know exactly what the Assistant or a connected AI app can and cannot do.
+</Aside>
+
+An **ability** is one action RevivePress offers to AI, with a name, a short description the AI reads, the details it needs (its "inputs") and a check of who may use it. Some abilities only **read** (look things up). Others **write** (change your site).
+
+Two features use them:
+
+- The [RevivePress Assistant](/docs/ai/assistant/) uses them to answer you and to prepare changes for your approval.
+- The [MCP server](/docs/ai/mcp/) offers them to connected AI apps, such as Claude or ChatGPT, as "tools".
+
+Most of this page is a technical reference. The [All abilities](#all-abilities) table is the part most site owners need.
+
+## How abilities work
+
+- **Registered with WordPress.** RevivePress registers its abilities in the WordPress Abilities API (WordPress 6.9 or later) under the category **RevivePress**. Their full names start with `revivepress/`, for example `revivepress/list-rules`.
+- **MCP tool names drop the prefix.** In an AI app, `revivepress/list-rules` appears as the tool `list-rules`.
+- **Read or write.** Read abilities only look things up. Write abilities change your site. AI apps only see write abilities when **Allow AI apps to make changes** is on (and, for OAuth apps, when you approved changes). The Assistant always asks for your approval before a write ability runs.
+- **Permissions.** Every ability requires the capability to manage RevivePress (`manage_options` by default), except the AI writing abilities, which require the capability to edit posts. Abilities that act on one post also check that the user can edit that post.
+- **Premium.** Four abilities exist only in Premium. In the free edition they are not registered at all.
+- **AI writing abilities need a provider.** `suggest-titles`, `suggest-update-note` and `suggest-social-captions` are only registered when a connected AI provider can write text. They count against the user's hourly AI limit.
+- **Dates.** Abilities return dates as ISO 8601 in your site's time zone. Dates and times you pass without a time zone offset are read as site-local time.
+
+## All abilities
+
+| Ability | What it does | Type | Edition |
+| --- | --- | --- | --- |
+| `site-overview` | Snapshot of RevivePress on the site: edition and rule limit, site time and time zone, rules and enabled rules, next rule run, pending republishes and the next one, posts republished in the last 7 days, and engine health. Meant to be called first. | Read | Free |
+| `list-rules` | Lists rules with name, enabled state, schedule and selection summaries, next and last run, total runs and edit link. Also returns the rule limit and whether another rule can be created. | Read | Free |
+| `get-rule` | One rule in full: summaries, next and last run, its configuration in the shape `update-rule` accepts, upcoming run times, schedule warnings and the posts it would pick now. | Read | Free |
+| `preview-rule-schedule` | Validates a schedule and lists its next run times without saving anything, like the rule builder's live preview. | Read | Free |
+| `list-upcoming-republishes` | Posts queued to be republished, soonest first, with run time, state and what scheduled them. Also the next run of each enabled rule. | Read | Free |
+| `list-recent-republishes` | Posts RevivePress has republished, most recent first, with the new publish date, the original publish date and what triggered the last run. | Read | Free |
+| `find-stale-posts` | Finds old posts eligible for republishing with the same selection engine rules use: either what a given rule would pick next, or an ad-hoc search. Without a rule or minimum age, returns posts older than 6 months. | Read | Free |
+| `get-post-republish-info` | The RevivePress state of one post: dates, original publish date, whether it is excluded from automatic republishing, and its pending schedule. In Premium, also the post's own schedule and its latest log entries. | Read | Free |
+| `diagnostics` | Health check of the republish engine: background processing (Action Scheduler, WP-Cron, the engine tick), overdue, stuck or failed republishes, rules with no upcoming run or no post types, and the data migration, with fix hints. Plus environment facts. | Read | Free |
+| `create-rule` | Creates a rule from a name, selection settings and a schedule. Enabled and armed by default. In the free edition only one rule is allowed. | Write | Free |
+| `update-rule` | Changes an existing rule. Only the fields you pass change; lists are replaced, not merged. Saving re-arms the rule. | Write | Free |
+| `set-rule-enabled` | Enables or pauses a rule without changing its settings, like the switch in the rules list. Pausing cancels the pending rule run; posts it already queued still run. | Write | Free |
+| `delete-rule` | Permanently deletes a rule and cancels its pending runs. Posts are not deleted, and posts already queued still run. | Write, destructive | Free |
+| `run-rule-now` | Runs an enabled rule now: it picks its posts (with the same limits as a scheduled run) and queues them for republishing. Counts as one run. With `dry_run` it only lists the posts it would pick. | Write | Free |
+| `cancel-post-republish` | Cancels the pending republish of one post, whether a rule queued it or it has its own schedule. The post is not changed. In Premium, the post's own schedule is switched off. | Write | Free |
+| `suggest-titles` | Writes 5 fresh titles, each with a one-line reason, in the post's language. Does not change the post. | Read (AI) | Free |
+| `suggest-update-note` | Writes a one-sentence "Updated on" note and a refreshed opening paragraph, as plain text and as an HTML paragraph. Does not change the post. | Read (AI) | Free |
+| `schedule-post-republish` | Sets the republish schedule of one post (the per-post schedule from the editor), replacing any it had. | Write | Premium |
+| `republish-post-now` | Republishes one post immediately: `republish` gives it a fresh publish date, `clone` publishes a new copy. Follow-up actions run as for a scheduled republish (social sharing, notifications, cache purge). | Write, destructive | Premium |
+| `list-social-accounts` | Lists the social networks and connected accounts RevivePress can share to, with whether each account is usable. No credentials are returned. | Read | Premium |
+| `suggest-social-captions` | Writes one caption per social network for a post, each fitted to that network's limit with room for the link. Does not share anything. | Read (AI) | Premium |
+
+"Destructive" abilities are marked as such for AI apps, and the Assistant's approval card warns that they cannot be undone easily.
+
+## Inputs
+
+All inputs are optional unless marked **required**.
+
+### Read abilities
+
+| Ability | Inputs |
+| --- | --- |
+| `site-overview` | None. |
+| `list-rules` | `enabled_only` (only enabled rules, default false), `limit` (1–200, default 50). |
+| `get-rule` | `rule_id` (**required**), `include_candidates` (include the posts it would pick now, default true), `preview_runs` (1–20, default 5). |
+| `preview-rule-schedule` | `rule_id` (start from a stored rule), `schedule` (see [Schedule input](#schedule-input)), `count` (1–20, default 5). Pass `schedule` alone, `rule_id` alone, or both to see how the schedule would change that rule. |
+| `list-upcoming-republishes` | `limit` (1–100, default 20), `post_type`, `rule_id`, `before` (date-time), `include_rule_runs` (default true). |
+| `list-recent-republishes` | `limit` (1–100, default 20), `post_type`, `since` (date-time). |
+| `find-stale-posts` | `rule_id` (use that rule's selection; other filters are then ignored), or the selection fields of `create-rule` (see [Rule input](#rule-input)), plus `limit` (1–100, default 20). |
+| `get-post-republish-info` | `post_id` (**required**). |
+| `diagnostics` | None. |
+| `list-social-accounts` | `provider` (one network), `usable_only` (default false). |
+
+### Write abilities
+
+| Ability | Inputs |
+| --- | --- |
+| `create-rule` | `name` (**required**, up to 190 characters), `enabled` (default true), the [rule fields](#rule-input) and `schedule`. Without a schedule the rule never runs. |
+| `update-rule` | `rule_id` (**required**), `name`, `enabled` (omit to keep the current state), any [rule fields](#rule-input) and `schedule`. Inside `schedule`, only the keys you pass change. |
+| `set-rule-enabled` | `rule_id` (**required**), `enabled` (**required**; true = enable, false = pause). |
+| `delete-rule` | `rule_id` (**required**). |
+| `run-rule-now` | `rule_id` (**required**; the rule must be enabled), `dry_run` (default false). |
+| `cancel-post-republish` | `post_id` (**required**). |
+| `schedule-post-republish` | `post_id` (**required**), `at` (republish once at this future date-time; a shortcut), or `schedule` (a delay, a date, a recurring series or a list of dates; keys you leave out keep the post's current values). Needs per-post republishing turned on for the post type. |
+| `republish-post-now` | `post_id` (**required**), `action`: `republish` (default) or `clone`. Needs one-click republishing turned on in RevivePress settings for the post type and action, and the user's role allowed there. |
+
+### AI writing abilities
+
+| Ability | Inputs |
+| --- | --- |
+| `suggest-titles` | `post_id` (**required**), `tone` (`neutral`, `professional`, `friendly` or `bold`; default neutral), `keywords` (focus keywords the titles must keep, up to 500 characters). |
+| `suggest-update-note` | `post_id` (**required**), `notes` (what actually changed, up to 500 characters). |
+| `suggest-social-captions` | `post_id` (**required**), `platforms` (network slugs; default: the networks the post shares to), `tone`, `hashtags` (allow up to three hashtags, default true). |
+
+All three fail for password-protected posts.
+
+### Rule input
+
+`create-rule`, `update-rule` and `find-stale-posts` share these fields. They use the same names as a rule's stored configuration, so a good `find-stale-posts` search can become a rule.
+
+| Field | What it sets | Edition |
+| --- | --- | --- |
+| `post_types` | Post types to pick from, for example `["post"]` (default). | Free |
+| `taxonomies` | Term filter, each item a taxonomy and a term ID joined by a pipe, for example `"category\|12"`. | Free |
+| `taxonomies_filter` | `include` (only posts in a listed term) or `exclude` (skip them). | Free |
+| `orderby` | Sort key: `date`, `ID`, `author`, `title`, `name`, `rand`, `comment_count`, `relevance` or `menu_order`. | Free |
+| `order` | `old_first` or `new_first`. | Free |
+| `age_min`, `age_max` | Minimum and maximum post age: a number and a unit, `y`, `m` (months), `w`, `d`, `h` or `i` (minutes), for example `"6m"` or `"30d"`. | Free |
+| `include_ids`, `exclude_ids` | Post IDs always eligible, or never picked. | Free |
+| `randomness` | Spread each run's posts over up to this many seconds (0 = at once; up to one day). Not for `find-stale-posts`. | Free |
+| `post_position` | `one` (the republished post becomes the newest) or `two` (placed just after the current newest post). Not for `find-stale-posts`. | Free |
+| `post_statuses` | Statuses to pick from: `publish` (default), `private`, `future`, `draft`, `pending`. | Premium |
+| `authors`, `authors_filter` | Author IDs, with `include` or `exclude`. | Premium |
+| `exclude_before` | Skip posts published before this date (`YYYY-MM-DD`). | Premium |
+| `require_featured_image` | Only posts with a featured image. | Premium |
+| `exclude_sticky` | Skip sticky posts. | Premium |
+| `number_posts` | Posts republished per run (0 = every eligible post). | Premium |
+| `daily_cap` | Most posts this rule republishes per day (0 = no cap). | Premium |
+| `republish_action` | `repost` (re-date the post) or `clone` (publish a fresh copy). | Premium |
+| `silent_publish` | Republish without the usual publish hooks. | Premium |
+| `keep_guid` | Keep the post GUID unchanged. | Premium |
+| `social` | Accounts to share to, per network (account IDs from `list-social-accounts`). `{}` turns sharing off. | Premium |
+| `ai_refresh` | `title`, `note`, `excerpt`, `tone`, `daily_limit`, `facts`, `meta`, `review`. See [AI refresh on republish](/docs/ai/ai-refresh/). | Premium |
+| `ai_select` | `enabled`, `min_score`, `low_action` (`skip` or `exclude`), `daily_limit`. See [Evergreen selection](/docs/ai/evergreen-selection/). | Premium |
+| `search` | Search Console targeting: `mode` (`off`, `declining`, `striking`), `drop`, `min_position`, `max_position`, `min_impressions`, `fallback`. See [Search Console targeting](/docs/insights/search-targeting/). | Premium |
+| `woo` | `in_stock_only`, `skip_hidden`, `on_sale_only`, `min_rating`. Only when WooCommerce is active. See [WooCommerce](/docs/tools/woocommerce/). | Premium |
+
+The Premium fields are not offered in the free edition. Every value goes through the same checks as the rule builder. See [Post selection](/docs/rules/post-selection/) and [Republish actions](/docs/rules/republish-actions/) for what each setting does.
+
+The free edition allows one rule and republishes one post per run.
+
+### Schedule input
+
+The `schedule` object uses site-local dates (`YYYY-MM-DD`) and times (`HH:MM`, 24-hour).
+
+| Field | What it sets |
+| --- | --- |
+| `mode` | `disable` (never runs) or `recurring`. Premium adds `after` (once, a fixed interval from now), `date` (once on a date) and `custom` (a list of dates). |
+| `repeats`, `every` | Recurring frequency (`minutes`, `hourly`, `daily`, `weekly`, `monthly` or `yearly`) and the interval (1–365), for example every 2 days. |
+| `at_time` | Time of day for `date` and `recurring` (empty = midnight). |
+| `start_date` | First day of a recurring schedule. Defaults to today. |
+| `by` | Monthly repeats only: `month` (same day of the month) or `week` (same weekday of the same week of the month). |
+| `weekdays` | Allowed weekdays (`sun` to `sat`) for daily, hourly and minute repeats. Empty = every day. |
+| `window_start`, `window_end` | Earliest and latest time of day a recurring run may happen. Overnight windows such as 22:00–04:00 are allowed. |
+| `after` | For `after` (Premium): `number` (1–365) and `unit` (`minutes`, `hours`, `days`, `weeks`, `months`, `years`). |
+| `on_date` | For `date` (Premium): the date. |
+| `dates` | For `custom` (Premium): up to 500 date-times (`YYYY-MM-DD HH:MM`). |
+| `end`, `end_after`, `end_on` | Premium. When a recurring schedule stops: `never`, `after` a number of runs, or `on` a date. |
+| `last_status` | Premium. Post status to apply after a one-time or finished schedule (`default` keeps the status). |
+
+Example of a recurring schedule:
+
+```json
+{ "mode": "recurring", "repeats": "daily", "every": 1, "at_time": "09:00" }
+```
+
+See [Schedule](/docs/rules/schedule/) for how these options behave in a rule.
+
+## Technical details
+
+The `revivepress/ai/ability_classes` filter adds or removes ability classes. Each class must extend `RevivePress\AI\Abilities\Ability`. See [Hooks](/docs/developers/hooks/).
