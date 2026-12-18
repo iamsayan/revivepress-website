@@ -1,5 +1,5 @@
-> The docs moved from the revivepress-docs repository into this website in December 2026.
-> They are the Starlight part of the site, served at https://wprevivepress.com/docs/.
+> The docs are the Starlight part of this website, served at https://wprevivepress.com/docs/.
+> Pages live in `src/content/docs/docs/`; a page's URL is `/docs/<section>/<page>/`.
 > Build everything with `npm run build`; retake screenshots with `npm run screenshots`.
 
 # Writing guide for the RevivePress docs

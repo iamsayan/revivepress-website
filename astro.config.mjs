@@ -17,7 +17,7 @@ const group = (label, directory, collapsed = false) => ({
 });
 
 // The public address of the site (canonical links, sitemap). The docs live
-// under /docs/ (they were on docs.wprevivepress.com until December 2026).
+// under /docs/.
 export default defineConfig({
 	site: 'https://wprevivepress.com',
 	trailingSlash: 'always',
