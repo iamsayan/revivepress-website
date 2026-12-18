@@ -108,7 +108,8 @@ See [AI captions](/docs/social/ai-captions/) and [AI overview](/docs/ai/overview
 
 Networks limit how often an app or account may post. This is called a rate limit.
 
-- **Mastodon, Bluesky, Telegram, Discord and Google Business Profile**: "… rate limit reached. The share will be retried automatically in N seconds." means RevivePress retries once on its own. "… rate limit reached (retry after N seconds). The post was not shared." means the wait was longer than an hour, or the retry was limited again.
+- **Mastodon, Bluesky, Telegram and Discord**: "… rate limit reached. The share will be retried automatically in N seconds." means RevivePress retries once on its own. "… rate limit reached (retry after N seconds). The post was not shared." means the wait was longer than an hour, or the retry was limited again.
+- **Google Business Profile**: "… rate limit reached. The share will be retried automatically in N seconds." means one automatic retry. "Google Business Profile rate limit reached (HTTP 429)…" means the post was not shared. If it keeps happening, Google has usually not approved the Business Profile API access for your Cloud project yet.
 - **Facebook**: errors marked "(rate limited — the next run will try again)" are not retried for this republish.
 - **Threads and Instagram**: "… publishing limit reached (N of M posts in the last 24 hours)." Meta limits posts per 24 hours. The post can be shared again once the limit resets.
 - **LinkedIn and Tumblr**: a 429 or "Limit Exceeded" answer means the daily posting limit was reached. The next share tries again.

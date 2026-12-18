@@ -39,7 +39,7 @@ The line under the title reminds you: "Each rule republishes a rolling set of po
 
 Each rule has a card. Reading from left to right, it shows:
 
-- **An on/off switch** to enable or disable the rule. A disabled rule keeps its settings but does not run. Switching a rule off is safe and can be undone at any time.
+- **An on/off switch** to enable or disable the rule. A disabled rule keeps its settings but does not run. Posts it already picked are skipped if it is still off when their time comes. Switching a rule off is safe and can be undone at any time.
 - **The rule name**, which opens the rule builder.
 - **Tags** with a short schedule summary and up to three post types (and "+N" for more).
 - **Next:** the date and time of the next [run](/docs/getting-started/glossary/#run) and how far away it is, or **Not scheduled** when the rule is disabled or has no upcoming run.
@@ -82,7 +82,7 @@ Hover over the widget title and click **Configure** to change:
 | Permalink warning | Your [permalink](/docs/getting-started/glossary/#permalink-and-slug) structure contains date tags such as `%year%` or `%monthnum%`. It offers **Fix Permalink Structure** (switches to the `%rvp_*%` tags) and **Dismiss Notice**. See the [FAQ](/docs/help/faq/#do-republished-posts-get-a-new-url). | Administrators |
 | "RevivePress: social connections need reconnecting." (Premium) | A connected social account needs reconnecting. Shown on the WordPress Dashboard and RevivePress screens until you fix or dismiss it. See [Social troubleshooting](/docs/social/troubleshooting/). | Administrators |
 | Rating request | About a week after you start using the plugin. **Ok, you deserve it** opens the WordPress.org review form, **I already did** hides it for good, **Nope, maybe later** hides it for 10 days. | Administrators |
-| Setup pointer | After activation, on the WordPress Dashboard and the Plugins screen, until you dismiss it: "Go to RevivePress > Republish Rules to review & configure the plugin settings." | Administrators |
+| Setup pointer | Only on sites upgraded from a version before 1.3.2, on the WordPress Dashboard and the Plugins screen, until you dismiss it: "Go to RevivePress > Dashboard to review & configure the plugin settings." | Administrators |
 
 <Aside type="tip">
 On the **Plugins** screen, the RevivePress row has a **Settings** link to **RevivePress → Settings** and a **Documentation** link.

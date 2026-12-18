@@ -47,6 +47,8 @@ The metabox is off until you enable it.
 
 See [Editor & Actions settings](/docs/settings/editor-and-actions/) for the rest of this tab.
 
+A post's own schedule only runs while per-post schedules are available for it: **Enable single post republish metabox** is on, the post's type is in **Allowed post types**, and Premium is active. If one of these is no longer true when a run is due, the run is skipped with the log line "Skipped: per-post republishing is turned off for this post." and the schedule stops. To start it again, make the schedule available again, then open the post, change its schedule or publish it, and save.
+
 <Aside type="note">
 A pending Rewrite & Republish copy never shows the metabox. The copy follows its original post. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
 </Aside>
@@ -58,7 +60,7 @@ The metabox works the same way in both editors:
 - In the **classic editor**, it appears below the content area.
 - In the **block editor**, it appears in the meta box area below the content.
 
-Your choices are saved when you save or update the post. The schedule is only worked out again when you change one of its fields. In the classic editor, clicking **Publish** also works it out again.
+Your choices are saved when you save or update the post. The schedule is only worked out again when you change one of its fields. Publishing or scheduling the post also works it out again, in both editors.
 
 <Screenshot src="/screenshots/post-metabox.png" caption="The RevivePress metabox below the post content in the classic editor: When to republish set to Disable with Rules active and the last run, and Republish behavior with Republish action and Alternate titles" />
 
@@ -122,6 +124,13 @@ These fields appear for recurring and custom schedules:
 | **When finished** | The post status after the schedule completes all its runs: **Keep the post as is**, or **Set the post to** a status such as Draft or Private. Also shown for one-time schedules. | Keep the post as is |
 
 Changing a schedule resets its run counter, so **After N runs** counts from the new schedule. For example, with **After N runs** set to 3 on a weekly schedule, the post comes back three times, then the schedule stops.
+
+A run that is skipped because the post cannot be republished (for example, it is no longer published) never applies **When finished**. A recurring schedule moves on to its next run.
+
+### Trash and delete
+
+- Moving the post to the Trash stops its pending run. The schedule you set is kept. When you restore the post and publish it again, the schedule is planned again.
+- Deleting the post permanently also deletes its schedule.
 
 <Aside type="note">
 A per-post schedule only republishes the post while it is published. Times follow the site timezone, including daylight saving time changes. See [How scheduling works](/docs/getting-started/how-scheduling-works/).

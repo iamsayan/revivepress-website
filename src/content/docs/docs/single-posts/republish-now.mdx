@@ -70,16 +70,19 @@ If the post has a pending run from its [per-post schedule](/docs/single-posts/po
 
 - For a recurring schedule, the next run is scheduled as usual.
 - For a one-time schedule, the schedule is finished.
+- If the republish fails, the pending run is kept. If its time has already passed, it runs about a minute later.
+
+If nothing is pending, only the publish date changes. The post's old **When finished** setting is not applied.
 
 After the run, the page reloads.
 
 ### Clone
 
-Publishes a duplicate of the post right away and keeps the original unchanged. In Settings this action is called **Duplicate (Instant)**. See [Rewrite & Republish and Duplicate](/docs/single-posts/rewrite-and-republish/#duplicate-a-post) for what is copied.
+Publishes a duplicate of the post right away and keeps the original unchanged. A duplicate of a private post stays private. In Settings this action is called **Duplicate (Instant)**. See [Rewrite & Republish and Duplicate](/docs/single-posts/rewrite-and-republish/#duplicate-a-post) for what is copied.
 
 ### Rewrite & Republish
 
-Creates a scheduled copy of the post and opens it in the editor, so you can rework it. When the copy publishes, it replaces the original. Only one copy per post can exist at a time, so the link is hidden while a copy is pending. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
+Creates a scheduled copy of the post and opens it in the editor, so you can rework it. When the copy publishes, its changes are written into the original post, which keeps its URL and comments. Only one copy per post can exist at a time, so the link is hidden while a copy is pending. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
 
 ### Share
 

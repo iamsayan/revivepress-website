@@ -36,7 +36,7 @@ Action. Fires after a post was successfully republished or duplicated, as the la
 | --- | --- | --- |
 | `$payload['post_id']` | int | The source post ID. |
 | `$payload['new_post_id']` | int | The affected post: the same ID for a republish, the new post for a duplicate. |
-| `$payload['mode']` | string | `republish` or `clone`. `scheduled` when a Rewrite & Republish copy replaced its original. |
+| `$payload['mode']` | string | `republish` or `clone`. `scheduled` when a Rewrite & Republish copy went live; `post_id` and `new_post_id` are then both the original post, which took over the copy's changes (the copy is deleted). |
 | `$payload['source']` | string | What scheduled the run: `rule:N`, `single`, `manual`, and so on. `scheduled` for a Rewrite & Republish copy. |
 | `$payload['run_at_utc']` | int | The scheduled UTC timestamp, or `0`. |
 | `$payload['republished_at_local']` | string | The new local post date (`Y-m-d H:i:s`). |
@@ -80,7 +80,7 @@ add_filter( 'revivepress/translation_sync/posts', function ( $translations ) {
 
 | Hook | Type | Parameters | When |
 | --- | --- | --- | --- |
-| `revivepress/do_one_click_process` | Action (Premium) | `string $action` (`republish`, `clone` or `rewrite`), `int $post_id` (resulting post) | After a one-click action from the posts list or editor, or the Republish Now ability, succeeded. |
+| `revivepress/do_one_click_process` | Action (Premium) | `string $action` (`republish`, `clone` or `rewrite`), `int $post_id` (resulting post) | After a one-click action from the posts list or editor, the Republish Now ability or `wp revivepress republish` succeeded. |
 | `revivepress/schedule_finished` | Action | `string $object_type` (`post` or `rule`), `int $object_id`, `array $config` | A schedule series ended (no more occurrences). |
 | `revivepress/rule_deleted` | Action | `int $rule_id` | A rule was deleted. RevivePress disarms its schedule on this hook. |
 | `revivepress/global_unified` | Action | `int $rule_id` | The legacy 1.x Global Republish settings were converted into a rule. |
@@ -167,8 +167,8 @@ add_filter( 'revivepress/rule_selected_posts', function ( $ids, $rule_id, $confi
 | `revivepress/clone_meta_denylist` | Filter (Premium) | `string[] $keys` | `string[]`. Meta keys not copied to a duplicate. |
 | `revivepress/republished_post_title` | Filter (Premium) | `string $title`, `int $post_id` | `string`. Title picked from the post's alternative titles. |
 | `revivepress/republished_post_link` | Filter (Premium) | `string $post_name`, `int $post_id` | `string`. New slug when the post is set to update its URL with the new title. |
-| `revivepress/second_position_interval` | Filter | `int $minutes` (default: random 1–15) | `int`. Gap after the newest post when the position is "second". |
-| `revivepress/republish_position_args` | Filter | `array $args` (get_posts args), `WP_Post $post` | `array`. Query that finds the post to place the republished post after. |
+| `revivepress/second_position_interval` | Filter | `int $minutes` (default: random 1–15) | `int`. Gap after the second-newest post when the position is "Below the newest post". |
+| `revivepress/republish_position_args` | Filter | `array $args` (get_posts args), `WP_Post $post` | `array`. Query that finds the two newest published posts (the republished post excluded); the republished post is dated between them. |
 | `revivepress/woo/clone_reset_meta` | Filter (Premium) | `array $reset` (meta key => value), `int $clone_id`, `int $source_id` | `array`. Product meta reset on a duplicated product. |
 
 Example: keep a custom field from being copied to duplicates.

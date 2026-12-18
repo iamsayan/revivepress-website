@@ -35,7 +35,7 @@ For example, a post first published on 3 March 2023 and picked by a run on 12 De
 
 What changes on the post:
 
-- **Publish date**: set to the time of the run. If the run starts late (for example on a quiet site where background tasks start late), the post still gets the time it was planned for.
+- **Publish date**: set to the time of the run. If the run starts up to 15 minutes late (for example on a quiet site where background tasks start late), the post still gets the time it was planned for. If it starts more than 15 minutes late (for example, the site was offline or WP-Cron did not fire), the post gets the time it actually ran.
 - **Last modified date**: WordPress updates it, as on any post update.
 - **Original publish date**: the first time a post is republished, RevivePress stores its original publish date so it can be restored later.
 - **GUID** (Premium): the GUID is a hidden ID that feed readers use to tell posts apart. RevivePress gives the post a new GUID, so feed readers treat it as a new item. Turn on **Keep post GUID** to prevent this.
@@ -48,11 +48,14 @@ The post's content, title and excerpt stay the same unless you turn on [AI refre
 RevivePress publishes a new post that copies the original, and leaves the original untouched. The copy:
 
 - Has the same title, content, excerpt, author, parent, password, menu order, and comment and ping settings.
-- Is published right away, dated at the time of the run.
-- Gets its own [slug](/docs/getting-started/glossary/#slug) (the part of the web address made from the title), with a number added.
+- Is published right away, dated at the time of the run (or the time it actually ran, if the run was more than 15 minutes late).
+- Stays private when the original is private. Drafts, pending posts and scheduled posts are never duplicated: the run skips them and logs the reason.
+- Gets its own [slug](/docs/getting-started/glossary/#slug) (the part of the web address made from the title): the original's slug with a number added by WordPress, for example `my-post-2`.
 - Has the same categories, tags and other terms.
 - Copies the original's custom fields, except RevivePress's scheduling and history data and a few fields that belong only to the original (such as Jetpack Publicize markers, old-slug redirects and edit locks).
 - Does not copy comments.
+
+Because the original keeps its date, a **Create Duplicate** rule takes turns: it duplicates each eligible post once before it picks any post again. See [Taking turns](/docs/rules/post-selection/#taking-turns).
 
 The Event Logs record the duplicate on the original post as "Post Duplicated. New Post: *title*", with a link to the copy.
 
@@ -62,7 +65,7 @@ Every run of a **Create Duplicate** rule adds new posts to your site. For exampl
 
 ### Rewrite & Republish
 
-Rewrite & Republish (edit a scheduled copy that replaces the original when it goes live) is a per-post feature, not a rule action. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
+Rewrite & Republish (edit a scheduled copy whose changes go into the original when it goes live) is a per-post feature, not a rule action. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
 
 ## Post position
 
@@ -71,7 +74,7 @@ Rewrite & Republish (edit a scheduled copy that replaces the original when it go
 | Value | What it does |
 | --- | --- |
 | **Top of the list** (default) | The republished post gets the run time as its publish date, so it becomes the newest post. |
-| **Below the newest post** | The publish date is set a few minutes (1 to 15) after the current second-newest published post of the same type. Your real newest post stays first. The date is never set in the past: if that time has already passed, the current time is used. |
+| **Below the newest post** | The publish date is set just after the current second-newest published post of the same type, and always before the newest one. Your real newest post stays first. |
 
 Use **Below the newest post** if you want your latest new article to stay at the top of your blog, with the republished post right under it.
 

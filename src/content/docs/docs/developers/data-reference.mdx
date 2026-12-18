@@ -138,7 +138,8 @@ Large or rarely read options are stored with autoload off. The ones read on ever
 | `revivepress_version`, `revivepress_db_version`, `revivepress_install_date` | Version bookkeeping. |
 | `revivepress_state`, `rvp_schedules_state` | Engine state. |
 | `rvp_reconcile_cursor`, `rvp_unified_rule_id`, `rvp3_cursor` | Reconciler and migration bookkeeping. |
-| `revivepress_cycle_lock`, `rvp_unify_lock`, `rvp_social_queue_lock` | Short-lived locks. |
+| `revivepress_cycle_lock`, `revivepress_light_reconcile`, `rvp_unify_lock`, `rvp_social_queue_lock`, `rvp_lock_ai_usage` | Short-lived locks. |
+| `rvp_rule_cycle_{rule_id}` | The post IDs a rotating rule has picked in its current round (rules with the Duplicate action, a pick order other than date, or newest first; see [Taking turns](/docs/rules/post-selection/#taking-turns)). Cleared when every eligible post has had its turn; deleted with the rule. Autoload off. |
 | `rvp_calendar_moves` | Content Calendar: original slots of runs moved earlier. |
 | `rvp_social_health` | Result of the daily social account health check. |
 | `rvp_social_queue` | Evergreen re-share queue run state. |
@@ -165,7 +166,7 @@ Keys starting with `_rvp_` hold data added in 2.x; uninstall removes the whole p
 | --- | --- |
 | `_wpar_original_pub_date` | The post's original publish date, stored the first time it is republished. |
 | `_wpar_exclude_auto_republish` | Set when the post is excluded from republishing. Rules skip it. |
-| `wpar_schedule_state` | Mirror of the post's schedule state, used to keep queued and running posts out of rule selections. |
+| `wpar_schedule_state` | Mirror of the post's schedule state, used to keep queued, running and failed posts out of rule selections. A `failed` state is released to `idle` a week later. |
 | `wpar_original_post_id` | On a Rewrite & Republish copy: the ID of the original post. |
 | `wpar_rewrite_post_id` | On an original post: the ID of its pending Rewrite & Republish copy. |
 | `_wpar_repost_*` | Per-post schedule and republish options from the post metabox. |
@@ -208,6 +209,7 @@ RevivePress uses [Action Scheduler](https://actionscheduler.org/), bundled with 
 | `revivepress/social/card` | `wp-auto-republish` | Draws a social image card in the background (Premium). |
 | `revivepress/process_email_notify` | `wp-auto-republish` | Sends a republish notification email (Premium). |
 | `revivepress/deschedule_posts_task` | `wp-auto-republish` | Batches of the "deschedule posts" database tool. |
+| `revivepress/regenerate_schedule` | `wp-auto-republish` | Rebuilds per-post schedules for the "regenerate schedule" database tool (Premium handler). |
 
 Do not call these hooks yourself: they expect the state their scheduler prepared. Use the [hooks](/docs/developers/hooks/) instead, for example `revivepress/republished`.
 
@@ -245,7 +247,7 @@ Data is removed on uninstall **only** when **Erase all plugin data on uninstall*
 
 When it is on, uninstalling deletes:
 
-- all RevivePress options listed above, and the `rvp_ai_chats_*` options,
+- all RevivePress options listed above, and the `rvp_ai_chats_*` and `rvp_rule_cycle_*` options,
 - its transients (`rvp_ai_*`, `rvp_mcp_*`, `rvp_insights_*`, `rvp_seo_*`, `wpar_daily_*` and the others above),
 - post meta with the prefixes `wpar_`, `_wpar_`, `rvp_` and `_rvp_`,
 - user meta with the prefixes `rvp_` and `wpar_`,

@@ -93,7 +93,7 @@ The queue depends on WP-Cron, WordPress' built-in timer:
 - If `DISABLE_WP_CRON` is set to `true` in your `wp-config.php` file, WordPress never runs WP-Cron by itself. Ask your host to set up a server cron job that requests your site's `wp-cron.php` every few minutes.
 - Some security plugins, firewalls, password-protected staging sites or maintenance modes block the requests WP-Cron makes to your own site. Allow them, or use a server cron job.
 
-Once the queue runs again, overdue runs start on their own. Republished posts still get their planned time as their new date. See [How scheduling works](/docs/getting-started/how-scheduling-works/#wp-cron-and-low-traffic-sites).
+Once the queue runs again, overdue runs start on their own. A run up to 15 minutes late gives the post its planned time. A run more than 15 minutes late gives the post the time it actually ran, so it is not dated below posts published in the meantime. See [How scheduling works](/docs/getting-started/how-scheduling-works/#wp-cron-and-low-traffic-sites).
 
 ### 5. Did you just upgrade from 1.x?
 

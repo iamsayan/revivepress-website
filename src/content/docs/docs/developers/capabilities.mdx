@@ -23,7 +23,7 @@ It controls:
 
 - the **RevivePress** menu, the **Republish Rules** screen and the rule builder,
 - **RevivePress → Settings** (viewing it and saving it),
-- **Scheduled Tasks**, **Event Logs** (Premium), **Results** (Premium), **Calendar** (Premium) and **Republish Tags** (Premium),
+- **Content Health**, **Scheduled Tasks**, **Event Logs** (Premium), **Results** (Premium), **Calendar** (Premium) and **Republish Tags** (Premium),
 - the **RevivePress → AI Tools** screen, the AI settings, Build with AI, the Assistant and the MCP admin tools,
 - reading a rule's schedule over REST and previewing schedules,
 - seeing LinkBoost suggestions for posts the user cannot edit.
@@ -62,7 +62,7 @@ Actions on a single post use the post's own WordPress capabilities:
 | Action | Checks |
 | --- | --- |
 | RevivePress metabox in the editor (Premium) | `publish_posts`, the metabox setting and its **Allowed user roles** |
-| Saving a post's republish schedule (REST) | `edit_post` on the post |
+| Saving a post's republish schedule (REST) | `edit_post` on the post, `publish_posts` and the metabox's **Allowed user roles** (the same checks as the editor box) |
 | One-click actions (Premium): Republish, duplicate, Rewrite & Republish | `edit_post` on the post (`publish_posts` for the editor action box) and the **Allowed user roles** of the one-click actions |
 | Share now (Premium) | `edit_posts`, then `edit_post` on the post |
 | Write with AI, Refresh with AI | `edit_post` on the post, a post type in **Show on these post types** and a role in **Who can use it** (RevivePress → AI Tools → In the Editor; empty = everyone who can edit the post) |

@@ -62,7 +62,7 @@ Button: **Re-Generate Schedules**. This tool is shown only in Premium.
 
 Rebuilds the scheduled republish events:
 
-- Every enabled rule is armed again from its current settings.
+- Every enabled rule is armed again from its current settings. A one-time rule that already ran, and a rule that reached its **After N runs** limit, stay finished.
 - Single post schedules that stopped after repeated failures are armed again. Schedules that are no longer enabled on their post are removed.
 - A check runs a few seconds later and recreates any missing background jobs.
 
@@ -86,10 +86,12 @@ Button: **Clear Post Metas & Events**.
 
 Removes every piece of RevivePress data stored on your posts:
 
-- Stops all single post schedules.
+- Stops every pending post run: single post schedules and posts a rule has already picked. Rules stay on and pick posts again at their next run.
 - Deletes all post meta (extra data saved with each post) that RevivePress added: per-post schedule settings, stored original publish dates, AI refresh backups and proposals, link suggestions, social caption caches and similar data.
 
 Rules, settings, logs and the posts themselves are not deleted.
+
+The deletion runs right away, even though the notice says the task "started".
 
 On very large sites one click removes a limited number of entries (up to 40,000 meta rows). If data remains, run the tool again.
 
@@ -106,7 +108,7 @@ Puts every RevivePress setting back to its default. Use it when your settings ar
 The reset clears:
 
 - everything on this Settings screen,
-- AI settings and AI usage counters,
+- AI settings,
 - Insights (Results) settings,
 - Search & SEO settings such as IndexNow on/off,
 - the re-share queue state, dismissed notices and other temporary data.
@@ -117,7 +119,8 @@ The reset keeps:
 - connected social accounts and the app credentials you entered for each network,
 - the Search Console connection and your IndexNow key,
 - the newsletter digest API keys (Premium),
-- saved AI Assistant chats.
+- saved AI Assistant chats,
+- your AI usage history and this month's spend (**AI Tools → Usage & Costs**).
 
 <Aside type="caution" title="Note your settings first">
 There is no undo, and RevivePress has no settings export. Write down any settings you changed (for example your share templates and e-mail text) before you reset.

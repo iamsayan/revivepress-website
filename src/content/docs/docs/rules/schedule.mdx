@@ -22,7 +22,7 @@ To open it, go to **RevivePress → Dashboard** and click **Edit** on a rule (or
 
 Every date and time in the Schedule card uses your **site time zone**. You set it in WordPress under **Settings → General → Timezone**. Your computer's or the server's time zone does not matter. The list of upcoming runs in the [schedule preview](/docs/rules/preview-and-testing/#schedule-preview) uses the same time zone and your site's date and time formats.
 
-Repeating schedules keep the same clock time when daylight saving time starts or ends. For example, a rule set for 09:00 still runs at 09:00 after the clocks change.
+Repeating schedules keep the same clock time when daylight saving time starts or ends. For example, a rule set for 09:00 still runs at 09:00 after the clocks change. Schedules that repeat every few minutes or hours count real elapsed time instead, so after the change an "every 2 hours" rule can run on odd hours (for example 01:00, 03:00).
 
 ## Schedule type
 
@@ -47,12 +47,17 @@ The rule fires once, then stops.
 | **Publish on** | "Exact date and time when the post will republish." Shown with **On date**. | A date and time | Empty (required) |
 
 <Aside type="caution" title="Saving restarts a one-time schedule">
-**After interval** is counted from the moment the rule is saved or enabled, so every save starts the countdown again. With **On date**, a date that has already passed runs about a minute after you save or enable the rule. The builder does not let you pick a new date in the past, but a past date that was already saved is kept.
+**After interval** is counted from the moment the rule is saved or enabled, so every save starts the countdown again. With **On date**, a date that has already passed runs about a minute after you turn the rule on with the switch on its card, unless the rule already ran on that date. In the builder, a past date shows a warning and **Save Rule** stays disabled until you pick a later date.
 </Aside>
 
-For example, with **Republish after** set to 2 weeks, a rule saved on 1 March runs once on 15 March.
+For example, with **Republish after** set to 2 weeks, a rule saved on 1 March runs once on 15 March. With months, a start on a day the target month does not have lands on that month's last day: 1 month after 31 January is 28 February (29 in a leap year).
 
-After a one-time rule has run, the rule list shows **Not scheduled**. The rule stays turned on, so saving it, or turning it off and on again, plans it again.
+After a one-time rule has run, the rule list shows **Not scheduled**. The rule stays turned on.
+
+- With **After interval**, saving the rule, or turning it off and on again, plans it again, counted from that moment.
+- With **On date**, a date that already ran is not run again, even when you turn the rule off and on or save it. Pick a new date to run it again.
+
+**Re-Generate Schedules** in **Settings → Tools & Database** does not restart a one-time rule that already ran.
 
 ## Recurring
 
@@ -89,7 +94,7 @@ For **Months** and **Years**, a start day that does not exist in a given month (
 Shown for **Days**, **Hours** and **Minutes**. Check the days the rule may run on.
 
 - With **Days**, a run that falls on an unchecked day moves to the next checked day. For example, a daily rule with only Mon to Fri checked skips Saturday and Sunday and runs again on Monday.
-- With **Hours** and **Minutes**, the rule only runs on checked days.
+- With **Hours** and **Minutes**, the rule only runs on checked days. Each run counts by its own date: with only Friday checked and an overnight window of 22:00 to 02:00, runs happen Friday 00:00 to 02:00 and Friday 22:00 to midnight.
 
 Leave every day unchecked to run on all days. Weekly, monthly and yearly repeats already fall on a fixed weekday or date, so this option is hidden for them.
 
@@ -104,7 +109,8 @@ Shown for **Months**.
 
 Two times, start and end. Leave both empty for no restriction. The window only applies when both times are set.
 
-- With **Days**, **Weeks**, **Months** and **Years**, a run outside the window moves to the window's start time: the same day if it is too early, the next day if it is too late. For example, a daily rule that starts at 06:00 with a 09:00 to 17:00 window runs at 09:00.
+- With **Days**, a run outside the window moves to the window's start time: the same day if it is too early, the next day if it is too late. For example, a daily rule that starts at 06:00 with a 09:00 to 17:00 window runs at 09:00.
+- With **Weeks**, **Months** and **Years**, a run outside the window stays on its day. It moves to the window's start if it is too early, or to the window's end if it is too late. For example, a weekly rule that starts at 20:00 with a 09:00 to 17:00 window runs at 17:00 on the same weekday.
 - With **Hours** and **Minutes**, the rule repeats inside the window each day and skips the hours outside it. For example, every 2 hours starting at 09:00, with a 09:00 to 17:00 window, runs at 09:00, 11:00, 13:00, 15:00 and 17:00.
 - The end time is inclusive: it covers the whole minute you pick.
 - A window can cross midnight, for example 22:00 to 04:00.
@@ -134,7 +140,7 @@ Until enough views have been counted, the box explains what is missing instead o
 | Value | What it does |
 | --- | --- |
 | **Never** | The schedule repeats until you disable or delete the rule. |
-| **After N runs** | Stops once the rule has run this many times. A number field appears (minimum 1). The count includes every run of the rule since it was created. |
+| **After N runs** | Stops once the rule has run this many times. A number field appears (minimum 1). Turning the rule off and on again, or saving it without changing the schedule, does not start it again. Saving the rule with a changed schedule resets the count, so it counts from zero again. |
 | **On a date** | Stops after this date. The end date is inclusive: runs on that day still happen. The builder does not accept an end date in the past ("End date cannot be in the past."). |
 
 On the free edition, **Ends** is locked and the schedule never ends.

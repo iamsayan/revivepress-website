@@ -41,8 +41,8 @@ For each tool you choose the [post types](/docs/getting-started/glossary/#post-t
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Enable single post republish metabox** | Shows the **RevivePress** box below the post content in the block editor and the classic editor, so authors can schedule a one-off or repeating republish for that post. When this is off, single post schedules no longer run. | Off |
-| **Allowed post types** | The post types whose edit screen shows the metabox. Single post schedules run only for these post types. | Posts |
+| **Enable single post republish metabox** | Shows the **RevivePress** box below the post content in the block editor and the classic editor, so authors can schedule a one-off or repeating republish for that post. When this is off, the box is hidden and no new single post schedules can be saved. Schedules already set keep running. | Off |
+| **Allowed post types** | The post types whose edit screen shows the metabox. Single post schedules can only be saved for these post types. | Posts |
 | **Allowed user roles** | Only users with one of these roles see the metabox and can save its settings. Leave it empty for everyone who can publish posts; a note under the field then says so. | Administrator |
 
 **Allowed post types** and **Allowed user roles** appear once the metabox is enabled. The user also needs the WordPress permission to publish posts.
@@ -51,8 +51,8 @@ The **RevivePress AI** box (Write with AI and Refresh with AI) is set up separat
 
 See [Post metabox](/docs/single-posts/post-metabox/) for every field in the box.
 
-<Aside type="caution" title="Turning the metabox off stops single post schedules">
-Single post schedules depend on this switch. If you turn it off, posts scheduled from the metabox are not republished until you turn it back on. Rules are not affected.
+<Aside type="caution" title="Turning the metabox off does not stop existing schedules">
+This switch hides the box and blocks new single post schedules. Posts already scheduled from the metabox are still republished. To stop one, turn off its schedule in the box first, or use **Clear Post Metas & Scheduled Events** on the [Tools & Database](/docs/settings/tools-and-database/) tab. Rules are not affected.
 </Aside>
 
 ## One-click quick actions
@@ -71,7 +71,7 @@ What each action does:
 
 - **Republish (Instant)** republishes the post now. The row link reads **Republish**.
 - **Duplicate (Instant)** creates a copy of the post and publishes it right away. The original is not changed. The row link reads **Clone**.
-- **Rewrite & Republish** creates a copy that you edit and schedule; when it publishes, it replaces the original. The link is hidden while the post already has a pending copy.
+- **Rewrite & Republish** creates a copy that you edit and schedule; when it publishes, its changes are written into the original post, and the copy is deleted. The link is hidden while the post already has a pending copy.
 - **Social Share** opens a window to share the post to your connected social accounts now. The row link reads **Share**.
 
 The links are not shown on posts that are trashed or scheduled for the future. On the Posts screen they are not shown on drafts either. Users also need permission to edit the post.

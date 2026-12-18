@@ -27,7 +27,7 @@ Routes marked **(Premium)** are only registered by the Premium edition. Some of 
 | Route | Methods | Permission | Purpose |
 | --- | --- | --- | --- |
 | `/schedule/(post or rule)/{id}` | `GET` | Posts: `edit_post` on the post. Rules: manage capability. | Read the normalized schedule and its state. |
-| `/schedule/(post or rule)/{id}` | `POST`, `PUT`, `PATCH` | `edit_post` on the post; the per-post metabox must be on for its post type. | Save a post's own republish schedule (Premium; the free edition answers `403`). Rule schedules cannot be written here (`400`): they are managed on the Republish Rules screen. |
+| `/schedule/(post or rule)/{id}` | `POST`, `PUT`, `PATCH` | `edit_post` on the post, `publish_posts`, and one of the roles in **Allowed user roles** of the per-post metabox (the same checks as the editor box); the per-post metabox must be on for its post type. | Save a post's own republish schedule (Premium; the free edition answers `403`). Saving an enabled schedule also clears the post's **Off** (exclude) setting. Rule schedules cannot be written here (`400`): they are managed on the Republish Rules screen. |
 | `/schedule/preview` | `POST`, `PUT`, `PATCH` | Manage capability, or `edit_post` on the `post_id` sent. | Preview the next runs of a schedule config. Parameters: `config` (required), `post_id`. |
 
 ## Maintenance tools
@@ -116,17 +116,17 @@ See [Social sharing](/docs/social/overview/).
 | `/ai/write/social-captions` (Premium) | `POST` | `edit_post` on the post | Suggest social captions. |
 | `/ai/rules/draft` | `POST` | Manage capability | Draft a rule from a description (Build with AI). |
 | `/ai/rules/draft/save` | `POST` | Manage capability | Save a drafted rule. |
-| `/ai/assistant/history`, `/ai/assistant/chats` | `GET` | Manage capability | The current chat and the list of past chats. |
-| `/ai/assistant/chat` | `POST` | Manage capability | Send a message. Parameter: `message`. |
-| `/ai/assistant/approve`, `/ai/assistant/reject` | `POST` | Manage capability | Approve or reject a pending action. Parameter: `token`. |
-| `/ai/assistant/reset`, `/ai/assistant/open`, `/ai/assistant/delete` | `POST` | Manage capability | Start a new chat, reopen a past chat, delete a past chat. Parameter for open and delete: `id`. |
+| `/ai/assistant/history`, `/ai/assistant/chats` (Premium) | `GET` | Manage capability | The current chat and the list of past chats. |
+| `/ai/assistant/chat` (Premium) | `POST` | Manage capability | Send a message. Parameter: `message`. |
+| `/ai/assistant/approve`, `/ai/assistant/reject` (Premium) | `POST` | Manage capability | Approve or reject a pending action. Parameter: `token`. |
+| `/ai/assistant/reset`, `/ai/assistant/open`, `/ai/assistant/delete` (Premium) | `POST` | Manage capability | Start a new chat, reopen a past chat, delete a past chat. Parameter for open and delete: `id`. |
 | `/ai/review/analyze` (Premium) | `POST` | `edit_post` on the post | Analyze a post for AI Content Refresh Pro. |
 | `/ai/review/{post_id}` (Premium) | `GET` | `edit_post` on the post | Read the stored proposals. |
 | `/ai/review/{post_id}/decide` (Premium) | `POST` | `edit_post` on the post | Approve or reject proposals. |
 | `/ai/review/{post_id}/undo` (Premium) | `POST` | `edit_post` on the post | Undo applied proposals. |
 | `/title-test/{post_id}/end` (Premium) | `POST` | `edit_post` on the post | End a running title test and keep one title. Body: `variant` (`a` = previous title, `b` = AI title). Returns the test and the saved title, excerpt and content. `404` when no test runs. |
 
-The Assistant is a Premium feature; see [AI Assistant](/docs/ai/assistant/). Its routes exist in both editions, but in the free edition `/ai/assistant/chat` and `/ai/assistant/approve` answer `403` ("The RevivePress Assistant is a Premium feature.") and `/ai/assistant/history` reports the Assistant as unavailable. AI routes need a connected AI provider to do any work; see [AI overview](/docs/ai/overview/).
+The Assistant is a Premium feature; see [AI Assistant](/docs/ai/assistant/). Its routes are only registered by the Premium edition; in the free edition they answer `404` (`rest_no_route`). AI routes need a connected AI provider to do any work; see [AI overview](/docs/ai/overview/).
 
 ## MCP and OAuth
 

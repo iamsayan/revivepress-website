@@ -113,6 +113,8 @@ Before 2.1.1, a network had a **Share image** option plus, on some networks, a y
 | Mastodon | **Visibility** | **Public**, **Unlisted (quiet public)**, **Followers only** | **Public** |
 | Discord | **Rich embed** | **Yes — Message with Embed**, **No — Message Only** | Yes |
 
+Under LinkedIn's **Post type format**, a note says: "Posts without an image fall back to the link preview automatically." Under Threads' **Post type format**, a note says Threads downloads images and link previews from your site, so your site must be publicly reachable; without a usable image the post is shared as text.
+
 Google Business Profile has no format option either: **Update format** only explains that updates are posted as "What's new" with a **Learn more** button. See [Google Business Profile](/docs/social-networks/google-business-profile/).
 
 Instagram has no format option: it always posts the image with the caption, and posts without a suitable image are skipped.
@@ -127,7 +129,7 @@ Open Graph tags (the hidden lines Facebook reads for its link preview) are no lo
 
 Image cards are share images that RevivePress draws for you: the post title over the darkened featured image (or a solid color), with the site name. Networks whose **Image** option is **Always a generated card** or **Featured image, or a generated card if there is none** use them.
 
-The card has these options: **Background colour** (default `#1e293b`), **Text colour** (default `#ffffff`), **Font** (default **Automatic (first font found)**) and **Show site icon** (default off). A note under the options says whether your server can draw cards (it needs the GD or Imagick PHP extension).
+The card has these options: **Background colour** (default `#1e293b`), **Text colour** (default `#ffffff`), **Font** (the TrueType fonts found on your server or **Built-in bitmap font (Latin only)**; default **Automatic (first font found)**) and **Show site icon** (default off). A note under the options says whether your server can draw cards (it needs the GD or Imagick PHP extension).
 
 See [Image cards](/docs/social/image-cards/) for sizes, fonts and caching.
 

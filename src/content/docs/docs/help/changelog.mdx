@@ -13,6 +13,43 @@ This page lists what changed in each version of RevivePress. Read the newest ent
 
 What changed in each RevivePress release. The 2.x releases are listed in detail; earlier versions are summarized at the end. Unfamiliar terms are explained in the [Glossary](/docs/getting-started/glossary/).
 
+## 2.1.2
+
+Released December 18, 2026.
+
+### Security
+
+- Contributors could set per-post schedules through the REST API.
+
+### Fixed
+
+- Rewrite & Republish deleted the original post, losing its menu items, front-page setting, child pages and settings. The original is now updated in place.
+- Posts a rule had already picked were still republished after the rule was deleted or turned off.
+- A run delayed by downtime or an idle WP-Cron dated the post in the past.
+- Duplicate rules, and rules not ordered oldest first, kept picking the same post.
+- A trashed post could be restored by its schedule, and skipped runs applied the "when finished" status.
+- Finished one-time rules and ended series ran again after a rule was re-enabled.
+- Wrong run times with some time windows, DST changes, weekday filters and monthly "same weekday" schedules.
+- Republishing failed on posts whose page template no longer exists, and a pending post lost its slug.
+- "Below the newest post" put the republished post at the top of the list.
+- "Republish now" could apply a finished post schedule's end status, such as Draft.
+- A rule's daily limit counted posts picked the day before.
+- "End after N runs" kept counting runs from a rule's old schedule.
+- Weekday-only rules were shown as "Every day".
+- Client reports compared a month in progress with the whole previous month.
+- Reconnecting Search Console to another property mixed in the old property's data.
+- Write with AI ignored the roles and post types allowed under In the Editor.
+- Undoing an AI refresh overwrote an "Updated on" note edited by hand.
+- Sharing issues on LinkedIn, Bluesky, Telegram, Facebook, X, Instagram, Google Business Profile and Mastodon.
+- LinkBoost missed links to a post's old address after a republish.
+- The Calendar kept showing runs after a rule's "End after N runs" limit.
+- Dialogs ran off phone screens, and the posts list title column had no room on smaller screens.
+- Accessibility, contrast and right-to-left layout issues.
+
+### Improved
+
+- The schedule engine recovers better from crashed runs and lost background tasks.
+
 ## 2.1.1
 
 Released December 18, 2026.

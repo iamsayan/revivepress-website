@@ -1,6 +1,6 @@
 ---
 title: Social sharing overview
-description: How RevivePress shares republished posts to Facebook, X, LinkedIn, Pinterest and seven other networks, and how it decides which accounts get each share.
+description: How RevivePress shares republished posts to Facebook, X, LinkedIn, Pinterest and eight other networks, and how it decides which accounts get each share.
 sidebar:
   order: 1
   badge: { text: 'Premium', variant: 'tip' }
@@ -145,6 +145,6 @@ When an account needs you, a warning appears on the WordPress dashboard and Revi
 ## Technical details
 
 - All requests to the networks go through the WordPress HTTP API. No third-party SDK (code library) is installed.
-- X and Tumblr connect with OAuth 1.0a. Facebook, LinkedIn, Pinterest, Threads and Instagram use OAuth. See [OAuth](/docs/getting-started/glossary/#oauth).
+- X and Tumblr connect with OAuth 1.0a. Facebook, LinkedIn, Pinterest, Threads, Instagram and Google Business Profile use OAuth. See [OAuth](/docs/getting-started/glossary/#oauth).
 - Shares run as Action Scheduler tasks on the hook `revivepress/social/share`, about 10 seconds after the republish.
 - The daily account check runs on the hook `revivepress/social/maintenance`.

@@ -22,18 +22,25 @@ RevivePress never republishes posts while a visitor is loading a page. It plans 
 2. **The rule picks posts.** It finds posts that match the rule's **Post selection** settings. It picks up to **Posts per run** and what is left of the **Daily limit** (Premium). Posts that already have a planned republish are skipped.
 3. **Each post gets its own job.** For every picked post, RevivePress plans one republish. It happens right now, or at a random moment within the rule's **Random delay (Jitter)**.
 4. **The rule plans its next run.** A recurring rule works out its next date and time. A one-time rule (Premium) is finished.
-5. **Each post is republished.** When its job starts, RevivePress checks again that the post can still be republished (for example, it is still published and not excluded). Then it applies the republish action.
+5. **Each post is republished.** When its job starts, RevivePress checks again that the post can still be republished (for example, it is still published and not excluded) and that the rule that picked it still exists and is turned on. Then it applies the republish action.
 6. **Follow-up work runs.** After a successful republish, RevivePress clears caches. In Premium it also writes the Event Logs entry, and queues email notifications, social shares and other extras as separate tasks. A slow social network can never break the republish itself.
 
 </Steps>
 
 Single post schedules set in the post editor (Premium) skip steps 1 to 4. The post's own schedule plans its republish jobs directly.
 
+A post's own schedule only runs while per-post schedules are available for it: the per-post metabox setting is on, the post type is allowed, and Premium is active. Otherwise the run is skipped and the schedule stops. See [Post metabox](/docs/single-posts/post-metabox/).
+
+### Trashed and deleted posts
+
+- **Moving a post to the Trash** stops its pending run. Its saved schedule is kept. Restore the post and publish it again to plan the schedule again.
+- **Deleting a post permanently** also removes its schedule.
+
 ### The new publish date
 
-**Republish Original** sets the post's publish date to the time the job was due. If the job runs late, the post still gets its planned time rather than the time it finally ran, as long as that time has passed.
+**Republish Original** sets the post's publish date to the time the job was due. If the job runs up to 15 minutes late, the post still gets its planned time. If it runs more than 15 minutes late (for example, the site was offline or WP-Cron did not fire), the post gets the time it actually ran. Otherwise it would be dated below the posts published in the meantime.
 
-With **Post position** set to **Below the newest post**, the date is set a few minutes after your second-newest post instead. That way your newest post stays on top.
+With **Post position** set to **Below the newest post**, the date is set just after your second-newest post instead, and always before your newest post. That way your newest post stays on top.
 
 ### Daily limit
 
@@ -43,7 +50,7 @@ For example, with a daily limit of 3 and a rule that runs every hour picking 1 p
 
 ## WP-Cron and low-traffic sites
 
-The background queue relies on WP-Cron, WordPress' built-in timer. By default WP-Cron only runs when someone visits your site. On a site with little traffic, a run can start late, at the next visit after its due time. Republished posts still get their planned time as the new date.
+The background queue relies on WP-Cron, WordPress' built-in timer. By default WP-Cron only runs when someone visits your site. On a site with little traffic, a run can start late, at the next visit after its due time. A run up to 15 minutes late still gives the post its planned time; a later run gives it the time it actually ran.
 
 For reliable timing:
 
@@ -70,7 +77,7 @@ RevivePress repeats schedules by your local clock, not by adding 24 hours:
 
 ## Running something now
 
-- **A single post** (Premium): the one-click **Republish** action on the Posts screen or in the editor republishes the post immediately, without waiting for the queue. If the post had a planned run, this republish replaces it. See [Republish now](/docs/single-posts/republish-now/).
+- **A single post** (Premium): the one-click **Republish** action on the Posts screen or in the editor republishes the post immediately, without waiting for the queue. If the post had a planned run, this republish replaces it. If the republish fails, the planned run is kept. See [Republish now](/docs/single-posts/republish-now/).
 - **A rule**: the **Run a rule now** ability runs an enabled rule immediately. You can use it from the [AI Assistant](/docs/ai/assistant/) and [MCP clients](/docs/ai/mcp/).
   - It picks posts with the same limits as a scheduled run (including posts per run and the daily limit) and queues them. They are usually republished within a minute.
   - It counts as one run of the rule. A recurring rule keeps its next regular run.
@@ -87,8 +94,9 @@ Sometimes a republish fails with an error. For example, another plugin throws an
 3. If every retry fails:
    - a post with a **recurring** schedule moves on to its next run, so one bad run never ends the series;
    - a **one-time** run is marked as failed and stops.
+4. Rules skip a post whose republish failed after every retry for one week. After that, rules can pick it again.
 
-A post that can **no longer be republished** when its job starts is not retried. This happens when it was deleted, unpublished or excluded after it was picked. RevivePress logs the reason ("The post is no longer eligible for republishing."). For a recurring schedule, it plans the next run.
+A post that can **no longer be republished** when its job starts is not retried. This happens when it was deleted, unpublished or excluded after it was picked. RevivePress logs the reason ("The post is no longer eligible for republishing."). For a recurring schedule, it plans the next run. A skipped run never applies the schedule's **When finished** status, because the post was not republished.
 
 ## The background check
 
@@ -98,6 +106,7 @@ Besides the rule and post tasks, RevivePress runs a check every 5 minutes. Each 
 - **Recreates lost tasks** for future runs whose task has disappeared. On large sites it checks a rotating sample each time.
 - **Recovers stuck runs.** A run that started but did not finish within 15 minutes (for example, because the server timed out) is tried again. If the republish actually finished before the crash, it is not repeated.
 - **Cleans up** planned runs for posts that have been deleted.
+- **Releases failed posts** a week after their last failed run, so rules can pick them again.
 
 If the check itself goes missing, the next visit to any admin screen (or the next WP-Cron run) creates it again.
 
@@ -147,6 +156,11 @@ Because the schedule table is the authority, a lost or deleted Action Scheduler 
 | `revivepress/social/share`, `revivepress/social/maintenance`, `revivepress/social/queue`, `revivepress/social/card` | Social shares, the daily account health check, the re-share queue and image cards (Premium). | varies |
 | `revivepress/insights/cleanup`, `revivepress/insights/weekly_report` | Results data cleanup and the weekly email (Premium). | none |
 | `revivepress/seo/sync`, `revivepress/seo/sync_continue`, `revivepress/seo/indexnow` | Search Console sync and IndexNow submissions (Premium). | varies |
+| `revivepress/title_test` | A step of an AI title A/B test (Premium). | Post ID |
+| `revivepress/process_email_notify` | A republish alert email (Premium). | Post ID |
+| `revivepress/digest/send` | The newsletter digest (Premium). | Send time |
+| `revivepress/insights/client_report` | The monthly client report (Premium). | none |
+| `revivepress/regenerate_schedule` | Rebuilds per-post schedules after **Re-generate Republish Schedules** (Premium). | none |
 
 RevivePress tasks belong to the groups `revivepress` and `wp-auto-republish`.
 

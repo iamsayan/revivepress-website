@@ -4,7 +4,7 @@
 
 # Writing guide for the RevivePress docs
 
-Read this before writing or editing any page. The docs describe RevivePress 2.1.0.
+Read this before writing or editing any page. The docs describe RevivePress 2.1.2.
 
 Plugin source (the only source of truth):
 `/Users/Sayan/Local Sites/revivepress/app/public/wp-content/plugins/wp-auto-republish`

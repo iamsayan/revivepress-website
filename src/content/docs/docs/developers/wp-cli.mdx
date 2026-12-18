@@ -75,7 +75,7 @@ wp revivepress rule enable 3 4
 wp revivepress rule disable 3
 ```
 
-These do the same as the switch on the rules list. Pausing a rule cancels its next run. Posts the rule had already queued keep their pending republish.
+These do the same as the switch on the rules list. Pausing a rule cancels its next run. Posts the rule had already queued are skipped if the rule is still paused when their time comes, with the log line "Skipped: the rule that picked this post was deleted or turned off."
 
 ### Export and import
 

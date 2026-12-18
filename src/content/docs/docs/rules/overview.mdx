@@ -61,7 +61,7 @@ Each rule has its own card:
 
 | Part of the card | What it shows or does |
 | --- | --- |
-| Switch | Turns the rule on or off without opening it. A message confirms "Rule enabled." or "Rule disabled." |
+| Switch | Turns the rule on or off without opening it. A message confirms "Rule enabled." or "Rule disabled." Posts the rule already picked are skipped if the rule is still off when their time comes. |
 | Rule name | Opens the rule for editing. |
 | Tags | A short schedule summary and up to three post types the rule picks from (more show as "+N"). |
 | **Next:** | The date and time of the next run, and how far away it is. Shown only while the rule is on and a run is planned. Otherwise it says **Not scheduled**. |
@@ -72,7 +72,7 @@ Each rule has its own card:
 | Delete (trash icon) | Asks "Delete this rule? Its schedule is removed with it." Deletes the rule after you confirm. |
 
 <Aside type="caution" title="Deleting a rule">
-Deleting a rule removes the rule and its schedule. You cannot undo this. To pause a rule instead, turn its switch off.
+Deleting a rule removes the rule and its schedule. Posts it already picked and lined up are not republished: each is skipped with the log line "Skipped: the rule that picked this post was deleted or turned off." You cannot undo this. To pause a rule instead, turn its switch off.
 </Aside>
 
 ### When you have no rules
@@ -90,7 +90,7 @@ Turning a rule off cancels its next planned run. Turning it on (or saving it whi
 
 - A **Recurring** schedule picks up at its next normal time.
 - A **Custom dates** schedule picks up at the next date in its list that is still in the future.
-- A **One-time** schedule is planned again. **After interval** counts the wait from now. An **On date** time that has already passed runs about a minute later. If you do not want a one-time rule to run again, turn it off after it has run.
+- A **One-time** schedule is planned again. **After interval** counts the wait from now. An **On date** time that has already passed runs about a minute after you turn the rule on with its switch. (In the builder, a past date shows a warning and the rule cannot be saved until you pick a later date.) If you do not want a one-time rule to run again, turn it off after it has run.
 
 When a schedule has nothing left to run, the card shows **Not scheduled**.
 

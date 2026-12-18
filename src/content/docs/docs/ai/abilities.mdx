@@ -45,8 +45,8 @@ Most of this page is a technical reference. The [All abilities](#all-abilities) 
 | `diagnostics` | Health check of the republish engine: background processing (Action Scheduler, WP-Cron, the engine tick), overdue, stuck or failed republishes, rules with no upcoming run or no post types, and the data migration, with fix hints. Plus environment facts. | Read | Free |
 | `create-rule` | Creates a rule from a name, selection settings and a schedule. Enabled and armed by default. In the free edition only one rule is allowed. | Write | Free |
 | `update-rule` | Changes an existing rule. Only the fields you pass change; lists are replaced, not merged. Saving re-arms the rule. | Write | Free |
-| `set-rule-enabled` | Enables or pauses a rule without changing its settings, like the switch in the rules list. Pausing cancels the pending rule run; posts it already queued still run. | Write | Free |
-| `delete-rule` | Permanently deletes a rule and cancels its pending runs. Posts are not deleted, and posts already queued still run. | Write, destructive | Free |
+| `set-rule-enabled` | Enables or pauses a rule without changing its settings, like the switch in the rules list. Pausing cancels the pending rule run. Posts it already queued are skipped if the rule is still paused when their time comes. | Write | Free |
+| `delete-rule` | Permanently deletes a rule and cancels its pending runs, including the posts it already queued. Posts are not deleted. | Write, destructive | Free |
 | `run-rule-now` | Runs an enabled rule now: it picks its posts (with the same limits as a scheduled run) and queues them for republishing. Counts as one run. With `dry_run` it only lists the posts it would pick. | Write | Free |
 | `cancel-post-republish` | Cancels the pending republish of one post, whether a rule queued it or it has its own schedule. The post is not changed. In Premium, the post's own schedule is switched off. | Write | Free |
 | `suggest-titles` | Writes 5 fresh titles, each with a one-line reason, in the post's language. Does not change the post. | Read (AI) | Free |
@@ -114,7 +114,7 @@ All three fail for password-protected posts.
 | `age_min`, `age_max` | Minimum and maximum post age: a number and a unit, `y`, `m` (months), `w`, `d`, `h` or `i` (minutes), for example `"6m"` or `"30d"`. | Free |
 | `include_ids`, `exclude_ids` | Post IDs always eligible, or never picked. | Free |
 | `randomness` | Spread each run's posts over up to this many seconds (0 = at once; up to one day). Not for `find-stale-posts`. | Free |
-| `post_position` | `one` (the republished post becomes the newest) or `two` (placed just after the current newest post). Not for `find-stale-posts`. | Free |
+| `post_position` | `one` (the republished post becomes the newest) or `two` (dated just after the second-newest post, so it sits right below the current newest post). Not for `find-stale-posts`. | Free |
 | `skip_unchanged` | Skip posts that were not edited since their last republish. Rules with AI refresh on still pick them. See [Post selection](/docs/rules/post-selection/#more-filters). | Free |
 | `post_statuses` | Statuses to pick from: `publish` (default), `private`, `future`, `draft`, `pending`. | Premium |
 | `authors`, `authors_filter` | Author IDs, with `include` or `exclude`. | Premium |

@@ -35,12 +35,23 @@ Some posts are always left out, whatever the rule's filters say:
 - Posts excluded from automatic republishing in their own RevivePress settings in the editor.
 - Posts with a pending [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/) copy.
 - Posts that already have a republish lined up (for example by this rule, another rule or their own schedule). They can be picked again after that run.
+- Password-protected posts.
+- Posts whose last republish failed after all retries. They are skipped for a week, then can be picked again.
 
 <Aside type="tip" title="Rotation comes for free">
 Republishing gives a post a new publish date. With **Oldest first** and a minimum age, a republished post moves to the back of the line. It is not picked again until it is old enough once more. For example, with a minimum age of 6 months, a post republished today can be picked again in six months at the earliest.
 </Aside>
 
-Just before a post is republished, RevivePress checks it again. If it was excluded or its status changed in the meantime, it is skipped. The reason is written to the [Event Logs](/docs/tools/event-logs/).
+Just before a post is republished, RevivePress checks it again. If it was excluded or its status changed in the meantime, or the rule was deleted or turned off, it is skipped. The reason is written to the [Event Logs](/docs/tools/event-logs/).
+
+### Taking turns
+
+With some rules, a republished post would stay first in line and be picked on every run. These rules take turns instead:
+
+- rules with the **Create Duplicate** action (the original keeps its date),
+- rules with any **Pick order** except **Oldest first**, for example **Newest first**, **Title, A to Z** or **Random**.
+
+Such a rule picks each eligible post once before it picks any post again. When every eligible post has had its turn, a new round starts. For example, a **Title, A to Z** rule with one post per run works through your posts from A to Z, then starts again at A. The [Rule summary](/docs/rules/preview-and-testing/) shows the posts the next run would pick.
 
 ## Options
 
@@ -66,7 +77,7 @@ Select at least one. Without a post type the rule cannot pick anything, and the 
 
 ## Post statuses (Premium)
 
-"Filter eligible posts by their current publication status." Checkboxes for **Draft**, **Pending Review**, **Private**, **Published** and **Scheduled**. If none is selected, the rule uses **Published**.
+"Filter eligible posts by their current publication status." Checkboxes for **Draft**, **Pending Review**, **Private**, **Published** and **Scheduled**. If none is selected, the rule uses **Published**. With the **Create Duplicate** action (Premium), drafts, pending and scheduled posts are never duplicated, so the run skips them.
 
 On the free edition this option is locked to **Published**.
 
@@ -140,7 +151,7 @@ On the free edition every run picks one post.
 
 "Most posts this rule may republish per day, counted from midnight. Once it is reached, the rest of that day's runs pick nothing. Leave empty for no limit."
 
-The limit counts the posts this rule has picked since midnight in your site time zone. Once it is reached:
+The limit counts only the posts this rule has picked since midnight in your site time zone. Posts republished by other rules or by hand do not count. Once it is reached:
 
 - Later runs that day pick nothing. The schedule carries on, and the run is not counted as a run.
 - A run that would go over the limit picks only the posts that are left, even if **Posts per run** is higher.
