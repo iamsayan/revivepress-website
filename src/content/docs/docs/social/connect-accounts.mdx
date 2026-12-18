@@ -1,0 +1,164 @@
+---
+title: Connect accounts
+description: Connect, activate, reconnect and remove social accounts in RevivePress → Settings → Social Sharing.
+sidebar:
+  order: 2
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Before RevivePress can share a post, you connect the social accounts it should post to. This page shows the connection steps that are the same for every network. How to get the keys for one network is on that network's own page.
+</Aside>
+
+You bring your own developer app or access key for each network. Posts come from your app, and nothing is shared through a RevivePress account.
+
+## Words you will see
+
+Networks use technical names for the keys you copy into RevivePress. In plain words:
+
+| Word | What it means |
+| --- | --- |
+| **App** (developer app) | A small registration you create on the network's developer website. It tells the network that your website may post for you. You do not build or install anything. |
+| **App ID**, **Client ID**, **App key** | The public name of your app. Networks use different names for the same idea. |
+| **App secret**, **Client secret** | The password of your app. Keep it private, like a password. See [API key](/docs/getting-started/glossary/#api-key-and-token). |
+| **Redirect URI**, **callback URL** | The web address the network sends you back to after you approve access. You copy it from RevivePress and paste it into your app on the network. |
+| **Token**, **access token** | A long code that lets RevivePress post for you without knowing your password. Some networks give you one to paste; others create it when you approve access. |
+| **OAuth** | The standard "log in and approve" window many networks use. See [OAuth](/docs/getting-started/glossary/#oauth). |
+
+## Where accounts live
+
+Go to **RevivePress → Settings** and open the **Social Sharing** tab. The **Network integrations & feeds** card has one tab per network. A dot on each tab shows whether that network is **Enabled** or **Disabled**.
+
+<Screenshot src="/screenshots/settings-social.png" caption="Settings → Social Sharing: the Shared links card, the Network integrations & feeds tabs with Facebook selected and no accounts connected yet, and the top of the Image cards card" />
+
+Each network tab contains, from top to bottom:
+
+1. A short description and an **Integration Guide ↗** link.
+2. The **Auto-publish to …** switch ("Broadcast republished articles to this network automatically."). The network's options appear once it is on.
+3. The network's options: format, template, caption, image, post types, hashtags and campaign parameters. See [Network options](#network-options) below.
+4. A setup guide you can open, **How to set up …**, with the steps for that network. For networks that use a login window, it starts with the **Redirect URI to register** and a **Copy** button.
+5. **Connected accounts**, with the **Connect Account** button and a card for each account.
+
+<Aside type="caution" title="Turn the network on">
+Connecting an account is not enough. Nothing is shared to a network until its **Auto-publish to …** switch is on and you click **Save Changes**.
+</Aside>
+
+## Two ways to connect
+
+Networks connect in one of two ways. Find your network below.
+
+### Networks with a login window
+
+Facebook, X (Twitter), LinkedIn, Pinterest, Tumblr, Threads and Instagram use a login window (OAuth). You create an app with the network, paste RevivePress's redirect URI into it, and paste the app's ID and secret into RevivePress.
+
+The fields in RevivePress's connect dialog are:
+
+| Network | Fields |
+| --- | --- |
+| Facebook | **App ID**, **App secret** |
+| X (Twitter) | **App key**, **App secret** |
+| LinkedIn | **Client ID**, **Client secret** |
+| Pinterest | **App ID**, **App secret** |
+| Tumblr | **App key**, **App secret** |
+| Threads | **Threads App ID**, **Threads App secret** |
+| Instagram | **Instagram App ID**, **Instagram App secret** |
+
+<Steps>
+
+1. Create the app and register the redirect URI. Follow the network's page: [Facebook](/docs/social-networks/facebook/), [X (Twitter)](/docs/social-networks/x-twitter/), [LinkedIn](/docs/social-networks/linkedin/), [Pinterest](/docs/social-networks/pinterest/), [Tumblr](/docs/social-networks/tumblr/), [Threads](/docs/social-networks/threads/), [Instagram](/docs/social-networks/instagram/).
+2. In RevivePress, open the network's tab and click **Connect Account**.
+3. In the **New Account** dialog, paste the app ID and secret. Click **Confirm**.
+4. A popup window opens on the network. Sign in and approve the access RevivePress asks for.
+5. When the popup closes, the settings page reloads. The new accounts appear under **Connected accounts**.
+
+</Steps>
+
+If your browser blocks the popup, RevivePress opens the network's login in the same tab instead.
+
+Some networks add several accounts in one go. For example, every Facebook Page you allow, and every blog on a Tumblr account, becomes its own connected account.
+
+#### The redirect URI
+
+The redirect URI is the same for every site: `https://api.wprevivepress.com/auth/` followed by the network's name (for example `https://api.wprevivepress.com/auth/facebook`). Copy it from the setup guide in the network's tab with the **Copy** button.
+
+It must match exactly. As the setup guide says: "Paste it exactly as shown: one different character and the network refuses the login."
+
+### Networks with a token
+
+Mastodon, Bluesky, Telegram and Discord have no login window and no redirect URI. You paste a key, and RevivePress checks it with the network before it saves the account.
+
+| Network | Fields |
+| --- | --- |
+| Mastodon | **Instance URL**, **Access token** |
+| Bluesky | **Handle**, **App Password**, **PDS URL (optional)** |
+| Telegram | **Bot token**, **Channel or chat** |
+| Discord | **Webhook URL** |
+
+<Steps>
+
+1. Create the token, App Password, bot or webhook. Follow the network's page: [Mastodon](/docs/social-networks/mastodon/), [Bluesky](/docs/social-networks/bluesky/), [Telegram](/docs/social-networks/telegram/), [Discord](/docs/social-networks/discord/).
+2. In RevivePress, open the network's tab and click **Connect Account**.
+3. Fill in the fields and click **Verify & Connect**. The button reads **Verifying…** while RevivePress checks them.
+4. If the check fails, the reason appears in the dialog. Fix the value and try again. If it succeeds, the page reloads with the new account.
+
+</Steps>
+
+The keys you type are sent to your site only to check and store the account. They are not part of the settings form. They are never shown again and never written to the logs.
+
+## The account cards
+
+Each connected account has a card. It shows the account name, a second line and a status label. The second line is the account kind for Facebook and LinkedIn, the blog address for Tumblr, and the handle for other networks.
+
+| Status | Meaning |
+| --- | --- |
+| **Active** | The account shares when a rule or post selects it. |
+| **Inactive** | You deactivated it. It keeps its settings but never shares. |
+| **Expires soon** | The access still works but ends shortly and cannot be renewed automatically. Reconnect it now. |
+| **Token expired** | The network no longer accepts the access. The account is skipped until you reconnect it. |
+
+The links at the bottom of each card:
+
+- **Activate** / **Deactivate**: turn sharing for this account on or off without removing it. Not shown on an expired account.
+- **Template**: give this account its own share text. See [Per-account templates](/docs/social/share-templates/#per-account-templates).
+- **Remove**: delete the account after you confirm "Remove this connected account? Posts will stop sharing to it."
+
+Pinterest cards also have **Board** and **Section** menus. A Pinterest account shares only once a board is picked. Clearing the board deactivates the account. Changing the board or section saves at once and reloads the page.
+
+If no account is connected yet, the list says "No accounts connected yet. Connect one to start auto-sharing."
+
+## Reconnect an account
+
+Reconnect an account that shows **Token expired** or **Expires soon**, or after you changed the app's keys.
+
+<Steps>
+
+1. Open the network's tab and click **Connect Account** again.
+2. For a network with a login window, enter the app ID. You can leave the secret field empty; its placeholder reads "Leave empty to keep the existing secret". For a token network, enter the new key.
+3. Approve the same account in the login window, or let RevivePress verify the new key.
+
+</Steps>
+
+The account keeps the same ID, so its rule and post selections and its own template stay in place. The warning on the dashboard goes away once the account works again.
+
+<Aside type="tip" title="LinkedIn needs a reconnect every 60 days">
+LinkedIn access for self-serve apps cannot be renewed automatically. RevivePress shows **Expires soon** two weeks before the end. Plan a reconnect every 60 days.
+</Aside>
+
+## Network options
+
+Below the **Auto-publish to …** switch, each network has its own options: content source, template, caption, share image, target post types, hashtag taxonomies, campaign parameters, and a few network-specific formats.
+
+- Every option and its default: [Social Sharing settings](/docs/settings/social-sharing/).
+- What each format posts: the network's page under **Social networks**.
+- Shared options: [Share templates](/docs/social/share-templates/), [AI captions](/docs/social/ai-captions/), [Image cards](/docs/social/image-cards/) and [Click tracking](/docs/social/click-tracking/).
+
+## Technical details
+
+- **The relay.** The redirect URI points to a relay at `api.wprevivepress.com`. The network sends your browser there, and the relay hands it back to your site's admin. Each connection carries a one-time code that your site checks when the browser comes back. That code expires after one hour.
+- **Where keys are stored.** App IDs, secrets and tokens are stored in your WordPress database, in options that are not loaded on every page. They are never printed into the settings page or sent back to the browser.
+- **Exports.** [Exporting rules](/docs/rules/import-export/) never includes credentials.

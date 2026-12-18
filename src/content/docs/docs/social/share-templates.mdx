@@ -1,0 +1,190 @@
+---
+title: Share templates
+description: Write the text RevivePress posts to each network, with every template tag, hashtag rule and per-network length limit.
+sidebar:
+  order: 3
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+A share template is the message RevivePress posts with each shared article. You write it once per network, with placeholders such as the post title and link. RevivePress fills them in for each post and shortens the text to fit the network.
+</Aside>
+
+A template mixes your own words with **tags**: placeholders in percent signs, such as `%post_title%` and `%post_url%`. When a post is shared, each tag is replaced with the real value. You can also give a single account its own template.
+
+For example, the template `New on the blog: %post_title% %post_url%` becomes "New on the blog: 10 Easy Bread Recipes https://example.com/bread-recipes/".
+
+## Edit a template
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click the network's tab and turn on **Auto-publish to …**.
+3. Find the template field (its name for each network is in the table below).
+4. Type your text. To add a tag, click a tag button above the field; it is inserted where your cursor is.
+5. Click **Save Changes**.
+
+</Steps>
+
+The tag buttons show the most common tags for that network, but every tag on this page works in every template.
+
+| Network | Field | Default template |
+| --- | --- | --- |
+| Facebook | **Message template** | `%post_title% %post_content% %post_url% %hashtags%` |
+| X (Twitter) | **Tweet template** | `%post_title% %post_url% %hashtags%` |
+| Pinterest | **Pin template** | `%post_title% %post_content% %post_url% %hashtags%` |
+| Tumblr | **Tumblr template** | `%post_content%` |
+| LinkedIn | **Update template** | `%post_title% %post_url% %hashtags%` |
+| Threads | **Thread template** | `%post_title% %post_url% %hashtags%` |
+| Instagram | **Caption template** | `%post_title% %post_excerpt% Read more: %post_url% %hashtags%` |
+| Mastodon | **Status template** | `%post_title% %post_url% %hashtags%` |
+| Bluesky | **Post template** | `%post_title% %post_url% %hashtags%` |
+| Telegram | **Message template** | `%post_title%`, a blank line, `%post_url%`, then `%hashtags%` on the next line |
+| Discord | **Message template** | `%post_title% %post_url%` |
+
+<Aside type="note">
+The default appears in the field until you change it. It is stored the first time you save the settings. For Threads, Instagram, Mastodon, Bluesky, Telegram and Discord, an empty template falls back to the default above.
+</Aside>
+
+The **Content source** option next to the template decides what `%post_content%` and `%post_content_N%` contain: the full post content or **Post Excerpt** (the short summary of the post).
+
+If the network's **Caption** option is set to an AI mode, AI writes the text instead. The template is then used only as a reference or a fallback. See [AI captions](/docs/social/ai-captions/).
+
+## Template tags
+
+### Post and site
+
+| Tag | Replaced with |
+| --- | --- |
+| `%post_title%` | The post title, as plain text. |
+| `%post_url%` | The link to the post: the full address or the short `?p=123` link (per **Shared link format**), plus campaign parameters, click tracking and the cache buster if they are on. See [Click tracking](/docs/social/click-tracking/). |
+| `%post_content%` | The **Content source** text, without HTML and shortcodes, shortened to fit the network. See [How text is trimmed](#how-text-is-trimmed). |
+| `%post_content_N%` | The first N characters of the **Content source** text, for example `%post_content_120%`. You can use several lengths in one template. |
+| `%post_excerpt%` | The post's hand-written excerpt. Empty when the post has none. |
+| `%hashtags%` | Hashtags built from the post's categories, tags or other terms. See [Hashtags](#hashtags). |
+| `%post_type%` | The post type name built from its slug, for example "Post" or "Product". |
+| `%post_id%` | The post ID number. |
+| `%short_link%` | The WordPress short link (`?p=123`), without extra parameters. |
+| `%site_name%` | Your site title (**Settings → General**). |
+| `%site_url%` | Your site address. |
+| `%unique_id%` | A random value that changes with every share. Useful when a network refuses a post identical to an earlier one. |
+
+### Author
+
+| Tag | Replaced with |
+| --- | --- |
+| `%post_author_fullname%` | The author's first and last name. |
+| `%post_author_nickname%` | The author's nickname. |
+| `%author_first_name%` | The author's first name. |
+| `%author_last_name%` | The author's last name. |
+
+These come from the author's WordPress profile (**Users → Profile**). A tag is empty when the profile field is empty.
+
+### Custom fields
+
+A custom field is an extra piece of data stored with a post, often added by another plugin. `%cf_FIELD%` is replaced with the custom field named `FIELD`.
+
+For example, `%cf_subtitle%` inserts the value of the `subtitle` field. The name is read in lowercase, with only letters, digits, hyphens and underscores. The tag is empty when the field is missing or holds a list instead of a single value.
+
+### WooCommerce products
+
+When WooCommerce is active, four more tag buttons appear. On anything that is not a product, these tags are empty.
+
+| Tag | Example | Notes |
+| --- | --- | --- |
+| `%product_price%` | `$19.00` | The current price with currency. The sale price while a sale runs, and "min – max" for a variable product. |
+| `%product_sale%` | `On sale: 20% off` | Empty when the product is not on sale. |
+| `%product_rating%` | `4.5/5` | Empty when the product has no reviews. |
+| `%product_stock%` | `In stock`, `3 in stock`, `Out of stock`, `Available on backorder` | |
+
+See [WooCommerce](/docs/tools/woocommerce/) for the rule filters that pair with these tags.
+
+## Hashtags
+
+Each network has a **Hashtag taxonomies** field. Despite the name, you pick individual terms there, grouped by taxonomy. (A taxonomy is a way of grouping posts, such as categories or tags; a term is one category or tag.) For example, pick the categories and tags you want to turn into hashtags.
+
+When a post is shared, each picked term that the post has becomes a hashtag in `%hashtags%`:
+
+- Spaces and hyphens become underscores, and other punctuation is removed. "Tips & Tricks" becomes `#Tips_Tricks`.
+- The hashtags are put in a random order on every share.
+- If none of the picked terms is on the post, `%hashtags%` is empty.
+
+On Tumblr, hashtags become Tumblr tags. On Instagram, hashtags past the 30th are removed from the caption.
+
+## How text is trimmed
+
+RevivePress shortens the text from the inside out, so the link and hashtags are never cut off:
+
+1. Every fixed tag (title, link, hashtags, author and so on) is filled in first.
+2. The room that is left goes to `%post_content%`. Several `%post_content%` tags share it equally.
+3. Each `%post_content_N%` keeps its N characters when there is room. When there is not, the room is shared between them in proportion to their length.
+4. Content is cut back to the last whole word.
+5. If the fixed tags alone are longer than the limit, the content is dropped and the whole text is cut to the limit.
+
+Codes such as `&amp;` are turned into the real characters (`&`) before counting, so the count matches what the network shows.
+
+## Length limits per network
+
+| Network | Limit | How it counts |
+| --- | --- | --- |
+| Facebook | 9,500 characters | Characters |
+| X (Twitter) | 280 | X's own counting: Chinese, Japanese and Korean characters and emoji count as 2, and every link counts as 23 |
+| LinkedIn | 3,000 characters | Characters, after LinkedIn's own escaping |
+| Pinterest | 500 characters (pin description) | Characters |
+| Tumblr | 280 characters | Characters |
+| Threads | 500 | Emoji and some symbols count as several characters |
+| Instagram | 2,200 characters and 30 hashtags | Characters. Links in captions are not clickable on Instagram. |
+| Mastodon | Your server's limit, read when you connect (usually 500) | Characters |
+| Bluesky | 300 characters | Characters |
+| Telegram | 1,024 as a photo caption, 4,096 as a text message | An emoji counts as 2 |
+| Discord | 2,000 characters | Characters |
+
+Telegram uses the 1,024 limit when **Send as photo** is on and the post has an image, and 4,096 otherwise.
+
+## Per-account templates
+
+Every connected account can have its own template. It replaces the network template for that account only. Use it when two accounts on the same network need different wording, for example two Facebook Pages in different languages.
+
+<Steps>
+
+1. In the network's tab, find the account under **Connected accounts** and click **Template**.
+2. Write the template in the **Edit Template** dialog. Click a tag to insert it. The dialog lists the fixed tags from the tables on this page, plus the WooCommerce tags when WooCommerce is active. `%post_content_N%` and `%cf_FIELD%` also work there; type them by hand.
+3. Click **Save Template**. The page reloads.
+
+</Steps>
+
+HTML tags are removed when you save. Leave the field empty to go back to the network template. The account keeps its template when you reconnect it.
+
+## Examples
+
+A short X post with a call to action:
+
+```text
+Updated: %post_title% %post_url% %hashtags%
+```
+
+A Facebook message with a 200-character teaser:
+
+```text
+%post_title%
+
+%post_content_200%
+
+Read the full post: %post_url%
+```
+
+A product share:
+
+```text
+%post_title% – %product_price% %product_sale%
+%post_url%
+```
+
+## Technical details
+
+- Telegram counts length in UTF-16 units, which is why an emoji counts as 2.
+- `%cf_FIELD%` reads post meta with the key `FIELD`.

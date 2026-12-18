@@ -1,0 +1,78 @@
+---
+title: Activate your license
+description: Find your RevivePress Premium license key, activate it on your site, fix a failed activation, and move a license to another site.
+sidebar:
+  order: 1
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress Premium needs an active license key on each site. The key turns on the Premium features, automatic updates and support. You can move a key to another site whenever you like.
+</Aside>
+
+A **license key** is a long code that proves you bought RevivePress Premium. Licenses are handled by Freemius, the service that sells and updates the plugin.
+
+## Find your license key
+
+<Steps>
+
+1. Open [My Account](https://wprevivepress.com/account/) on the RevivePress website and sign in with the email address you bought with.
+2. Open **Licenses**.
+3. Copy the license key.
+
+</Steps>
+
+The key is also in the email you received after buying.
+
+## Activate the license
+
+<Steps>
+
+1. Install and activate the RevivePress Premium plugin. See [Install RevivePress Premium](/docs/getting-started/installation/#install-revivepress-premium).
+2. RevivePress asks for your license. Paste the key into the **License key** field.
+3. Click **Agree & Activate License**.
+
+</Steps>
+
+The Premium features are available straight away. Automatic updates for RevivePress start too.
+
+## If the activation fails
+
+Activation needs your site to contact Freemius' servers. Most failures happen because the server cannot make that connection, often because a PHP extension called cURL is missing or out of date.
+
+<Steps>
+
+1. In WordPress, go to **Tools → Site Health** and open the **Status** tab.
+2. Look under **critical issues** for anything about cURL or about the site not reaching other websites.
+3. If you find one, send it to your hosting company and ask them to fix it. They control the server.
+
+</Steps>
+
+If Site Health shows nothing, [submit a ticket](https://help.wprevivepress.com/index.php?a=add) and include the exact error message.
+
+## Move a license to another site
+
+You can move a license from one site to another at any time. Deactivate it on the old site first, so the site slot is free again.
+
+<Steps>
+
+1. On the old site, go to **RevivePress → Account**.
+2. Click **Deactivate License**.
+3. On the new site, activate the license as described above.
+
+</Steps>
+
+If you no longer have access to the old site, you can also free the slot from **Licenses** in [My Account](https://wprevivepress.com/account/).
+
+<Aside type="note">
+Deactivating the license switches off the Premium features on that site. Your rules and settings stay in the database. See [If your license expires](/docs/getting-started/installation/#install-revivepress-premium) for what happens to Premium options.
+</Aside>
+
+## Related
+
+- [Licenses and plans](/docs/account/licenses-and-plans/): multisite, subdomains, lifetime plans and the trial.
+- [Keep RevivePress up to date](/docs/help/keep-revivepress-updated/)

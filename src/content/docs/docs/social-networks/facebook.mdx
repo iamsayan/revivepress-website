@@ -1,0 +1,167 @@
+---
+title: Connect Facebook
+description: Create a Meta app, connect your Facebook Pages and share republished posts to them.
+sidebar:
+  label: Facebook
+  order: 1
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles to the Facebook Pages you manage. To allow this, you create a free "app" on Meta's developer website, copy two values from it into RevivePress, and approve access.
+</Aside>
+
+## What you need
+
+- A Facebook profile that is an admin of the Page you want to post to.
+- A Meta developer account at developers.facebook.com.
+
+RevivePress posts to Facebook **Pages** only, not to personal profiles or groups.
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Meta app** | A registration on Meta's developer site that lets your website post to your Page. You do not build or install anything. |
+| **App ID** | The public name of your app, a long number. You paste it into RevivePress. |
+| **App secret** | The password of your app. You paste it into RevivePress and keep it private. |
+| **Redirect URI** | The address Facebook sends you back to after you approve access. RevivePress gives it to you; you paste it into your Meta app. |
+| **Permissions** | The things your app is allowed to do, such as "publish posts to a Page". |
+
+See also [OAuth](/docs/getting-started/glossary/#oauth) and [API key and token](/docs/getting-started/glossary/#api-key-and-token) in the glossary.
+
+## Step 1: Open the Facebook tab in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click **Facebook**.
+3. Turn on **Auto-publish to Facebook** and click **Save Changes**.
+4. Click **How to set up Facebook** to open the setup guide. At the top, it shows the **Redirect URI to register** with a **Copy** button. Keep this page open in a browser tab.
+
+</Steps>
+
+<Screenshot src="/screenshots/settings-social.png" caption="Settings → Social Sharing with the Facebook tab selected: Auto-publish to Facebook (still off), the closed How to set up Facebook guide, and Connected accounts with no accounts yet" />
+
+## Step 2: Create the Meta app
+
+These steps match the setup guide in RevivePress.
+
+<Aside type="caution" title="Meta's screens change often">
+Meta changes its developer website from time to time. If a menu or button looks different from what is described here, look for the closest match, or follow Meta's own guide: [Pages API getting started](https://developers.facebook.com/docs/pages-api/getting-started).
+</Aside>
+
+<Steps>
+
+1. Go to developers.facebook.com/apps and click **Create app**. Give it a name (for example "RevivePress for My Site") and pick the use case "Manage everything on your Page". You can skip connecting a business portfolio for now.
+
+2. In that use case, click **Customize** and make sure these permissions are added:
+   - `pages_show_list`
+   - `pages_manage_posts`
+   - `pages_read_engagement`
+   - `pages_manage_metadata`
+   - `pages_read_user_content`
+   - `business_management`
+
+3. Open the app's Facebook Login settings. Paste the redirect URI from RevivePress into **Valid OAuth Redirect URIs** and save. It is:
+
+   ```text
+   https://api.wprevivepress.com/auth/facebook
+   ```
+
+4. Open **App settings → Basic**. Copy the **App ID** and the **App secret**. Keep them for the next step.
+
+</Steps>
+
+<Aside type="caution" title="Paste the redirect URI exactly">
+The redirect URI must match character for character. Use the **Copy** button in RevivePress rather than typing it.
+</Aside>
+
+## Step 3: Connect your Pages in RevivePress
+
+<Steps>
+
+1. Back in RevivePress, in the Facebook tab, click **Connect Account** under **Connected accounts**.
+
+2. In the **New Account** dialog, paste the **App ID** into **App ID** and the **App secret** into **App secret**. Click **Confirm**.
+
+3. A window opens on Facebook. Log in as an admin of your Page and allow every Page you want to share to.
+
+4. When the window closes, the settings page reloads. Each Page you allowed is listed as its own connected account.
+
+</Steps>
+
+If your browser blocks the window, the Facebook login opens in the same tab instead.
+
+Next, select the Pages in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+A share is a Page post with your template text and the post link. Facebook builds the link preview from the page's Open Graph tags. (Open Graph tags are hidden lines in your page that tell Facebook which title and image to show.)
+
+The **Post type format** setting controls the post:
+
+| Option | What is posted |
+| --- | --- |
+| **Post as Status with Link Card** (default) | Your template text plus the post link, shown as a link card. |
+| **Post as Link Preview** | The post link only, without your template text. |
+| **Post as Status Message** | Your template text only, with no link attached. |
+
+The message is limited to 9,500 characters. When the text is too long, RevivePress shortens only the `%post_content%` part, so the title, link and hashtags stay in place. See [Share templates](/docs/social/share-templates/).
+
+## Facebook settings
+
+These fields appear under **Auto-publish to Facebook**. Save them with **Save Changes**.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Facebook Open Graph tags** | Adds `og:title` and `og:image` tags to your pages. Leave it off if Yoast, Rank Math or SEOPress already adds them. | Off |
+| **Post type format** | How the post appears on your Page (see the table above). | Post as Status with Link Card |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Message template** | The text of the share. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_content% %post_url% %hashtags%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Image of the link card (`og:image`, needs Open Graph tags). See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Only share posts of these types. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **Facebook campaign parameters** | Tracking labels added to Facebook links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+Because Facebook reads the link card from your page, the image and title come from your Open Graph tags. If no SEO plugin adds them, turn on **Facebook Open Graph tags**.
+
+## Before other people can connect
+
+While the app is in development mode, only people with a role on the app (you, admins, developers, testers) can connect their Pages.
+
+To connect Pages managed by anyone else, the Page permissions above need Meta App Review, and Meta may ask you to verify your business.
+
+## Reconnecting
+
+Page access does not expire on a timer. If Facebook cancels it, RevivePress gets new access with your stored login. When that fails too, the account shows **Token expired**.
+
+To reconnect:
+
+<Steps>
+
+1. Click **Connect Account** again.
+2. Paste the **App ID**. You can leave **App secret** empty to keep the stored secret.
+3. Approve the same Page.
+
+</Steps>
+
+Your rule and post selections are kept.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "URL blocked" or "redirect_uri is not whitelisted" | The redirect URI is missing from **Valid OAuth Redirect URIs**, or differs by a character. |
+| "Facebook returned no manageable Pages" | You did not allow any Page in the login window, or your profile is not an admin of a Page. |
+| Error 190 (access token expired or invalid) | The password changed, the app was removed or the Page role changed. Reconnect the account. |
+| Error 200 or 10 (permission) | `pages_manage_posts` was not granted, or still needs App Review for this Page. |
+| The link card has no image or the wrong title | Check the page's Open Graph tags, or turn on **Facebook Open Graph tags**. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

@@ -1,0 +1,61 @@
+---
+/**
+ * The header of every page, docs included. In the docs, Starlight's search
+ * and theme switch go in the `tools` slot (see components/docs/Header.astro).
+ */
+import { LINKS } from '../../data/site';
+import { NAV, isCurrent } from '../../data/nav';
+
+interface Props {
+	/** Current path, for aria-current. */
+	path: string;
+}
+
+const { path } = Astro.props;
+---
+
+<header class="site-head" data-head>
+	<div class="wrap site-head__row">
+		<a class="brand" href="/">
+			<img src="/logo.png" alt="" width="30" height="30" />
+			RevivePress
+		</a>
+
+		<slot name="tools" />
+
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+			<span class="sr-only">Menu</span>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+		</button>
+
+		<nav class="nav" id="site-nav" aria-label="Main">
+			<div class="nav__links">
+				{NAV.map((item) => (
+					<a href={item.href} aria-current={isCurrent(path, item.href) ? 'page' : undefined}>
+						{item.label}
+					</a>
+				))}
+			</div>
+			<div class="nav__end">
+				<a href={LINKS.accountPage} aria-current={isCurrent(path, LINKS.accountPage) ? 'page' : undefined}>My Account</a>
+				<a class="btn btn--primary btn--sm" href={LINKS.free}>Get it free</a>
+			</div>
+		</nav>
+	</div>
+</header>
+
+<script>
+	// Mobile menu, and the header's hairline once the page scrolls.
+	const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+	const nav = document.getElementById('site-nav');
+	toggle?.addEventListener('click', () => {
+		const open = toggle.getAttribute('aria-expanded') !== 'true';
+		toggle.setAttribute('aria-expanded', String(open));
+		nav?.classList.toggle('is-open', open);
+	});
+
+	const head = document.querySelector('[data-head]');
+	const onScroll = () => head?.classList.toggle('is-scrolled', window.scrollY > 8);
+	onScroll();
+	window.addEventListener('scroll', onScroll, { passive: true });
+</script>

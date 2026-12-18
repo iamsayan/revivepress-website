@@ -1,0 +1,142 @@
+---
+title: Rules overview
+description: What a republish rule is, how the Republish Rules screen works, and what the free edition's one-rule limit means.
+sidebar:
+  order: 1
+---
+
+import { Aside, Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+A rule brings your older posts back to the top of your site on a timetable you choose. Set it up once and it keeps working in the background. You see and manage all your rules on the **Republish Rules** screen.
+</Aside>
+
+A [rule](/docs/getting-started/glossary/#rule) is a set of instructions that says which older posts to [republish](/docs/getting-started/glossary/#republish) and when. Republishing gives an old post a new date, so it shows up again on your front page, in your archives and in your RSS feed. Rules are the main way to keep your best older posts in front of readers without editing each one by hand.
+
+## What a rule does
+
+Each rule is made of four parts:
+
+| Part | What it decides | Read more |
+| --- | --- | --- |
+| **Schedule** | When the rule fires: once, on a repeating pattern, or on your own list of dates. | [Schedule](/docs/rules/schedule/) |
+| **Post selection** | Which posts can be picked each time, in what order, and how many. | [Post selection](/docs/rules/post-selection/) |
+| **Republish action** | What happens to each picked post: a new publish date, or a fresh copy. | [Republish actions](/docs/rules/republish-actions/) |
+| **Extras** (Premium) | AI refresh and evergreen selection, and the social accounts that share each republished post. | [AI options](/docs/rules/ai-options/), [Social options](/docs/rules/social-options/) |
+
+Each time the rule fires is called a [run](/docs/getting-started/glossary/#run). At every run, RevivePress:
+
+<Steps>
+
+1. Checks that the rule is still turned on and that its daily limit is not reached.
+2. Finds the posts that match the rule, in the rule's pick order, up to the number of posts per run.
+3. Lines up each picked post for republishing. If you set a [random delay (jitter)](/docs/rules/republish-actions/#random-delay-jitter), each post gets its own time inside that delay.
+4. Records the run. For a repeating schedule, it also sets up the next run.
+
+</Steps>
+
+The republish itself happens in the background, usually within a minute of the planned time. See [How scheduling works](/docs/getting-started/how-scheduling-works/) for more.
+
+All times on the rule screens use your site time zone. You set it in WordPress under **Settings → General**.
+
+## The Republish Rules screen
+
+In the WordPress admin menu, click **RevivePress**. The first item, **Dashboard**, opens the **Republish Rules** screen.
+
+<Screenshot src="/screenshots/rules-list.png" caption="RevivePress → Dashboard: the Republish Rules screen with one enabled rule card, Global Republish" />
+
+### Top of the screen
+
+- The **Republish Rules** title, followed by two small labels:
+  - The number of rules you have. On the free edition it reads like "1 of 1" (rules in use of rules allowed). On Premium it shows the total.
+  - **N live**: how many rules are turned on right now.
+- **Search rules…**: shows only the rules whose name matches what you type. If nothing matches, the screen says "No rules match your search."
+- **Import**: creates a new rule from an exported `.json` file. See [Import and export](/docs/rules/import-export/).
+- **Add Rule**: starts a new rule. See [Create a rule](/docs/rules/create-a-rule/).
+
+### Rule cards
+
+Each rule has its own card:
+
+| Part of the card | What it shows or does |
+| --- | --- |
+| Switch | Turns the rule on or off without opening it. A message confirms "Rule enabled." or "Rule disabled." |
+| Rule name | Opens the rule for editing. |
+| Tags | A short schedule summary and up to three post types the rule picks from (more show as "+N"). |
+| **Next:** | The date and time of the next run, and how far away it is. Shown only while the rule is on and a run is planned. Otherwise it says **Not scheduled**. |
+| **Last run:** | When the rule last fired, or **Never ran**. After the first run it also shows how many runs so far ("3 runs"). |
+| **Edit** | Opens the rule builder. |
+| Duplicate (copy icon) | Makes a copy named "*Rule name* (copy)". The copy is turned **off**. It opens in the builder with the notice "Rule duplicated — review it and enable when ready." |
+| Export (download icon) | Downloads the rule as a JSON file. See [Import and export](/docs/rules/import-export/). |
+| Delete (trash icon) | Asks "Delete this rule? Its schedule is removed with it." Deletes the rule after you confirm. |
+
+<Aside type="caution" title="Deleting a rule">
+Deleting a rule removes the rule and its schedule. You cannot undo this. To pause a rule instead, turn its switch off.
+</Aside>
+
+### When you have no rules
+
+With no rules yet, the screen shows **No republish rules yet** with two buttons: **Create your first rule** and **Import a rule**.
+
+## Turn a rule on or off
+
+A rule only runs while it is turned on (enabled). You can turn it on or off in two places:
+
+- With the switch on its card in the list.
+- With the **Enabled** / **Disabled** switch next to the rule name in the builder. This change is saved with the rule.
+
+Turning a rule off cancels its next planned run. Turning it on (or saving it while it is on) plans the schedule again, counting from that moment:
+
+- A **Recurring** schedule picks up at its next normal time.
+- A **Custom dates** schedule picks up at the next date in its list that is still in the future.
+- A **One-time** schedule is planned again. **After interval** counts the wait from now. An **On date** time that has already passed runs about a minute later. If you do not want a one-time rule to run again, turn it off after it has run.
+
+When a schedule has nothing left to run, the card shows **Not scheduled**.
+
+<Aside type="note">
+New rules opened from **Start from scratch** or a template start with the switch on. A duplicated or imported rule starts **off**, so nothing runs before you check it.
+</Aside>
+
+## Free edition: one rule
+
+The free edition includes exactly **one** republish rule. Premium removes the limit.
+
+- You can always edit your existing rule.
+- Every way of creating a rule counts against the limit: **Add Rule**, **Duplicate**, **Import** and Build with AI. At the limit, **Add Rule** shows a lock icon. It opens a screen that says "The free edition includes one Republish Rule, and yours is already set up." with an **Upgrade to Premium** button.
+- If a new rule reaches the server anyway, it is refused with "The free version allows exactly one Republish Rule. Upgrade to Premium to create unlimited rules."
+
+### Premium options on the free edition
+
+Some rule options are Premium. In the builder they show a lock icon. In these docs they are marked **(Premium)**. On the free edition, RevivePress puts these options back to their defaults whenever a rule is saved, imported or created from a template, whatever the form or file contains:
+
+| Option | Value on the free edition |
+| --- | --- |
+| Schedule types **One-time** and **Custom dates** | Changed to a **Recurring** schedule |
+| **Ends** | Never ends |
+| **Post statuses** | Published only |
+| **Author filter** | No author filter |
+| **Posts per run** | 1 |
+| **Daily limit** | No limit |
+| **Exclude published before**, **Featured image required**, **Skip sticky posts** | Off |
+| Republish action **Create Duplicate** | **Republish Original** |
+| **Silent publishing**, **Keep post GUID** | Off |
+| AI refresh and evergreen selection, Search Console targeting, WooCommerce filters | Off |
+| Social sharing accounts | None |
+
+<Aside type="caution" title="Moving from Premium back to free">
+If a rule uses Premium options and you later save it on the free edition, those options are reset to the values above.
+</Aside>
+
+## The Global Republish rule
+
+The first time RevivePress 2.x runs, it creates one rule named **Global Republish** and turns it on. This happens on a new install and after an upgrade. If you upgraded from RevivePress 1.x, this rule takes over your old Global Republish settings. You edit it like any other rule. On the free edition, it is your one rule.
+
+## Next steps
+
+<CardGrid>
+  <LinkCard title="Create a rule" href="/docs/rules/create-a-rule/" description="Start from scratch, a template or a description." />
+  <LinkCard title="Schedule" href="/docs/rules/schedule/" description="Every schedule option explained." />
+  <LinkCard title="Post selection" href="/docs/rules/post-selection/" description="Choose which posts a rule picks." />
+  <LinkCard title="Preview and testing" href="/docs/rules/preview-and-testing/" description="Check a rule before and after it runs." />
+</CardGrid>

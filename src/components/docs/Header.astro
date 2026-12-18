@@ -1,0 +1,144 @@
+---
+/**
+ * Docs header: the site's brand and main navigation around Starlight's
+ * search and theme switch, so the docs read as part of wprevivepress.com.
+ */
+import Search from 'virtual:starlight/components/Search';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { LINKS } from '../../data/site';
+import { NAV, isCurrent } from '../../data/nav';
+
+const path = Astro.url.pathname;
+---
+
+<div class="rp-head">
+	<a class="rp-head__brand" href="/">
+		<img src="/logo.png" alt="" width="28" height="28" />
+		<span>RevivePress</span>
+		<span class="rp-head__docs">Docs</span>
+	</a>
+	<div class="rp-head__search print:hidden"><Search /></div>
+	<nav class="rp-head__nav print:hidden" aria-label="Main">
+		{NAV.map((item) => (
+			<a href={item.href} aria-current={isCurrent(path, item.href) ? 'page' : undefined}>{item.label}</a>
+		))}
+	</nav>
+	<div class="rp-head__end print:hidden">
+		<ThemeSelect />
+		<a class="rp-head__cta" href={LINKS.free}>Get it free</a>
+	</div>
+</div>
+
+<style>
+	.rp-head {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		height: 100%;
+	}
+
+	.rp-head__brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		flex: none;
+		color: var(--sl-color-white);
+		font-size: 1.1rem;
+		font-weight: 650;
+		letter-spacing: -0.02em;
+		text-decoration: none;
+	}
+
+	.rp-head__brand img {
+		border-radius: 7px;
+	}
+
+	.rp-head__docs {
+		padding: 0.05rem 0.5rem;
+		border-radius: 999px;
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-accent-high);
+		font-size: 0.8rem;
+		font-weight: 600;
+		letter-spacing: 0;
+	}
+
+	.rp-head__search {
+		flex: 1;
+		display: flex;
+		justify-content: center;
+		min-width: 0;
+	}
+
+	.rp-head__nav {
+		display: none;
+		gap: 0.15rem;
+	}
+
+	.rp-head__nav a {
+		padding: 0.4rem 0.65rem;
+		border-radius: 8px;
+		color: var(--sl-color-gray-2);
+		font-size: 0.95rem;
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.rp-head__nav a:hover {
+		color: var(--sl-color-white);
+		background: var(--sl-color-gray-6);
+	}
+
+	.rp-head__nav a[aria-current='page'] {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+
+	.rp-head__end {
+		display: none;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.rp-head__cta {
+		display: inline-flex;
+		align-items: center;
+		min-height: 36px;
+		padding: 0 0.9rem;
+		border-radius: 9px;
+		background: #005ae0;
+		color: #fff;
+		font-size: 0.925rem;
+		font-weight: 560;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.rp-head__cta:hover {
+		background: #0046b0;
+		color: #fff;
+	}
+
+	@media (min-width: 50rem) {
+		.rp-head__end {
+			display: flex;
+		}
+	}
+
+	@media (min-width: 72rem) {
+		.rp-head__nav {
+			display: flex;
+		}
+
+		.rp-head__search {
+			justify-content: flex-start;
+			max-width: 22rem;
+		}
+	}
+
+	@media (max-width: 30rem) {
+		.rp-head__brand span:not(.rp-head__docs) {
+			display: none;
+		}
+	}
+</style>

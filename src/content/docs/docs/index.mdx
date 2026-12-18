@@ -1,0 +1,52 @@
+---
+title: RevivePress documentation
+description: Learn how to republish old WordPress posts automatically, share them to social networks, refresh them with AI and measure the results.
+template: splash
+hero:
+  title: Keep your old content evergreen
+  tagline: RevivePress republishes your best older posts on a schedule, so they reach your front page, archives and RSS feeds again. Share them to social networks, refresh them with AI and see what each republish brought back.
+  actions:
+    - text: Get started
+      link: /docs/getting-started/introduction/
+      icon: right-arrow
+    - text: Create your first rule
+      link: /docs/getting-started/quick-start/
+      variant: minimal
+  image:
+    html: '<div class="rp-hero-shot"><div class="rp-hero-shot__bar" aria-hidden="true"><span></span><span></span><span></span></div><img src="/screenshots/rule-builder.png" alt="The RevivePress rule builder: schedule settings on the left, the Rule summary and the upcoming runs on the right." width="1600" height="1333" /></div>'
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import FeatureCard from '~/components/docs/FeatureCard.astro';
+
+## Explore the docs
+
+<CardGrid>
+	<FeatureCard title="Republish rules" icon="seti:clock" href="/docs/rules/overview/">
+		Pick which posts come back, how often and how. Schedules, filters, daily limits and live preview.
+	</FeatureCard>
+	<FeatureCard title="Single posts" icon="document" href="/docs/single-posts/post-metabox/">
+		Schedule one post, republish it now, or rewrite it safely with Rewrite & Republish.
+	</FeatureCard>
+	<FeatureCard title="Social sharing" icon="comment" href="/docs/social/overview/">
+		Share republished posts to 11 networks with templates, AI captions and image cards.
+	</FeatureCard>
+	<FeatureCard title="AI features" icon="star" href="/docs/ai/overview/">
+		Refresh titles and content, pick evergreen posts, chat with the Assistant or connect an MCP client.
+	</FeatureCard>
+	<FeatureCard title="Results & SEO" icon="open-book" href="/docs/insights/results/">
+		See views before and after each republish, connect Google Search Console and ping IndexNow.
+	</FeatureCard>
+	<FeatureCard title="Settings reference" icon="setting" href="/docs/settings/overview/">
+		Every option on the Settings screen, what it does and its default.
+	</FeatureCard>
+</CardGrid>
+
+## Need help?
+
+<CardGrid>
+	<LinkCard title="Troubleshooting" description="Posts not republishing? Start here." href="/docs/help/troubleshooting/" />
+	<LinkCard title="FAQ" description="SEO, permalinks, caching and more." href="/docs/help/faq/" />
+	<LinkCard title="Developers" description="Hooks, filters, REST API and data reference." href="/docs/developers/hooks/" />
+	<LinkCard title="Changelog" description="What changed in each version." href="/docs/help/changelog/" />
+</CardGrid>

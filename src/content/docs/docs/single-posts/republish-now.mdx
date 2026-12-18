@@ -1,0 +1,98 @@
+---
+title: Republish now
+description: Republish, duplicate, rewrite or share a single post right away with the one-click action links on the Posts screen and in the editor.
+sidebar:
+  order: 2
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Turn on the quick actions once, and every post gets a **Republish** link. One click gives that post today's date right away, with no schedule needed. You can also copy, rewrite or share a post the same way.
+</Aside>
+
+One-click quick actions let you republish, duplicate, rewrite or share a single post without waiting for a schedule. Use them when a post needs attention now, for example after you update an old article.
+
+The actions appear as links on the **Posts** screen and as buttons in the editor. They work the same way as scheduled runs. They are logged, they send notifications and social shares, and they clear caches.
+
+## Turn on the quick actions
+
+<Steps>
+
+1. Open **RevivePress → Settings** and select the **Editor & Actions** tab.
+2. In the **One-click quick actions** card, turn on **Enable one-click instant action links**.
+3. Pick the actions, locations, post types and roles (see below).
+4. Click **Save Changes** in the save bar.
+
+</Steps>
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable one-click instant action links** | Adds the action links to post lists and the editor. | Off |
+| **Available action types** | Which actions to offer: **Republish (Instant)**, **Duplicate (Instant)**, **Rewrite & Republish**, **Social Share**. | Republish (Instant), Duplicate (Instant) |
+| **Action link locations** | Where the links appear: **Post List Table (Row Actions)** and **Post Edit Screen**. | Post List Table (Row Actions) |
+| **Target post types** | Post types that get the links. | Posts |
+| **Allowed user roles** | Roles that can see and run the actions. | Administrator |
+
+Users also need permission to edit the post. See [Editor & Actions settings](/docs/settings/editor-and-actions/).
+
+## Where the actions appear
+
+### Posts screen row actions
+
+With **Post List Table (Row Actions)** selected, go to **Posts → All Posts** and move your mouse over a post. These links appear under its title:
+
+| Link | Action |
+| --- | --- |
+| **Republish** | Republishes the post now. |
+| **Clone** | Publishes a duplicate now. |
+| **Rewrite & Republish** | Creates a scheduled copy to edit, then opens it. |
+| **Share** | Shares the post to social networks now. |
+
+Row links are not shown for drafts, scheduled posts or posts in the trash.
+
+### RevivePress Actions box in the editor
+
+With **Post Edit Screen** selected, the editor shows a **RevivePress Actions** box in the sidebar with the buttons **Republish**, **Clone**, **Rewrite** and **Share**. The box is not shown for scheduled posts, posts in the trash, or a pending Rewrite & Republish copy.
+
+## What each action does
+
+### Republish
+
+Moves the post's publish date to now, through the same steps as a scheduled republish. The post must be published. For example, if you just updated a 2022 article, click **Republish** and it shows today's date at the top of your blog.
+
+If the post has a pending run from its [per-post schedule](/docs/single-posts/post-metabox/) or from a rule, the manual run takes its place:
+
+- For a recurring schedule, the next run is scheduled as usual.
+- For a one-time schedule, the schedule is finished.
+
+After the run, the page reloads.
+
+### Clone
+
+Publishes a duplicate of the post right away and keeps the original unchanged. In Settings this action is called **Duplicate (Instant)**. See [Rewrite & Republish and Duplicate](/docs/single-posts/rewrite-and-republish/#duplicate-a-post) for what is copied.
+
+### Rewrite & Republish
+
+Creates a scheduled copy of the post and opens it in the editor, so you can rework it. When the copy publishes, it replaces the original. Only one copy per post can exist at a time, so the link is hidden while a copy is pending. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
+
+### Share
+
+Lines up a share of the post to your social accounts without republishing it. The accounts come from the post's **Social sharing** setting in the metabox, then from the rule selection. When the share is lined up, the link changes to a check mark. If it fails, an error message explains why. See [Social sharing overview](/docs/social/overview/).
+
+## When an action does not run
+
+You see an error page instead of a result when:
+
+- **You are not allowed to perform this action.** The quick actions are off, the action is not in **Available action types**, the post type is not in **Target post types**, or your role is not allowed.
+- **An error occurred while performing RevivePress Actions.** The post could not be republished or copied. Common reasons: the post is set to **Off** in its metabox, or it is not published. The [Event Logs](/docs/tools/event-logs/) show the reason.
+- **You can only make one Rewrite & Republish duplicate at a time.** The post already has a pending copy, or it is a copy itself.
+
+<Aside type="note">
+There is no bulk action for republishing many posts at once. To republish a group of posts, create a [rule](/docs/rules/create-a-rule/). To run a rule straight away, ask the [AI Assistant](/docs/ai/assistant/) or an [MCP client](/docs/ai/mcp/) to run it (the `run-rule-now` ability); see [Preview and testing](/docs/rules/preview-and-testing/).
+</Aside>

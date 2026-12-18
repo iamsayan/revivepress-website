@@ -1,0 +1,118 @@
+---
+title: Rewrite & Republish and Duplicate
+description: Rework a live post in a scheduled copy that replaces the original when it publishes, or publish a duplicate of a post while keeping the original.
+sidebar:
+  order: 3
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+**Rewrite & Republish** lets you rework a live post in a private copy. At the time you choose, the copy replaces the original at the same web address. **Duplicate** publishes a second copy of a post and leaves the original online.
+</Aside>
+
+RevivePress has two ways to republish a post as a new post entry instead of only changing its date:
+
+- **Rewrite & Republish** makes a copy you can edit in private. When the copy publishes, it takes over the original's web address (URL) and comments, and the original is removed. Use it to rework a live article without showing half-finished changes.
+- **Duplicate** publishes a copy right away and leaves the original as it is. Use it when you want both versions online.
+
+## Rewrite & Republish
+
+### Start a rewrite
+
+<Steps>
+
+1. Turn on the quick actions and add **Rewrite & Republish** to **Available action types**. See [Republish now](/docs/single-posts/republish-now/#turn-on-the-quick-actions).
+2. Go to **Posts → All Posts**, move your mouse over the post and click **Rewrite & Republish**. Or, in the editor, click the **Rewrite** button in the **RevivePress Actions** box.
+3. RevivePress creates a copy of the post, scheduled about one hour from now, and opens it in the editor.
+4. Edit the copy. To change when it replaces the original, change its publish date to a future date and time, then update it.
+
+</Steps>
+
+While the copy is pending:
+
+- The copy shows the notice: "This post is scheduled to replace the post *(title)* on *(date)* at *(time)*."
+- The original shows a warning that a duplicate is scheduled to replace it on that date, and that changes you make to the original will be replaced.
+- On the Posts screen the copy is labeled **Republish Scheduled (#ID)**, where ID is the original post's ID.
+- Only one copy per post can exist. The **Rewrite & Republish** link is hidden on the original until the copy is gone.
+
+### The copy stays scheduled
+
+The copy always stays scheduled (waiting to publish). If you save it with a date that is now or in the past, RevivePress moves its date one day ahead instead of publishing it early. To publish sooner, set a date a few minutes in the future. For example, at 14:00, set the date to today at 14:10.
+
+<Aside type="tip">
+The copy also appears on the [Content Calendar](/docs/tools/calendar/) as a **Rewrite & Republish copy**, with a link to the original post.
+</Aside>
+
+### What happens when the copy publishes
+
+When WordPress publishes the scheduled copy, the copy takes the original's place. Readers see the new text at the old address, with the old comments. In detail, RevivePress:
+
+1. Gives the copy the original's slug (web address), GUID (the hidden ID feed readers use) and parent, and sets its publish date to now.
+2. Copies all comments from the original to the copy, with their dates, approval state, replies and comment meta (extra comment data).
+3. Keeps the original publish date and the republish history on the copy.
+4. Permanently deletes the original post.
+5. Restores the original slug on the copy, so the URL stays the same.
+
+The original is only deleted after the copy is published. If publishing the copy fails, the original stays, the copy stays linked to it, and the error is logged.
+
+The replacement is logged as a **Scheduled Post** event in the [Event Logs](/docs/tools/event-logs/). The usual after-republish tasks then run: clearing the [cache](/docs/getting-started/glossary/#cache) (saved copies of your pages), the email notification, social sharing and [LinkBoost](/docs/tools/linkboost/) suggestions.
+
+<Aside type="danger" title="The original is deleted, not trashed">
+When the copy publishes, the original post is permanently deleted. Anything you changed on the original after creating the copy is lost. Make all edits on the copy.
+</Aside>
+
+### Cancel a rewrite
+
+- **Trash the copy** to stop it from publishing. A copy in the trash still blocks a new rewrite: the original shows a notice asking you to permanently delete the copy first.
+- **Permanently delete the copy** to unlink it. You can then start a new rewrite of the original.
+- If you delete the original while a copy is pending, the copy is released and stays a normal scheduled post.
+
+## Duplicate a post
+
+A duplicate is a new, published post with the current date. The original is not changed. You can duplicate a post in three ways:
+
+- Click **Clone** on the Posts screen or in the **RevivePress Actions** box. See [Republish now](/docs/single-posts/republish-now/).
+- Set **Republish action** to **Duplicate as a new post** in the [post metabox](/docs/single-posts/post-metabox/#republish-action), so the post's own schedule duplicates it.
+- Use the **Create Duplicate** action in a rule. See [Republish actions](/docs/rules/republish-actions/).
+
+### What the duplicate gets
+
+| Copied | Not copied |
+| --- | --- |
+| Title, content and excerpt | Comments |
+| Author, comment and ping settings, password | The original's old-slug and old-date redirects |
+| Parent and menu order | The edit lock and last editor |
+| All categories, tags and other terms | Jetpack Publicize share state |
+| Custom fields (post meta) | RevivePress state of the original, such as schedules, GUID history, the AI refresh backup, the evergreen score and LinkBoost suggestions |
+
+If the original opted out of social sharing, the duplicate does too.
+
+The duplicate gets its own slug, built from the title with a random number added, so it does not clash with the original. If the post has [alternate titles](/docs/single-posts/post-metabox/#alternate-titles) turned on, the duplicate uses one of them.
+
+The run is logged on the original post as **Duplicate Post**, with the message "Post Duplicated. New Post:" and a link to the new post. The republish date is added to the original's history.
+
+If something fails while copying terms or custom fields, the half-built duplicate is deleted.
+
+### WooCommerce products
+
+With WooCommerce active:
+
+- A duplicated simple product does not keep the SKU, sales count, average rating, rating count or review count.
+- Variable products are never duplicated, because their variations would not be copied. The run is skipped with a logged reason. Republish them instead.
+
+See [WooCommerce](/docs/tools/woocommerce/).
+
+## Technical details
+
+These hooks let a developer change how duplicates are made:
+
+- `revivepress/clone_meta_denylist` filters the custom fields that are not copied to a duplicate.
+- `revivepress/clone_process_args` filters the new post's data before it is created.
+
+See [Hooks](/docs/developers/hooks/).

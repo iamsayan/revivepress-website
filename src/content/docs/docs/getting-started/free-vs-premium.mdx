@@ -1,0 +1,178 @@
+---
+title: Free vs Premium
+description: A detailed, option-by-option comparison of the free RevivePress plugin and RevivePress Premium.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+The free plugin republishes old posts with one rule. Premium adds more rules, more control over which posts are picked, social sharing, AI help and reports. Use this page to check whether a feature you read about needs Premium.
+</Aside>
+
+RevivePress comes in two editions built from the same code:
+
+- the free plugin from WordPress.org,
+- RevivePress Premium.
+
+In the plugin, Premium-only controls carry a lock icon or a **Premium feature** pill. You can still see them in the free edition, but they do nothing there. When you save a rule, its Premium options go back to their free defaults.
+
+<Aside type="note" title="The free edition has one rule">
+The free edition includes exactly one Republish [Rule](/docs/getting-started/glossary/#rule). A fresh install creates it for you (**Global Republish**). That is why the **Add Rule** button shows a lock and leads to an upgrade screen.
+
+You can edit, disable, export and delete that rule at any time. If you delete it, you can create a new one. Premium has no rule limit.
+</Aside>
+
+## Republish Rules
+
+| Feature | Free | Premium |
+| --- | --- | --- |
+| Number of rules | 1 | Unlimited |
+| Add Rule start screen: blank rule, templates, Build with AI | Yes | Yes |
+| Import a rule | Only when you have no rule yet | Yes |
+| Export, duplicate, enable/disable, delete | Yes (duplicate needs a free slot) | Yes |
+| Live schedule preview in the builder | Yes | Yes |
+
+Details: [Rules overview](/docs/rules/overview/), [Create a rule](/docs/rules/create-a-rule/), [Import and export](/docs/rules/import-export/).
+
+### Schedule card
+
+| Option | Free | Premium |
+| --- | --- | --- |
+| **Recurring** schedule (**Repeats every** minutes, hours, days, weeks, months or years) | Yes | Yes |
+| **Run on weekdays**, **Monthly pattern**, **Daily window**, **Starts on** | Yes | Yes |
+| **One-time** schedule (**After interval** or **On date**) | No | Yes |
+| **Custom dates** schedule | No | Yes |
+| **Ends** (Never, After N runs, On a date) | Always "Never" | Yes |
+
+Details: [Schedule](/docs/rules/schedule/).
+
+### Post selection card
+
+| Option | Free | Premium |
+| --- | --- | --- |
+| **Post types** (any public post type) | Yes | Yes |
+| **Taxonomies & terms** (include or exclude) | Yes | Yes |
+| **Pick order** | Yes | Yes |
+| **Post age window** | Yes | Yes |
+| **Force include posts**, **Force exclude posts** | Yes | Yes |
+| **Post statuses** | Published only | Any status |
+| **Author filter** | No | Yes |
+| **Posts per run** | 1 | Any number, or all eligible posts |
+| **Daily limit** | No limit | Yes |
+| **Exclude published before** | No | Yes |
+| **Featured image required** | No | Yes |
+| **Skip sticky posts** | No | Yes |
+| **WooCommerce** product filters | No | Yes |
+| **Search Console targeting** | No | Yes |
+
+Details: [Post selection](/docs/rules/post-selection/), [WooCommerce](/docs/tools/woocommerce/), [Search targeting](/docs/insights/search-targeting/).
+
+### Republish action card
+
+| Option | Free | Premium |
+| --- | --- | --- |
+| **Republish Original** | Yes | Yes |
+| **Create Duplicate** | No | Yes |
+| **Post position** (top of the list or below the newest post) | Yes | Yes |
+| **Random delay (Jitter)** | Yes | Yes |
+| **Silent publishing** | No | Yes |
+| **Keep post GUID** | No | Yes |
+
+Details: [Republish actions](/docs/rules/republish-actions/).
+
+### AI and social cards
+
+| Card | Free | Premium |
+| --- | --- | --- |
+| **AI refresh & selection** (new title, "Updated on" note, excerpt, facts, meta description, review mode, evergreen selection) | No | Yes |
+| **Social sharing** (accounts each rule shares to) | No | Yes |
+
+Details: [AI options in rules](/docs/rules/ai-options/), [Social options in rules](/docs/rules/social-options/).
+
+## Single posts
+
+| Feature | Free | Premium |
+| --- | --- | --- |
+| Per-post republish schedule in the post editor | No | Yes |
+| One-click actions: **Republish**, **Clone**, **Rewrite & Republish**, **Share** | No | Yes |
+| Republish Tags taxonomy | No | Yes |
+| Republish info column and filters on the Posts screen | No | Yes |
+| Alternate titles and custom URL on republish | No | Yes |
+
+Details: [Post metabox](/docs/single-posts/post-metabox/), [Republish now](/docs/single-posts/republish-now/), [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/), [Republish Tags](/docs/single-posts/republish-tags/), [Post list columns](/docs/single-posts/post-list-columns/).
+
+## Settings
+
+| Tab and option | Free | Premium |
+| --- | --- | --- |
+| **Display & Ordering**: **Banner display placement**, **Banner prefix text** | Yes | Yes |
+| **Display & Ordering**: **Target post types**, **Banner date & time format** | Posts only, WordPress date and time format | Yes |
+| **Display & Ordering**: **Frontend archive sorting order** | No | Yes |
+| **Editor & Actions** tab | No | Yes |
+| **Notifications** tab (email alerts) | No | Yes |
+| **Social Sharing** tab | No | Yes |
+| **System & Diagnostics**: **Enable event logging**, log retention | No | Yes |
+| **System & Diagnostics**: **Synchronize translated posts (WPML / Polylang)** | No | Yes |
+| **System & Diagnostics**: **Erase all plugin data on uninstall** | Yes | Yes |
+| **Tools & Database**: **Re-generate Republish Schedules** | No | Yes |
+| **Tools & Database**: all other tools | Yes | Yes |
+
+Details: [Settings overview](/docs/settings/overview/).
+
+## Social sharing
+
+All social features are Premium: sharing to Facebook Pages, X (Twitter), LinkedIn, Pinterest, Tumblr, Threads, Instagram, Mastodon, Bluesky, Telegram and Discord; message templates; AI captions; image cards; the evergreen re-share queue; and click tracking. See [Social overview](/docs/social/overview/).
+
+## AI
+
+| Feature | Free | Premium |
+| --- | --- | --- |
+| **RevivePress → AI** screen and provider choice | Yes | Yes |
+| **Build with AI** (draft a rule from a description) | Yes | Yes |
+| **Write with AI** in the editor (titles and "Updated on" notes) | Yes | Yes |
+| Social caption suggestions in the editor | No | Yes |
+| Abilities and the MCP endpoint | Yes | Yes |
+| Abilities that schedule or republish a single post, list social accounts or suggest social captions | No | Yes |
+| AI Assistant | No | Yes |
+| AI refresh on republish, AI evergreen selection | No | Yes |
+| AI Content Refresh Pro and the review queue | No | Yes |
+
+All AI features need a recent WordPress and a connected [AI provider](/docs/getting-started/glossary/#ai-provider). See [AI overview](/docs/ai/overview/) and [Abilities](/docs/ai/abilities/).
+
+## Insights, SEO and tools
+
+| Feature | Free | Premium |
+| --- | --- | --- |
+| **Results** dashboard | Preview with sample data | Yes |
+| View tracking and weekly email report | No | Yes |
+| Google Search Console connection | No | Yes |
+| IndexNow and sitemap `lastmod` | No | Yes |
+| **Content Health** (stale posts by age, exclude from republishing) | Yes | Yes, plus **Republish** from the list |
+| **Undo republish** | Yes | Yes, AI changes go back too |
+| **Overlap** tab (posts competing for the same search) | Yes | Yes |
+| Content health in the post editor | Yes | Yes |
+| **Skip unchanged posts** rule option | Yes | Yes |
+| AI **Usage & Costs** and monthly token limit | Yes | Yes |
+| **Skip top-ranking posts** (Search Console) | No | Yes |
+| AI **Refresh level** and **Check facts on the web** | No | Yes |
+| **Content health** in the weekly email | No | Yes |
+| **Content Calendar** | No | Yes |
+| WooCommerce mode | No | Yes |
+| LinkBoost internal link suggestions | No | Yes |
+| **Event Logs** | No | Yes |
+| Email notifications | No | Yes |
+| **Republish Activity** dashboard widget | No | Yes |
+
+## Behind the scenes
+
+These features work in the background. Words like [cache](/docs/getting-started/glossary/#cache) and [permalink](/docs/getting-started/glossary/#permalink-and-slug) are explained in the Glossary.
+
+| Feature | Free | Premium |
+| --- | --- | --- |
+| Background tasks, retries and self-repair | Yes | Yes |
+| `%rvp_*%` permalink tags that keep date-based URLs stable | Yes | Yes |
+| Cache purge after a republish | Whole site cache of supported caching plugins | Only the republished post |
+| **Scheduled Tasks** screen | Yes | Yes |
+| Support | WordPress.org forums | Priority email support |

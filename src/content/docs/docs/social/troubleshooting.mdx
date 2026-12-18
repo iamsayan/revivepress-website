@@ -1,0 +1,123 @@
+---
+title: Social sharing troubleshooting
+description: Find out why a post was not shared, and fix the most common connection, image, length and rate-limit errors.
+sidebar:
+  label: Troubleshooting
+  order: 8
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+If a post did not appear on a social network, RevivePress almost always wrote down why in **RevivePress → Event Logs**. Start there, then use the checklists on this page to fix the cause.
+</Aside>
+
+For errors from one network, also check the **Common errors** list in that network's setup guide (**How to set up …** in its tab) and the network's page under **Social networks**.
+
+## Start with the Event Logs
+
+Every share attempt is logged, successful or not.
+
+<Steps>
+
+1. Go to **RevivePress → Event Logs**.
+2. Filter by the event **Social Share**. To see one network only, also filter by **Provider**.
+3. Find the entry for the post. A failed share shows the network's answer or RevivePress's reason.
+
+</Steps>
+
+See [Event Logs](/docs/tools/event-logs/) for the filters and export.
+
+If there is **no** share entry at all for a republished post, RevivePress decided not to share it, or the background task has not run yet. Work through the next section.
+
+## Nothing was shared
+
+Check these in order. Stop at the first one that is not right.
+
+1. **Is the network on?** In **RevivePress → Settings → Social Sharing**, the network's **Auto-publish to …** switch must be on, and you must have clicked **Save Changes**.
+2. **Is the account active?** Its card must show **Active**, not **Inactive** or **Token expired**. A Pinterest account also needs a board picked.
+3. **Did the rule select the account?** Open the rule and check **Social sharing → Accounts used by this rule**. "Nothing is shared while the selection is empty." See [Social options in a rule](/docs/rules/social-options/).
+4. **Is the post set to Off or Custom?** In the post's **Social sharing** panel, **Off** never shares and **Custom** shares only to the ticked accounts. See [Post metabox](/docs/single-posts/post-metabox/).
+5. **Is the post type allowed?** The network's **Target post types** must include the post's type (post, page, product and so on). Pages, products and other content types are not shared until you add them.
+6. **Is the post published and public?** Drafts, scheduled posts and password-protected posts are never shared.
+7. **Has the background task run?** Shares run in the background about 10 seconds after the republish. Go to **RevivePress → Scheduled Tasks** and search for `revivepress/social/share`. A task stuck in **Pending** means WordPress's background tasks (WP-Cron) are not running. See [How scheduling works](/docs/getting-started/how-scheduling-works/) and [Troubleshooting](/docs/help/troubleshooting/).
+8. **Is the Premium license active?** Social sharing stops if the site falls back to the free edition.
+
+For the **Share** link, the reason appears right away: "Only published posts can be shared.", "Password-protected posts cannot be shared." or "No active connected account matches this selection."
+
+## Connection problems
+
+| Message | Cause and fix |
+| --- | --- |
+| "No social connection is in progress. Start the connection again from Settings → Social." | The authorization took more than an hour, or the return page was reloaded after the connection finished. Click **Connect Account** again. |
+| "This social connection could not be verified. Start the connection again from Settings → Social." | The browser came back with a different connection code, for example after you started the same network's connection twice. Start again and finish one connection before the next. |
+| "The authorization was cancelled or did not return a code. Start the connection again from Settings → Social." | You cancelled or denied access on the network. Start again and approve the access. |
+| "The application credentials for this provider are missing. Start the connection again from Settings → Social." | The app ID or secret was not saved. Click **Connect Account** and enter both. |
+| A "redirect URI" or "callback URL" error on the network | The redirect URI registered on your app differs from the one in the setup guide. Copy it with the **Copy** button and paste it exactly. |
+| "Please enter the required data first!" | A required field in the connect dialog is empty. |
+
+For Mastodon, Bluesky, Telegram and Discord, the reason appears in the connect dialog when **Verify & Connect** fails, for example a wrong token, a private server address or a webhook URL that is not a Discord webhook.
+
+If the login popup does not open, your browser blocked it. RevivePress then continues in the same tab.
+
+## "Token expired" and "Expires soon"
+
+A token is the code that lets RevivePress post for you. An account shows **Token expired** when the network stopped accepting it, during a share or the daily check. It is skipped from then on: "Reconnect this account to resume sharing. Your rule and post selections are kept."
+
+An account shows **Expires soon** when its token still works but expires shortly and cannot be renewed automatically. This mostly happens with LinkedIn, whose tokens last 60 days.
+
+In both cases, reconnect the account. See [Reconnect an account](/docs/social/connect-accounts/#reconnect-an-account). The dashboard warning ("RevivePress: social connections need reconnecting." or "RevivePress: social connections expiring soon.") disappears once the account works again.
+
+Common causes of an expired token: you changed your password on the network, removed the app's access, regenerated the app's keys, revoked a Bluesky App Password, deleted a Discord webhook or regenerated a Telegram bot token.
+
+## Image problems
+
+| Message or symptom | Cause and fix |
+| --- | --- |
+| "… needs an image: set a featured image on this post." / "Post Thumbnail missing!" | Pinterest and Instagram need an image. Set a featured image, or set **Share image** to **Featured image, card when missing**. See [Image cards](/docs/social/image-cards/). |
+| "… downloads the image from your site, but … is not reachable from the internet (a local, development or private address)." / "Localhost not allowed!" | Networks such as Pinterest, Instagram, Threads, Tumblr and Discord download the image from your site. They cannot reach a site that runs only on your computer or on a private test server. Share from the live site, or serve your media from a public CDN (a service that hosts your images on the internet). |
+| "… accepts … images only, but the featured image is …" | The network does not accept that file type (Instagram needs JPEG). Use a different featured image, or a generated card. |
+| Instagram skips the post | The featured image must be a JPEG between portrait 4:5 and landscape 1.91:1, and your site must be publicly reachable. |
+| "the image card could not be generated: …" | See [Troubleshooting cards](/docs/social/image-cards/#troubleshooting-cards). |
+| Facebook shows an old or wrong image | Facebook reads `og:image` from the page. Turn on **Facebook Open Graph tags**, or fix the tags your SEO plugin outputs. |
+
+RevivePress looks at your site address to decide whether it is reachable. Addresses without a dot (`localhost`), test endings such as `.test`, `.local` or `.localhost`, and private IP addresses count as not reachable.
+
+## Text problems
+
+- **The text is cut short.** Each network has a length limit, and RevivePress trims the content to fit while keeping the link and hashtags. See [Length limits per network](/docs/social/share-templates/#length-limits-per-network). Shorten fixed text in the template, or use `%post_content_N%` with a smaller N.
+- **The share is empty or only a link.** Check that the template is not empty and that its tags have values. `%post_excerpt%` is empty on posts without a hand-written excerpt, and `%hashtags%` is empty when none of the picked terms match the post.
+- **A tag appears as written.** Check the spelling. `%post_content_N%` needs a number, such as `%post_content_150%`.
+- **X rejects the post as a duplicate.** X refuses a post identical to a recent one. Add `%unique_id%` to the template, vary the wording, or turn on **Unique share URLs (cache buster)**.
+- **"The Mastodon share template produced an empty status."** The Mastodon template expanded to nothing for this post. Add `%post_title%` or `%post_url%`.
+
+## AI caption problems
+
+| Message | Fix |
+| --- | --- |
+| "The AI caption could not be written, so the post was not shared (caption mode "AI caption"). Reason: …" | Fix the reason (often the AI provider or the hourly AI limit), or switch **Caption** to **AI caption, template as fallback**. |
+| "Shared with the template text: the AI caption could not be written. Reason: …" | The share went out with the template. Fix the reason if you want AI captions. |
+| "…the link leaves no room for a caption on this network." | The link is too long for the network's limit. Use **WordPress shortlink (?p=123)** or shorter campaign parameters. |
+
+See [AI captions](/docs/social/ai-captions/) and [AI overview](/docs/ai/overview/).
+
+## Rate limits
+
+Networks limit how often an app or account may post. This is called a rate limit.
+
+- **Mastodon, Bluesky, Telegram and Discord**: "… rate limit reached. The share will be retried automatically in N seconds." means RevivePress retries once on its own. "… rate limit reached (retry after N seconds). The post was not shared." means the wait was longer than an hour, or the retry was limited again.
+- **Facebook**: errors marked "(rate limited — the next run will try again)" are not retried for this republish.
+- **Threads and Instagram**: "… publishing limit reached (N of M posts in the last 24 hours)." Meta limits posts per 24 hours. The post can be shared again once the limit resets.
+- **LinkedIn and Tumblr**: a 429 or "Limit Exceeded" answer means the daily posting limit was reached. The next share tries again.
+- **X**: a 402 or 429 answer, or "client-not-enrolled", means your app has no credits left, hit the rate limit, or is not attached to a project with API access. See [X (Twitter)](/docs/social-networks/x-twitter/).
+
+If you hit limits often, lower the number of posts per rule run or spread rules over the day. For the re-share queue, lower **Posts per run** or raise **Run every (hours)**. See [Evergreen re-share queue](/docs/social/evergreen-queue/).
+
+## Still stuck
+
+- Go to **RevivePress → Scheduled Tasks** and look for failed tasks whose name starts with `revivepress/social/`, and read their log messages.
+- Try the **Share** link on one post to test a single share without republishing. See [Share a post right now](/docs/social/overview/#share-a-post-right-now).
+- See the general [Troubleshooting](/docs/help/troubleshooting/) page and the [FAQ](/docs/help/faq/).

@@ -1,11 +1,12 @@
 ---
 /**
- * Page shell: head tags, sticky header with navigation, footer.
- * `title` is the page's own title; the site name is appended.
+ * Page shell of the marketing pages: head tags, the shared header and
+ * footer. `title` is the page's own title; the site name is appended.
  */
 import '@fontsource-variable/outfit';
 import '../styles/global.css';
-import { LINKS } from '../data/site';
+import SiteHeader from '../components/site/SiteHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
 import Checkout from '../components/Checkout.astro';
 
 interface Props {
@@ -17,14 +18,6 @@ const { title, description } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
 const fullTitle = path === '/' ? title : `${title} | RevivePress`;
-
-const nav = [
-	{ href: '/features/', label: 'Features' },
-	{ href: '/pricing/', label: 'Pricing' },
-	{ href: '/free-vs-premium/', label: 'Free vs Premium' },
-	{ href: LINKS.docs, label: 'Docs' },
-	{ href: LINKS.accountPage, label: 'My Account' },
-];
 ---
 
 <!doctype html>
@@ -36,7 +29,7 @@ const nav = [
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
 		<link rel="icon" href="/favicon.png" type="image/png" />
-		<meta name="theme-color" content="#050d1f" />
+		<meta name="theme-color" content="#fbfcfe" />
 		<script is:inline>document.documentElement.className = 'js';</script>
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={fullTitle} />
@@ -47,145 +40,11 @@ const nav = [
 	</head>
 	<body>
 		<a class="sr-only" href="#main">Skip to content</a>
-
-		<header class="site-head" data-head>
-			<div class="wrap site-head__row">
-				<a class="brand" href="/">
-					<img src="/logo.png" alt="" width="34" height="34" />
-					RevivePress
-				</a>
-
-				<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
-					<span class="sr-only">Menu</span>
-					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-				</button>
-
-				<nav class="nav" id="site-nav" aria-label="Main">
-					{nav.map((item) => (
-						<a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
-							{item.label}
-						</a>
-					))}
-					<a class="btn btn--primary" href={LINKS.free}>Get it free</a>
-				</nav>
-			</div>
-		</header>
-
+		<SiteHeader path={path} />
 		<main id="main">
 			<slot />
 		</main>
-
-		<footer class="site-foot">
-			<div class="wrap">
-				<div class="site-foot__grid">
-					<div class="site-foot__about">
-						<a class="brand" href="/">
-							<img src="/logo.png" alt="" width="34" height="34" />
-							RevivePress
-						</a>
-						<p>Republish your best older posts on a schedule, share them to social networks, refresh them with AI and see what each republish brought back.</p>
-					</div>
-
-					<div>
-						<h2>Product</h2>
-						<ul>
-							<li><a href="/features/">Features</a></li>
-							<li><a href="/pricing/">Pricing</a></li>
-							<li><a href="/free-vs-premium/">Free vs Premium</a></li>
-							<li><a href={LINKS.demo}>Try the demo</a></li>
-							<li><a href={LINKS.free}>Free plugin on WordPress.org</a></li>
-						</ul>
-					</div>
-
-					<div>
-						<h2>Help</h2>
-						<ul>
-							<li><a href={LINKS.docs}>Documentation</a></li>
-							<li><a href={LINKS.support}>Submit a ticket</a></li>
-							<li><a href={`mailto:${LINKS.supportEmail}`}>{LINKS.supportEmail}</a></li>
-							<li><a href={LINKS.changelog}>Changelog</a></li>
-						</ul>
-					</div>
-
-					<div>
-						<h2>Company</h2>
-						<ul>
-							<li><a href={LINKS.accountPage}>My Account</a></li>
-							<li><a href={LINKS.ideas}>Roadmap</a></li>
-							<li><a href={LINKS.affiliate}>Affiliate program</a></li>
-							<li><a href={LINKS.terms}>Licensing terms</a></li>
-						</ul>
-					</div>
-				</div>
-
-				<p class="site-foot__mark" aria-hidden="true">RevivePress</p>
-
-				<div class="site-foot__base">
-					<p>© {new Date().getFullYear()} RevivePress</p>
-					<p>Payments and licenses are handled by Freemius.</p>
-				</div>
-			</div>
-		</footer>
-
+		<SiteFooter />
 		<Checkout />
-
-		<script>
-			// Mobile menu and the header's hairline once the page scrolls.
-			const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
-			const nav = document.getElementById('site-nav');
-			toggle?.addEventListener('click', () => {
-				const open = toggle.getAttribute('aria-expanded') !== 'true';
-				toggle.setAttribute('aria-expanded', String(open));
-				nav?.classList.toggle('is-open', open);
-			});
-
-			const head = document.querySelector('[data-head]');
-			const onScroll = () => head?.classList.toggle('is-scrolled', window.scrollY > 8);
-			onScroll();
-			window.addEventListener('scroll', onScroll, { passive: true });
-
-			// Reveal blocks as they enter the viewport, once.
-			const reveals = document.querySelectorAll('.reveal');
-			if ('IntersectionObserver' in window) {
-				const io = new IntersectionObserver(
-					(entries) => {
-						entries.forEach((entry) => {
-							if (!entry.isIntersecting) return;
-							entry.target.classList.add('is-in');
-							io.unobserve(entry.target);
-						});
-					},
-					{ rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
-				);
-				reveals.forEach((el) => io.observe(el));
-			} else {
-				reveals.forEach((el) => el.classList.add('is-in'));
-			}
-
-			// Count numbers up when they come into view: <span data-count="8000">8,000</span>.
-			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			const counters = document.querySelectorAll<HTMLElement>('[data-count]');
-			if (!reduce && 'IntersectionObserver' in window) {
-				const fmt = (n: number, dec: number) => n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-				const co = new IntersectionObserver((entries) => {
-					entries.forEach((entry) => {
-						if (!entry.isIntersecting) return;
-						const el = entry.target as HTMLElement;
-						co.unobserve(el);
-						const end = Number(el.dataset.count);
-						const dec = Number(el.dataset.decimals ?? 0);
-						const start = performance.now();
-						const tick = (now: number) => {
-							const t = Math.min(1, (now - start) / 1600);
-							const eased = 1 - Math.pow(1 - t, 4);
-							el.textContent = fmt(end * eased, dec);
-							if (t < 1) requestAnimationFrame(tick);
-						};
-						requestAnimationFrame(tick);
-					});
-				}, { threshold: 0.6 });
-				counters.forEach((el) => co.observe(el));
-			}
-		</script>
 	</body>
 </html>

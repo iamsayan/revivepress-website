@@ -1,0 +1,37 @@
+---
+/**
+ * Docs footer: Starlight's own (pagination), then a short line of site links.
+ */
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { LINKS } from '../../data/site';
+---
+
+<Default />
+<p class="rp-foot">
+	<a href="/">RevivePress</a>
+	<a href="/pricing/">Pricing</a>
+	<a href={LINKS.support}>Submit a ticket</a>
+	<a href={LINKS.ideas}>Roadmap</a>
+	<a href={LINKS.changelog}>Changelog</a>
+</p>
+
+<style>
+	.rp-foot {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
+		margin-top: 2.5rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--sl-color-hairline);
+		font-size: var(--sl-text-sm);
+	}
+
+	.rp-foot a {
+		color: var(--sl-color-gray-3);
+		text-decoration: none;
+	}
+
+	.rp-foot a:hover {
+		color: var(--sl-color-white);
+	}
+</style>

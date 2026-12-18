@@ -6,8 +6,8 @@
  */
 export const LINKS = {
 	free: 'https://wordpress.org/plugins/wp-auto-republish/',
-	docs: 'https://docs.wprevivepress.com/',
-	freeVsPremiumDocs: 'https://docs.wprevivepress.com/getting-started/free-vs-premium/',
+	docs: '/docs/',
+	freeVsPremiumDocs: '/docs/getting-started/free-vs-premium/',
 	/** The portal on Freemius' own site: the fallback when /account/ cannot embed it. */
 	account: 'https://users.freemius.com/store/523?public_key=pk_90179057504ea843f10a6c043caa2',
 	accountPage: '/account/',
@@ -17,12 +17,12 @@ export const LINKS = {
 	supportEmail: 'support@wprevivepress.com',
 	/** The public roadmap. Its Ideas tab is off on LoopedIn, so link the board itself. */
 	ideas: 'https://app.loopedin.io/revivepress#/roadmap',
-	changelog: 'https://docs.wprevivepress.com/help/changelog/',
+	changelog: '/docs/help/changelog/',
 	affiliate: '/affiliate-program/',
 	/** Where existing affiliates see their stats and payouts (Freemius sign-in). */
 	affiliateLogin: 'https://users.freemius.com/store/523/affiliation',
 	/** The old site's Terms of service page is gone; the docs hold the licensing terms. */
-	terms: 'https://docs.wprevivepress.com/account/licensing-terms/',
+	terms: '/docs/account/licensing-terms/',
 };
 
 /**

@@ -1,0 +1,148 @@
+---
+title: Social sharing overview
+description: How RevivePress shares republished posts to Facebook, X, LinkedIn, Pinterest and seven other networks, and how it decides which accounts get each share.
+sidebar:
+  order: 1
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+When RevivePress republishes a post, it can also post it to your social accounts, such as a Facebook Page or a Bluesky profile. Your followers see the refreshed post without you copying links by hand. You connect each account once, then pick which accounts share for each rule.
+</Aside>
+
+Social sharing is part of RevivePress Premium. A refreshed post then reaches your followers as well as your front page and RSS feed.
+
+## Supported networks
+
+RevivePress shares to 11 networks. For each one, you create your own "app" or access key with the network. That is how the network knows your website may post for you. Nothing is posted through a RevivePress account.
+
+| Network | How it connects | What a share looks like |
+| --- | --- | --- |
+| [Facebook](/docs/social-networks/facebook/) | Your own Meta app (login window) | A Page post with a link preview or status text |
+| [X (Twitter)](/docs/social-networks/x-twitter/) | Your own X app (login window) | A post, optionally with the image attached |
+| [LinkedIn](/docs/social-networks/linkedin/) | Your own LinkedIn app (login window) | An update on the personal profile that connected |
+| [Pinterest](/docs/social-networks/pinterest/) | Your own Pinterest app (login window) | A pin on the board you pick |
+| [Tumblr](/docs/social-networks/tumblr/) | Your own Tumblr app (login window) | A link post or a text post |
+| [Threads](/docs/social-networks/threads/) | Your own Meta app (login window) | A post with a link preview, text only, or the image |
+| [Instagram](/docs/social-networks/instagram/) | Your own Meta app (login window) | An image post with a caption |
+| [Mastodon](/docs/social-networks/mastodon/) | An access token from your Mastodon server | A status (a Mastodon post) |
+| [Bluesky](/docs/social-networks/bluesky/) | An App Password | A post with a link card |
+| [Telegram](/docs/social-networks/telegram/) | Your own bot token | A photo with a caption, or a text message |
+| [Discord](/docs/social-networks/discord/) | A channel webhook URL | A message, optionally with a rich embed |
+
+Each network page explains, step by step, how to create the app or token. To connect an account once you have it, see [Connect accounts](/docs/social/connect-accounts/).
+
+## Set up social sharing
+
+<Steps>
+
+1. Create the app or token for each network you want. Follow its page under **Social networks**.
+2. Go to **RevivePress → Settings** and open the **Social Sharing** tab. Open the network's tab, turn on **Auto-publish to …** and connect the account. See [Connect accounts](/docs/social/connect-accounts/).
+3. Adjust the message in [Share templates](/docs/social/share-templates/), or let AI write it with [AI captions](/docs/social/ai-captions/).
+4. Open each rule and select the accounts under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+5. After the next republish, open **RevivePress → Event Logs** to check that the share went out.
+
+</Steps>
+
+<Aside type="caution" title="Shares are public">
+Once an account is connected, its network is turned on and a rule selects it, every post that rule republishes is posted publicly to that account. Start with one rule and one account.
+</Aside>
+
+## How a share happens
+
+<Steps>
+
+1. **A post is republished.** Sharing reacts to every successful republish: a rule run, a single post schedule, an instant **Republish** action, or Rewrite & Republish. For a Duplicate (clone), the new copy is shared.
+2. **RevivePress waits a moment.** About 10 seconds later, a background task does the sharing. The republish never waits for the networks. A failed share never fails the republish.
+3. **It picks the accounts.** RevivePress works out which accounts should share this post (see [Which accounts share a post](#which-accounts-share-a-post)). It checks at that moment, so an account that expired or was deselected in the meantime is skipped.
+4. **Each account shares on its own.** RevivePress builds the text from the template (or an [AI caption](/docs/social/ai-captions/)), adds the link and image, and sends it. If one account fails, the others still share.
+5. **The result is logged.** Every share, successful or not, appears in **RevivePress → Event Logs** as a **Social Share** event. The network is in the **Provider** column. See [Event Logs](/docs/tools/event-logs/).
+
+</Steps>
+
+A post is shared only while it is published. Password-protected posts are never shared, because the message could reveal the protected text.
+
+<Aside type="note" title="Sharing runs in the background">
+Shares use the same background task system as republishing. If WordPress's background tasks (WP-Cron) do not run on your site, shares wait until they do. See [How scheduling works](/docs/getting-started/how-scheduling-works/) and the **RevivePress → Scheduled Tasks** screen.
+</Aside>
+
+## Which accounts share a post
+
+Before an account can share anything, three things must be true:
+
+- The network's **Auto-publish to …** switch is on in **RevivePress → Settings → Social Sharing**.
+- The account is **Active**. It is not deactivated and not marked **Token expired**.
+- The post's type is in the network's **Target post types** list. An empty list means posts only. (A "post type" is a kind of content, such as posts, pages or products.)
+
+Then RevivePress decides which accounts apply. It checks these in order and uses the first one that applies:
+
+1. **The post's own setting.** In the post editor, the RevivePress box has a **Social sharing** panel. Under **Social accounts** you can pick:
+   - **Default**: "Shares to the accounts the applicable Rule selected."
+   - **Custom**: shares only to the accounts you tick there. Leave everything unticked to skip sharing for this post.
+   - **Off**: "This post is never shared, whatever the Rules select."
+
+   See [Post metabox](/docs/single-posts/post-metabox/).
+2. **The rule that republished the post.** Each rule has a **Social sharing** card with **Accounts used by this rule**. The rule's choice is final: a rule with no accounts selected does not share. See [Social options in a rule](/docs/rules/social-options/).
+3. **No rule behind the republish** (a single post schedule, or a **Republish** or **Share** action): RevivePress uses the post's own schedule selection. If it has none, it uses the selection of the first enabled rule that has accounts selected.
+
+<Screenshot src="/screenshots/rule-social.png" caption="The Social sharing card in the rule builder before any account is connected: Accounts used by this rule shows No accounts connected and a Settings → Social button" />
+
+The [evergreen re-share queue](/docs/social/evergreen-queue/) is the exception. It shares to every active account of the networks you pick for it. A post set to **Off** is still never shared.
+
+## Share a post right now
+
+You can share a published post without republishing it.
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and open the **Editor & Actions** tab.
+2. Turn on **Enable one-click instant action links**.
+3. Add **Social Share** to **Available action types**.
+4. To see the link in the post editor too, choose **Post Edit Screen** under **Action link locations**.
+5. Click **Save Changes**.
+
+</Steps>
+
+A **Share** link now appears in the row actions of the **Posts** list (the links under each post title), and in the editor if you chose that. Clicking it queues the share at once and shows a check mark. It picks accounts the same way as above. If no account applies, you see "No active connected account matches this selection." See [Editor & Actions settings](/docs/settings/editor-and-actions/).
+
+## When a network says "slow down"
+
+Networks limit how often you may post. This is called a rate limit.
+
+- **Mastodon, Bluesky, Telegram and Discord**: if the network asks RevivePress to wait one hour or less, RevivePress tries that account once more after the wait. The log says "rate limit reached. The share will be retried automatically in N seconds." A longer wait, or a second rate limit, is logged as a failure and the post is not shared.
+- **Facebook, X, LinkedIn, Pinterest, Tumblr, Threads and Instagram**: a rate-limited share is logged as a failure and is not retried for that republish. The next republish of the post shares again.
+
+## Expired connections and warnings
+
+Sometimes a network stops accepting an account's access, for example after you change your password. RevivePress then marks the account **Token expired** and stops using it, so later shares do not fail one after another. Your rule and post selections are kept. The account picks up where it left off once you reconnect it.
+
+Once a day, RevivePress also checks every connected account:
+
+- Facebook Page access that stopped working is fetched again from your stored login where possible.
+- Pinterest, Threads and Instagram access is renewed before it expires, where the network allows it.
+- LinkedIn access cannot be renewed. Two weeks before it expires, the account shows **Expires soon**.
+- Mastodon, Bluesky, Telegram and Discord credentials are re-checked with the network.
+
+When an account needs you, a warning appears on the WordPress dashboard and RevivePress screens: "RevivePress: social connections need reconnecting." or "RevivePress: social connections expiring soon." It lists the accounts and has a **Review connected accounts** link. **Dismiss** hides the warning until the list of affected accounts changes. See [Reconnect an account](/docs/social/connect-accounts/#reconnect-an-account).
+
+## More in this section
+
+<CardGrid>
+  <LinkCard title="Share templates" href="/docs/social/share-templates/" description="Every template tag and each network's length limit." />
+  <LinkCard title="Image cards" href="/docs/social/image-cards/" description="Generated share images for posts without a good featured image." />
+  <LinkCard title="Evergreen re-share queue" href="/docs/social/evergreen-queue/" description="Keep sharing older posts without republishing them." />
+  <LinkCard title="Click tracking" href="/docs/social/click-tracking/" description="UTM tags and campaign parameters on shared links." />
+  <LinkCard title="Troubleshooting" href="/docs/social/troubleshooting/" description="Why a share failed and how to fix it." />
+</CardGrid>
+
+## Technical details
+
+- All requests to the networks go through the WordPress HTTP API. No third-party SDK (code library) is installed.
+- X and Tumblr connect with OAuth 1.0a. Facebook, LinkedIn, Pinterest, Threads and Instagram use OAuth. See [OAuth](/docs/getting-started/glossary/#oauth).
+- Shares run as Action Scheduler tasks on the hook `revivepress/social/share`, about 10 seconds after the republish.
+- The daily account check runs on the hook `revivepress/social/maintenance`.

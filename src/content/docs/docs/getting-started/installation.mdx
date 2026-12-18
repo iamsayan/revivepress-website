@@ -1,0 +1,155 @@
+---
+title: Installation
+description: Requirements, installing RevivePress and RevivePress Premium, what happens on first activation and on an upgrade from 1.x, and where to find the menus.
+sidebar:
+  order: 2
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+Install RevivePress from the WordPress plugin directory like any other plugin. It starts working right away with one ready-made rule, so check that rule before its first run.
+</Aside>
+
+This page covers what your site needs, how to install the free plugin and Premium, and what RevivePress does the first time it runs. It also explains how settings from version 1.x are carried over.
+
+## What your site needs
+
+| Requirement | Minimum |
+| --- | --- |
+| WordPress | 5.3 or later (tested up to 7.2) |
+| PHP | 7.4 or later |
+
+PHP is the programming language WordPress runs on. Your host's control panel or **Tools → Site Health → Info** in WordPress shows your PHP version.
+
+If your site does not meet either minimum, RevivePress turns itself off and shows one of these notices on the admin screens:
+
+- "You are using the outdated WordPress, please update it to version 5.3 or higher."
+- "RevivePress requires PHP version 7.4 or above. Please update PHP to run this plugin."
+
+### For the AI features
+
+The AI features are optional. Everything else works without them.
+
+- The **AI** menu, the abilities and the [MCP](/docs/getting-started/glossary/#mcp) connection need WordPress 6.9 or later (it adds the Abilities API).
+- **Build with AI**, **Write with AI** and the other features that write text need WordPress 7.0 or later (it adds a built-in AI client). You also need an [AI provider](/docs/getting-started/glossary/#ai-provider) connected under **Settings → Connectors**.
+  - Until a provider is connected, the plugin shows "Connect an AI provider (Anthropic, Google, OpenAI…) to use this."
+  - On older WordPress versions it shows "Needs WordPress 7.0 or later, which adds the built-in AI client."
+
+See [AI overview](/docs/ai/overview/) for details.
+
+### Background tasks must be able to run
+
+RevivePress republishes posts in the background. It uses **Action Scheduler** (included with the plugin), which relies on **WP-Cron**, WordPress' built-in timer. See [background tasks](/docs/getting-started/glossary/#background-tasks).
+
+On most sites this works without any setup. One exception: if `DISABLE_WP_CRON` is set in your `wp-config.php` file, a real server cron job must call `wp-cron.php` every few minutes. Your host can set this up. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+## Install the free plugin
+
+<Tabs>
+<TabItem label="From WordPress.org">
+<Steps>
+
+1. In your WordPress admin, go to **Plugins → Add New Plugin**.
+2. Search for "RevivePress".
+3. Click **Install Now**, then **Activate**.
+
+</Steps>
+</TabItem>
+<TabItem label="Upload manually">
+<Steps>
+
+1. Download the plugin zip from WordPress.org.
+2. Either go to **Plugins → Add New Plugin → Upload Plugin** and upload the zip, or unzip it and upload the `wp-auto-republish` folder to `/wp-content/plugins/` over FTP.
+3. Go to **Plugins** and click **Activate** under **RevivePress**.
+
+</Steps>
+</TabItem>
+</Tabs>
+
+RevivePress uses a service called Freemius for licences and updates. After activation, Freemius may show its own opt-in screen. Follow the choices on that screen.
+
+After activation, a pop-up hint on the WordPress Dashboard and the Plugins screen says: "Go to RevivePress > Republish Rules to review & configure the plugin settings."
+
+## Install RevivePress Premium
+
+Premium is a separate plugin build. It uses the same code base, with a licence managed by Freemius.
+
+<Steps>
+
+1. Buy a licence (or start the 7-day free trial). Use an **Upgrade to Premium** button in the plugin, for example on **RevivePress → Settings**, or the RevivePress website.
+2. Download the Premium zip from the link Freemius sends you, or from your Freemius account.
+3. Go to **Plugins → Add New Plugin → Upload Plugin**, upload the zip and activate it.
+4. Enter your license key when Freemius asks for it. See [Activate your license](/docs/account/activate-your-license/).
+
+</Steps>
+
+When you activate Premium, the free plugin is deactivated automatically. Your settings, rules and schedules are kept, because both builds use the same data.
+
+<Aside type="note" title="If your licence expires">
+The Premium-only features switch off. Your rules remain and you can still edit them. But when you save a rule, its Premium options (such as several posts per run or the daily limit) go back to their free defaults. A rule set to **Create Duplicate** republishes the original instead.
+</Aside>
+
+## What happens on first activation
+
+On a brand-new install (no earlier version of the plugin and no saved settings), RevivePress:
+
+1. Creates its database tables for rules and schedules (and, in Premium, the Event Logs table).
+2. Starts its background work and schedules a recurring check that runs every 5 minutes.
+3. Creates one rule called **Global Republish** and enables it. This is the one rule included in the free edition.
+
+The **Global Republish** rule starts with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Post types | Posts |
+| Post statuses | Published |
+| Pick order | Oldest first |
+| Post age window | Older than 120 days |
+| Posts per run | 1 (Premium: all eligible posts) |
+| Random delay (Jitter) | Up to 1 hour |
+| Schedule | Recurring, every 1 day, every weekday, starting the day of activation at 00:00 site time |
+| Republish action | Republish Original |
+
+<Aside type="caution" title="Review the Global Republish rule">
+This rule is enabled, so RevivePress starts republishing right away: one post older than 120 days each day, shortly after midnight in your site's time zone. Open **RevivePress → Dashboard** and edit or disable the rule before its first run if that is not what you want. The [Quick start](/docs/getting-started/quick-start/) walks you through it.
+</Aside>
+
+<Screenshot src="/screenshots/rules-list.png" caption="RevivePress → Dashboard: the Global Republish rule is switched on and shows its next run and its last run." />
+
+## Upgrading from RevivePress 1.x
+
+Version 2.0 replaced the old scheduling system with rules. When you update from 1.x, RevivePress carries your data over automatically:
+
+- **Global Republish settings** become one enabled rule named **Global Republish**. These old settings are copied onto it: post types, statuses, taxonomy and author filters, order, minimum post age, number of posts, daily limit, random interval, force include/exclude IDs, weekdays, time window and republish interval.
+- **Republish rules** created in 1.x become rules in the new rules list. They keep their name and their on/off state.
+- **Per-post schedules** set in the post editor are converted to the new format and keep their planned runs.
+
+The move happens in small batches in the background, so it can take a few minutes on large sites. It is safe to interrupt. If a batch stops, the next one continues where it left off, and items already moved are skipped. The new system takes over the schedules once the move has finished.
+
+The update also creates any missing database tables. This happens even when the activation step does not run, for example with automatic updates, WP-CLI or FTP uploads.
+
+<Aside type="note" title="Free sites with several old rules">
+A site that used several rules in Premium 1.x may now be on the free edition. In that case all moved rules are kept and the **Global Republish** rule is still created. You can edit them, but you cannot add new rules while you have one or more.
+</Aside>
+
+## Where to find RevivePress
+
+RevivePress adds a **RevivePress** menu to the WordPress admin sidebar. Most items are only for administrators by default (they need the `manage_options` permission). Developers can change this; see [Capabilities](/docs/developers/capabilities/).
+
+| Menu item | What it opens | Edition |
+| --- | --- | --- |
+| **Dashboard** | The **Republish Rules** screen: your rules, their next and last runs, and the **Add Rule** button. See [Dashboard](/docs/getting-started/dashboard/). | Free |
+| **Settings** | **RevivePress Settings**: display, editor, notifications, social, system and tools tabs. See [Settings overview](/docs/settings/overview/). | Free (some tabs Premium) |
+| **AI** | **RevivePress AI**: AI provider, features, Assistant and apps. Shown only when WordPress has the Abilities API. See [AI overview](/docs/ai/overview/). | Free (some parts Premium) |
+| **Results** | **Republish Results**. Free shows a preview with sample data. See [Results](/docs/insights/results/). | Premium |
+| **Search & SEO** | Google Search Console and IndexNow. See [Search Console](/docs/insights/search-console/). | Premium |
+| **Calendar** | **Content Calendar**. See [Calendar](/docs/tools/calendar/). | Premium |
+| **Event Logs** | The log of every republish, share and email. See [Event Logs](/docs/tools/event-logs/). | Premium |
+| **Republish Tags** | The Republish Tags taxonomy. See [Republish Tags](/docs/single-posts/republish-tags/). | Premium |
+| **Scheduled Tasks** | The list of background tasks, filtered to RevivePress tasks. Opens in a new tab. See [How scheduling works](/docs/getting-started/how-scheduling-works/#the-scheduled-tasks-screen). | Free |
+
+Freemius also adds its own pages to this menu, such as your account and the upgrade page.
+
+On the **Plugins** screen, the RevivePress row has a **Settings** link and a **Documentation** link.

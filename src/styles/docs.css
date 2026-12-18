@@ -1,0 +1,609 @@
+/*
+ * RevivePress brand theme for Starlight.
+ * Accent = the plugin's brand blue (#005ae0), grey = its ink scale.
+ */
+
+/* Dark mode (Starlight's default root). */
+:root {
+	--sl-color-accent-low: #0e2a5c;
+	--sl-color-accent: #3b82f6;
+	--sl-color-accent-high: #c7dbff;
+	--sl-color-white: #ffffff;
+	--sl-color-gray-1: #eef1f4;
+	--sl-color-gray-2: #c6ccd3;
+	--sl-color-gray-3: #9aa3ad;
+	--sl-color-gray-4: #5e6873;
+	--sl-color-gray-5: #3a424b;
+	--sl-color-gray-6: #1f252c;
+	--sl-color-black: #14181d;
+
+	/* Outfit, self-hosted from @fontsource-variable/outfit (no Google Fonts
+	   request); the system stack is the fallback while it loads. */
+	--sl-font: 'Outfit Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+	--sl-content-width: 48rem;
+
+	/* Brand blue for "tip" asides, Premium badges and accents. */
+	--rp-brand: #3b82f6;
+	--rp-brand-text: #9ec2ff;
+	--rp-brand-soft: rgb(59 130 246 / 0.16);
+	--rp-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+/* Light mode. */
+:root[data-theme='light'] {
+	--sl-color-accent-low: #dfeaff;
+	--sl-color-accent: #005ae0;
+	--sl-color-accent-high: #0045ab;
+	--sl-color-white: #0a1a33;
+	--sl-color-gray-1: #1c2c46;
+	--sl-color-gray-2: #364660;
+	--sl-color-gray-3: #5e6c83;
+	--sl-color-gray-4: #8c8f94;
+	--sl-color-gray-5: #dce3ed;
+	--sl-color-gray-6: #eef2f8;
+	--sl-color-gray-7: #f5f7fb;
+	--sl-color-black: #fbfcfe;
+
+	--rp-brand: #005ae0;
+	--rp-brand-text: #0045ab;
+	--rp-brand-soft: #e8f0fe;
+	--rp-shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 10px 28px rgb(16 24 40 / 0.1);
+}
+
+/* Logo next to the title. */
+.site-title img {
+	border-radius: 7px;
+}
+
+
+/* UI labels written as <kbd>-like chips: **Save Changes** stays bold text;
+   `.ui` is for menu paths such as RevivePress → Settings. */
+.sl-markdown-content .ui {
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+/* Screenshot placeholder (see src/components/Screenshot.astro). */
+.rp-shot {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	min-height: 9rem;
+	padding: 1.25rem;
+	margin-block: 1.25rem;
+	border: 2px dashed var(--sl-color-gray-5);
+	border-radius: 0.75rem;
+	background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+	color: var(--sl-color-gray-3);
+	text-align: center;
+	font-size: var(--sl-text-sm);
+}
+
+.rp-shot strong {
+	color: var(--sl-color-gray-2);
+}
+
+/* ==========================================================================
+   Asides: a faint tint with a coloured left edge instead of a filled block.
+   "tip" (the "In short" boxes) uses the brand blue, "note" is neutral grey.
+   ========================================================================== */
+.starlight-aside {
+	padding: 0.9rem 1.1rem;
+	border: 1px solid color-mix(in srgb, var(--sl-color-asides-border) 22%, transparent);
+	border-inline-start: 3px solid var(--sl-color-asides-border);
+	border-radius: 0.625rem;
+	background-color: color-mix(in srgb, var(--sl-color-asides-border) 6%, var(--sl-color-bg));
+}
+
+.starlight-aside--tip {
+	--sl-color-asides-border: var(--rp-brand);
+	--sl-color-asides-text-accent: var(--rp-brand-text);
+}
+
+.starlight-aside--note {
+	--sl-color-asides-border: var(--sl-color-gray-4);
+	--sl-color-asides-text-accent: var(--sl-color-white);
+}
+
+.starlight-aside__title {
+	font-size: var(--sl-text-base);
+}
+
+/* ==========================================================================
+   Badges ("Premium"): a small brand pill in the text font, not a loud
+   purple block in a code font.
+   ========================================================================== */
+.sl-badge {
+	font-family: var(--sl-font);
+	font-weight: 600;
+	border-radius: 999px;
+	letter-spacing: 0.01em;
+}
+
+.sl-badge.tip {
+	--sl-color-bg-badge: var(--rp-brand-soft);
+	--sl-color-border-badge: transparent;
+	--sl-color-text-badge: var(--rp-brand-text);
+}
+
+.sidebar-content .sl-badge {
+	font-size: 0.6875rem;
+	padding: 0.15rem 0.45rem;
+}
+
+.sidebar-content a[aria-current='page'] > .sl-badge.tip {
+	--sl-color-bg-badge: rgb(255 255 255 / 0.2);
+	--sl-color-border-badge: transparent;
+	color: inherit;
+}
+
+.sl-markdown-content .sl-badge {
+	padding: 0.15rem 0.6rem;
+	font-size: var(--sl-text-xs);
+}
+
+/* ==========================================================================
+   Tables: fit the column. Long codes (UTM strings, tags) may break anywhere,
+   so the last column ("Default") is no longer pushed out of view.
+   ========================================================================== */
+.sl-markdown-content table {
+	display: block;
+	overflow-x: auto;
+	font-size: var(--sl-text-sm);
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.625rem;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.sl-markdown-content :is(th, td) {
+	vertical-align: top;
+	padding: 0.6rem 0.8rem;
+	border-bottom: 1px solid var(--sl-color-hairline);
+	border-inline: 0;
+}
+
+.sl-markdown-content tr:last-child td {
+	border-bottom: 0;
+}
+
+.sl-markdown-content th {
+	background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.sl-markdown-content td code {
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+/* The first column is the option name: keep it readable, not one word a line. */
+.sl-markdown-content td:first-child {
+	min-width: 9rem;
+}
+
+/* ==========================================================================
+   Screenshots: framed, and a click opens them full size
+   (see src/components/Screenshot.astro).
+   ========================================================================== */
+.rp-shot--image {
+	display: block;
+	border: 0;
+	padding: 0;
+	background: none;
+	min-height: 0;
+	margin-block: 1.5rem;
+}
+
+.rp-shot__link {
+	display: block;
+	position: relative;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.75rem;
+	overflow: hidden;
+	background: var(--sl-color-bg);
+	box-shadow: var(--rp-shadow);
+	cursor: zoom-in;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rp-shot__link:hover {
+	transform: translateY(-1px);
+}
+
+.rp-shot__link:focus-visible {
+	outline: 2px solid var(--rp-brand);
+	outline-offset: 3px;
+}
+
+.rp-shot__link img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 0;
+	border-radius: 0;
+}
+
+.rp-shot__zoom {
+	position: absolute;
+	inset-block-start: 0.6rem;
+	inset-inline-end: 0.6rem;
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.25rem 0.55rem;
+	border-radius: 999px;
+	background: rgb(17 24 39 / 0.75);
+	color: #fff;
+	font-size: var(--sl-text-xs);
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+.rp-shot__link:is(:hover, :focus-visible) .rp-shot__zoom {
+	opacity: 1;
+}
+
+.rp-shot--image figcaption {
+	margin-top: 0.65rem;
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-sm);
+	text-align: center;
+}
+
+/* Full-size view. */
+.rp-zoom {
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	width: min(94vw, 1600px);
+	max-width: none;
+	height: fit-content;
+	max-height: 94vh;
+	padding: 0;
+	border: 0;
+	border-radius: 0.75rem;
+	background: transparent;
+	overflow: visible;
+}
+
+.rp-zoom::backdrop {
+	background: rgb(10 14 20 / 0.82);
+}
+
+.rp-zoom img {
+	display: block;
+	width: 100%;
+	max-height: 86vh;
+	object-fit: contain;
+	border-radius: 0.75rem;
+	background: #fff;
+	cursor: zoom-out;
+}
+
+.rp-zoom p {
+	margin: 0.6rem 0 0;
+	color: #e5e7eb;
+	font-size: var(--sl-text-sm);
+	text-align: center;
+}
+
+.rp-zoom__close {
+	position: absolute;
+	inset-block-start: 0.6rem;
+	inset-inline-end: 0.6rem;
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border: 0;
+	border-radius: 999px;
+	background: #fff;
+	color: #111827;
+	font-size: 1.25rem;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+
+/* ==========================================================================
+   Home page: framed product screenshot in the hero, and feature cards
+   that are links as a whole (src/components/FeatureCard.astro).
+   ========================================================================== */
+.hero {
+	align-items: center;
+}
+
+/* Starlight sizes the hero picture for a small logo (a third of the row);
+   a screenshot needs half of it to be readable. */
+.hero > .hero-html {
+	width: 100%;
+	max-width: 36rem;
+}
+
+@media (min-width: 50rem) {
+	.hero {
+		grid-template-columns: 1fr 1fr;
+		gap: 3rem;
+	}
+}
+
+.rp-hero-shot {
+	width: 100%;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.875rem;
+	overflow: hidden;
+	background: var(--sl-color-bg);
+	box-shadow: var(--rp-shadow);
+}
+
+.rp-hero-shot__bar {
+	display: flex;
+	gap: 0.35rem;
+	padding: 0.6rem 0.75rem;
+	border-bottom: 1px solid var(--sl-color-hairline);
+	background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+}
+
+.rp-hero-shot__bar span {
+	width: 0.6rem;
+	height: 0.6rem;
+	border-radius: 999px;
+	background: var(--sl-color-gray-5);
+}
+
+.rp-hero-shot img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	object-position: top left;
+}
+
+.rp-feature {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	height: 100%;
+	padding: 1.35rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.875rem;
+	background: var(--sl-color-bg);
+	color: var(--sl-color-gray-2);
+	text-decoration: none;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.rp-feature:hover {
+	border-color: var(--rp-brand);
+	box-shadow: var(--rp-shadow);
+	transform: translateY(-2px);
+}
+
+.rp-feature:focus-visible {
+	outline: 2px solid var(--rp-brand);
+	outline-offset: 3px;
+}
+
+.rp-feature__icon {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 0.7rem;
+	background: var(--rp-brand-soft);
+	color: var(--rp-brand-text);
+	font-size: 1.4rem;
+}
+
+.rp-feature__title {
+	margin: 0.25rem 0 0;
+	color: var(--sl-color-white);
+	font-size: var(--sl-text-h5);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.rp-feature__text {
+	margin: 0;
+	font-size: var(--sl-text-sm);
+	line-height: 1.6;
+}
+
+.rp-feature__more {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	margin-top: auto;
+	padding-top: 0.25rem;
+	color: var(--rp-brand-text);
+	font-size: var(--sl-text-sm);
+	font-weight: 600;
+}
+
+.rp-feature:hover .rp-feature__more svg {
+	transform: translateX(2px);
+}
+
+.rp-feature__more svg {
+	transition: transform 0.15s ease;
+}
+
+/* Starlight adds a top margin to every element in a markdown flow; the
+   cards fill grid cells, so none is wanted inside the grid. */
+.card-grid > .rp-feature {
+	margin-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rp-feature,
+	.rp-shot__link {
+		transition: none;
+	}
+
+	.rp-feature:hover,
+	.rp-shot__link:hover {
+		transform: none;
+	}
+}
+
+/* "Need help?" link cards: the same card as the feature and
+   previous/next cards (hairline border, no resting shadow, no grey hover
+   fill), with the arrow in a brand-tinted circle. */
+.sl-link-card {
+	align-items: center;
+	padding: 1rem 1.15rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.875rem;
+	background: var(--sl-color-bg);
+	box-shadow: none;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sl-link-card:hover {
+	background: var(--sl-color-bg);
+	border-color: var(--rp-brand);
+	box-shadow: var(--rp-shadow);
+}
+
+.sl-link-card:focus-within {
+	outline: 2px solid var(--rp-brand);
+	outline-offset: 3px;
+}
+
+.sl-link-card .stack {
+	gap: 0.25rem;
+}
+
+.sl-link-card .title {
+	font-size: var(--sl-text-base);
+}
+
+.sl-link-card .description {
+	font-size: var(--sl-text-sm);
+}
+
+.sl-link-card .icon {
+	box-sizing: content-box;
+	padding: 0.45rem;
+	border-radius: 999px;
+	background: var(--rp-brand-soft);
+	color: var(--rp-brand-text);
+	transition: transform 0.15s ease;
+}
+
+.sl-link-card:hover .icon {
+	color: var(--rp-brand-text);
+	transform: translateX(2px);
+}
+
+.sl-link-card a:focus-visible {
+	outline: none;
+}
+
+/* Previous / Next at the bottom of each page: same card as the feature
+   cards (hairline border, no resting shadow), a readable title instead of
+   Starlight's 2xl one, and the arrow in a brand-tinted circle. */
+.pagination-links {
+	gap: 0.875rem;
+	margin-top: 1rem;
+}
+
+.pagination-links a {
+	gap: 0.875rem;
+	padding: 0.9rem 1.1rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.875rem;
+	background: var(--sl-color-bg);
+	box-shadow: none;
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-xs);
+	line-height: 1.4;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pagination-links a:hover {
+	border-color: var(--rp-brand);
+	box-shadow: var(--rp-shadow);
+}
+
+.pagination-links a:focus-visible {
+	outline: 2px solid var(--rp-brand);
+	outline-offset: 3px;
+}
+
+.pagination-links a > span {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+
+.pagination-links .link-title {
+	color: var(--sl-color-white);
+	font-size: var(--sl-text-base);
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.pagination-links svg {
+	box-sizing: content-box;
+	padding: 0.45rem;
+	border-radius: 999px;
+	background: var(--rp-brand-soft);
+	color: var(--rp-brand-text);
+	transition: transform 0.15s ease;
+}
+
+.pagination-links a[rel='prev']:hover svg {
+	transform: translateX(-2px);
+}
+
+.pagination-links a[rel='next']:hover svg {
+	transform: translateX(2px);
+}
+
+.pagination-links a[rel='next'] > span {
+	align-items: flex-end;
+}
+
+/* Starlight's info cards (<Card> on guide pages, e.g. the Introduction):
+   rounded, hairline border, tighter padding, a readable title and the same
+   brand-tinted icon on every card instead of a rotating rainbow. */
+.card {
+	gap: 0.6rem;
+	padding: 1.25rem 1.35rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.875rem;
+	background-color: var(--sl-color-bg);
+}
+
+.card .title {
+	gap: 0.75rem;
+	font-size: var(--sl-text-lg);
+	line-height: 1.3;
+}
+
+.card .icon {
+	box-sizing: content-box;
+	width: 1.25rem;
+	height: 1.25rem;
+	padding: 0.55rem;
+	border: 0;
+	border-radius: 0.7rem;
+	background-color: var(--rp-brand-soft);
+	color: var(--rp-brand-text);
+}
+
+.card .body {
+	font-size: var(--sl-text-sm);
+	line-height: 1.65;
+	color: var(--sl-color-gray-2);
+}
+
+.card .body > :first-child {
+	margin-top: 0;
+}

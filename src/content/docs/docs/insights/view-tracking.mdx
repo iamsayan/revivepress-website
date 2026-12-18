@@ -1,0 +1,92 @@
+---
+title: View tracking
+description: How RevivePress counts post views without cookies or IP addresses, and the settings that control it.
+sidebar:
+  order: 2
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress counts how many people view each post, so the Results screen can show whether republishing helped. It does this without cookies and without storing anything that identifies a visitor. It is on by default, and you don't need a separate analytics tool.
+</Aside>
+
+The counter skips bots and your own editors. It also works on sites that use page caching (a speed feature that serves a saved copy of each page).
+
+## Settings
+
+The settings are in the **View counting** card near the bottom of **RevivePress → Results**. When you change a field, a save bar appears; click **Save Changes**.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Count views** | Turns view counting on or off. When it is off, no new views are recorded and the Results screen shows a warning. Existing data is kept. | On |
+| **Keep data for** | How many days of daily counts to keep. Older counts are deleted by a daily cleanup task. Allowed range: 30 to 3650 days. | 400 days |
+
+For example, with **Keep data for** at 400 days, a view from 14 months ago is still kept, but one from 2 years ago is deleted.
+
+The [weekly report](/docs/insights/weekly-report/) has its own card, **Weekly email report**, just below.
+
+<Aside type="caution" title="Shorter retention deletes data">
+Lowering **Keep data for** deletes every daily count older than the new limit at the next daily cleanup. Republishes older than the retention period lose their before/after comparison.
+</Aside>
+
+## How a view is counted
+
+<Steps>
+
+1. A visitor opens a single post, page or other single item.
+2. RevivePress adds a small script to that page. The script sends one message to your site with three values: the post ID, the **host name** of the site the visitor came from (never the full address), and the `utm_source` value of the page address, if any.
+3. Your site checks the message and adds 1 to that post's count for today and the detected source.
+
+</Steps>
+
+Because the script runs in the visitor's browser, views are counted even when the page is served from a page cache or CDN (a content delivery network that stores copies of your pages). Pages that the browser loads in advance are only counted once the visitor actually opens them.
+
+### Which posts are counted
+
+The script is added only when all of these are true:
+
+- Counting is turned on.
+- The page shows a single item (not an archive, feed, preview or the Customizer).
+- The post is published, publicly viewable and not password protected.
+- The visitor is not logged in as a user who can edit that post.
+
+### What is never counted
+
+| Request | Why |
+| --- | --- |
+| Bots and crawlers | Requests with an empty user agent (the label a browser sends about itself), or one that matches known crawlers, link previewers, monitoring and performance tools, headless browsers and HTTP libraries, are ignored. Automated browsers that identify themselves (`navigator.webdriver`) do not send the request at all. |
+| Editors | Logged-in users who can edit the post are skipped, both in the browser and on the server. The login is only checked to exclude editors; the user ID is never stored. |
+| Bursts | A single post counts at most 30 views per 10 seconds. Extra hits in that window are rejected. This limits scripted floods without tracking who sent them. |
+
+### What is stored
+
+One row per day, post and source, holding only the view count. Nothing that identifies a visitor is read or stored: no IP address, no cookie, no user ID and no user agent (the user agent is only checked once for the bot test). Days are your site's local days.
+
+## How a visit is attributed
+
+Each view is credited to one source, checked in this order:
+
+1. **`utm_source` names a social network.** For example `utm_source=facebook`. `x` and `fb` are accepted as aliases for X (Twitter) and Facebook.
+2. **The visitor came from a search engine.** Shown as **Search**.
+3. **The visitor came from a social network.** For example `t.co`, `facebook.com`, `lnkd.in`, `pin.it`, `bsky.app`, `t.me`.
+4. **The visitor came from your own site.** Shown as **Internal**.
+5. **There is no referring site.** Shown as **Direct**.
+6. **Anything else.** Shown as **Other sites**.
+
+`utm_source` is a small label added to the end of a link that says where it was shared. Networks that hide where visitors come from (many apps do) can only be recognized through it. Turn on [click tracking](/docs/social/click-tracking/) so links shared by RevivePress carry it.
+
+<Aside type="caution" title="The REST API must be reachable">
+The script sends views to the public REST API route `revivepress/v1/insights/view`. (The REST API is the way WordPress lets scripts talk to your site.) If a security plugin or firewall blocks anonymous REST API requests, views are not counted. Allow that route for visitors.
+</Aside>
+
+## Technical details
+
+- The script is loaded as a deferred script.
+- The counter can be adjusted with filters, for example `revivepress/insights/counting_enabled`, `revivepress/insights/is_countable`, `revivepress/insights/is_bot`, `revivepress/insights/rate_limit` and `revivepress/insights/channel`. See [Hooks](/docs/developers/hooks/#insights).
+- The data lives in the `{prefix}rvp_stats` table. See [Data reference](/docs/developers/data-reference/).

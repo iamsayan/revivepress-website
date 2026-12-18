@@ -1,0 +1,83 @@
+---
+title: Build a rule with AI
+description: Describe a republish rule in your own words and let the AI draft it. Review the plain-language summary, refine it, then create it.
+sidebar:
+  order: 8
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+Type what you want in a sentence, such as "Every Monday at 9am, republish 3 posts older than 6 months", and the AI sets up the rule for you. You see a plain summary and the next run times, and nothing is saved until you click **Create rule**. It is part of the free edition.
+</Aside>
+
+A **rule** tells RevivePress which old posts to republish and when. Build with AI fills in the rule settings from your description, so you don't have to set every option yourself. See [Rules overview](/docs/rules/overview/) if rules are new to you.
+
+## What you need first
+
+- WordPress 7.0 or later with an AI provider connected under **Settings → Connectors**. See [AI overview](/docs/ai/overview/).
+- Permission to manage RevivePress.
+- Room for a new rule. The free edition allows one rule; if you already have one, you see "The free version allows exactly one Republish Rule. Upgrade to Premium to create unlimited rules."
+
+When it cannot be used, the **Build with AI** option on the **New Rule** screen shows what is missing:
+
+- "Connect an AI provider (Anthropic, Google, OpenAI…) to use this." with a **Connect a provider** link, when no provider is connected.
+- "Needs WordPress 7.0 or later, which adds the built-in AI client." on older WordPress versions.
+
+## Draft a rule
+
+<Steps>
+
+1. Go to **RevivePress** and add a new rule. The **New Rule** screen asks how you want to start.
+2. Choose **Build with AI** ("Describe it in your own words and get a ready rule in seconds."), then click **Describe your rule**.
+3. In **What should this rule do?**, describe the rule in up to 600 characters. You can click one of the examples under **Try:** to start from it.
+4. Click **Generate rule**. You see "Building your rule…" while the AI works.
+5. Review the draft (see [Review the draft](#review-the-draft)).
+6. Click **Create rule** to save it, or **Edit details** to open it in the full builder first.
+
+</Steps>
+
+<Screenshot src="/screenshots/rule-add.png" caption="The New Rule screen: the Build with AI option with an example description and the Describe your rule link, next to Start from scratch and the templates" />
+
+The examples offered under **Try:**:
+
+- "Every Monday at 9am, republish 3 posts older than 6 months"
+- "One random post older than a year, every day at 8:30"
+- "Weekends only: bring back my most commented posts"
+- "Twice a week, republish old posts but skip anything from the News category"
+
+## Review the draft
+
+The draft card is marked **Draft · not saved** and shows:
+
+- **Rule name**: a name you can edit. Change it here before you create the rule.
+- The description you typed. After refinements, each request is listed in order.
+- **What it will do**: a plain-language summary: the schedule (for example "Every week on Monday at 09:00"), how many posts per run and in which order, the post types ("From: Posts"), the age window ("Published more than 6 months ago"), category, tag and other term filters, the daily cap, the republish action and any AI options.
+- **Next runs**: the next times the rule would run, in your site's time zone.
+- Warnings, when the schedule has a problem you should fix.
+
+The draft goes through the same checks as the rule builder. Dates and times are your site's local time. In the free edition, Premium-only options are reset to their defaults, so a free draft never contains them.
+
+<Aside type="tip">
+Check the **Next runs** list before you create the rule. If the times are not what you meant, refine the draft, for example "at 9:00 in the morning, not the evening".
+</Aside>
+
+## Refine the draft
+
+If the draft is not quite right, type a change in the box under the summary, for example "make it 5 posts, on Fridays", and click **Update**. You see "Updating your rule…" and a new summary. Only the change you ask for is made; the rest of the draft stays.
+
+Click **Start over** to throw away the draft and write a new description.
+
+Each **Generate rule** and **Update** uses one request of your hourly AI limit. See [Provider and model](/docs/ai/provider-and-model/#ai-requests-per-hour).
+
+## Create or edit the rule
+
+- **Create rule** saves the rule, turned on, and schedules its first run. You return to the rules list. You see "Creating your rule…" while it saves.
+- **Edit details** opens the full rule builder with the draft filled in. A notice says "Drafted with AI. The highlighted settings came from your description; review them, then save." and repeats what you asked. The settings the AI filled are highlighted. Nothing is saved until you save the rule in the builder. See [Create a rule](/docs/rules/create-a-rule/).
+
+A draft is kept for 30 minutes. After that you see "That draft has expired. Describe the rule again to start over."
+
+<Aside type="note" title="Other ways to create a rule with AI">
+AI apps connected through MCP and the [RevivePress Assistant](/docs/ai/assistant/) can also create rules, with the **create-rule** ability. See [Abilities](/docs/ai/abilities/).
+</Aside>

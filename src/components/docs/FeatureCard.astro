@@ -1,0 +1,33 @@
+---
+/**
+ * A home-page card that is one link as a whole: icon, title, text and a
+ * "Read more" line. Use inside Starlight's <CardGrid>.
+ *
+ *   <FeatureCard title="Republish rules" icon="seti:clock" href="/rules/overview/">
+ *     Pick which posts come back…
+ *   </FeatureCard>
+ *
+ * `icon` is any Starlight icon name.
+ */
+import { Icon } from '@astrojs/starlight/components';
+import type { StarlightIcon } from '@astrojs/starlight/types';
+
+interface Props {
+	title: string;
+	href: string;
+	icon: StarlightIcon;
+	more?: string;
+}
+
+const { title, href, icon, more = 'Read more' } = Astro.props;
+---
+
+<a class="rp-feature" href={href}>
+	<span class="rp-feature__icon" aria-hidden="true"><Icon name={icon} /></span>
+	<span class="rp-feature__title">{title}</span>
+	<span class="rp-feature__text"><slot /></span>
+	<span class="rp-feature__more">
+		{more}
+		<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+	</span>
+</a>

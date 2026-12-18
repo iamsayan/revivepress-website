@@ -1,0 +1,87 @@
+---
+title: Editor & Actions
+description: Turn on the per-post republish metabox and the one-click republish, clone, rewrite and share actions, and choose who can use them.
+sidebar:
+  order: 3
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+This tab turns on two tools for single posts: a box in the post editor to schedule a republish for that one post, and quick links that republish, copy or share a post right away. You also choose who can use them and on which kinds of content.
+</Aside>
+
+The **Editor & Actions** tab controls two editor tools:
+
+- the **RevivePress** [metabox](/docs/getting-started/glossary/#metabox), a box on the post editing screen where authors schedule a republish for a single post;
+- the one-click actions that republish, clone, rewrite or share a post right away.
+
+For each tool you choose the [post types](/docs/getting-started/glossary/#post-type) it appears on and the user roles that can use it. Both tools are off until you turn them on.
+
+## Turn on the tools
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and select the **Editor & Actions** tab.
+2. Turn on **Enable single post republish metabox**, **Enable one-click instant action links**, or both.
+3. Choose the post types and user roles in the rows that appear.
+4. Click **Save Changes** in the bar at the bottom of the screen.
+
+</Steps>
+
+<Screenshot src="/screenshots/settings-editor.png" caption="Settings → Editor & Actions: the metabox turned on for Posts and Pages and the Administrator, Editor and Author roles; one-click action links turned off." />
+
+## Post editor metabox
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable single post republish metabox** | Adds the **RevivePress** box to the block editor and the classic editor, so authors can schedule a one-off or repeating republish for that post. When this is off, single post schedules no longer run. | Off |
+| **Allowed post types** | The post types whose edit screen shows the metabox. Single post schedules run only for these post types. | Posts |
+| **Allowed user roles** | Only users with one of these roles see the metabox and can save its settings. If you leave it empty, only administrators can, and a note under the field says so. | Administrator |
+
+**Allowed post types** and **Allowed user roles** appear once the metabox is enabled. The user also needs the WordPress permission to publish posts.
+
+See [Post metabox](/docs/single-posts/post-metabox/) for every field in the box.
+
+<Aside type="caution" title="Turning the metabox off stops single post schedules">
+Single post schedules depend on this switch. If you turn it off, posts scheduled from the metabox are not republished until you turn it back on. Rules are not affected.
+</Aside>
+
+## One-click quick actions
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable one-click instant action links** | Adds instant action links for posts. | Off |
+| **Available action types** | The actions to offer: **Republish (Instant)**, **Duplicate (Instant)**, **Rewrite & Republish** and **Social Share**. | **Republish (Instant)**, **Duplicate (Instant)** |
+| **Action link locations** | Where the links appear: **Post List Table (Row Actions)** (the links under each post title on the Posts screen) and **Post Edit Screen** (a **RevivePress Actions** box in the editor sidebar). | **Post List Table (Row Actions)** |
+| **Target post types** | The post types that get the action links. | Posts |
+| **Allowed user roles** | Only users with one of these roles see and can run the actions. If you leave it empty, only administrators can, and a note under the field says so. | Administrator |
+
+The four rows under the switch appear once **Enable one-click instant action links** is on.
+
+What each action does:
+
+- **Republish (Instant)** republishes the post now. The row link reads **Republish**.
+- **Duplicate (Instant)** creates a copy of the post and publishes it right away. The original is not changed. The row link reads **Clone**.
+- **Rewrite & Republish** creates a copy that you edit and schedule; when it publishes, it replaces the original. The link is hidden while the post already has a pending copy.
+- **Social Share** opens a window to share the post to your connected social accounts now. The row link reads **Share**.
+
+The links are not shown on posts that are trashed or scheduled for the future. On the Posts screen they are not shown on drafts either. Users also need permission to edit the post.
+
+For details, see [Republish now](/docs/single-posts/republish-now/) and [Rewrite & Republish and Duplicate](/docs/single-posts/rewrite-and-republish/).
+
+<Aside type="note" title="Also applies to AI">
+The [AI ability](/docs/ai/abilities/) that republishes or clones a post right away follows the same settings: it works only when one-click actions are on, for the selected post types, actions and user roles.
+</Aside>
+
+## Related pages
+
+- [Post metabox](/docs/single-posts/post-metabox/)
+- [Republish now](/docs/single-posts/republish-now/)
+- [Post list columns and filters](/docs/single-posts/post-list-columns/)

@@ -1,0 +1,82 @@
+---
+title: Display & Ordering
+description: Show the original publish date on republished posts and choose how archives sort republished posts.
+sidebar:
+  order: 2
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+This tab can show an "Originally posted on…" note on republished posts, so readers know the article is older than its new date. With Premium, it can also change the order of posts on your blog and archive pages.
+</Aside>
+
+The **Display & Ordering** tab controls what readers see on your public site (the front end).
+
+- You can show an "Originally posted on…" note on republished posts.
+- In Premium you can also choose whether your blog and archive pages sort posts by their new date or by their original date.
+
+Both options only change how posts are shown. They do not change any post, so they are safe to try.
+
+## Show the original date on republished posts
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and select the **Display & Ordering** tab.
+2. Under **Banner display placement**, choose **Above Content** or **Below Content**.
+3. Optional: change the **Banner prefix text**.
+4. Click **Save Changes** in the bar at the bottom of the screen.
+
+</Steps>
+
+<Screenshot src="/screenshots/settings-display.png" caption="Settings → Display & Ordering in Premium: the banner set to Above Content with its prefix, post types and date format, and Archive sorting behavior set to an original-date order." />
+
+## Frontend publish date banner
+
+When RevivePress republishes a post for the first time, it saves the post's original publish date. The banner shows that original date before or after the post content.
+
+The banner appears only on posts that have been republished at least once. Posts that were never republished have no original date to show.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Banner display placement** | Where the note appears: **Hidden** (no banner), **Above Content** (before the first paragraph) or **Below Content** (right after the post content). | **Hidden** |
+| **Banner prefix text** | The wording printed in front of the date. Shown only when the banner is above or below the content. | `Originally posted on ` |
+| **Target post types** (Premium) | The post types that show the banner. In the free edition, only posts show it. | Posts |
+| **Banner date & time format** (Premium) | A PHP date format string for the date. The **Preview** under the field shows a sample date in that format. In the free edition, the banner uses your WordPress date and time formats from **Settings → General**, joined with ` @ `. | Your WordPress date format ` @ ` time format |
+
+The prefix text keeps a trailing space, so `Originally posted on ` followed by the date reads "Originally posted on May 2, 2024 @ 10:00 am". If you remove the trailing space, the prefix and the date are printed together without a gap.
+
+The date format uses letters that stand for parts of a date. For example, `F j, Y` prints "May 2, 2024". See the WordPress guide [Formatting date and time](https://wordpress.org/support/article/formatting-date-and-time/) for the full list.
+
+<Aside type="tip" title="Hide the banner on one post">
+In Premium, the [post metabox](/docs/single-posts/post-metabox/) can hide the original-date banner for a single post.
+</Aside>
+
+## Frontend archive sorting order (Premium)
+
+By default, WordPress lists posts by their publish date. Republishing gives a post a new date, so republished posts move to the top of your blog page and archives (your category, tag and author pages). That is usually the goal.
+
+If you prefer to keep the historical order, change **Archive sorting behavior**:
+
+| Value | Effect |
+| --- | --- |
+| **Default WordPress Behavior (Latest Republished Date)** | Posts sort by their current date, so republished posts appear first. This is the default. |
+| **Original Publish Date — Oldest First (Ascending)** | Posts sort by their original publish date, oldest first. |
+| **Original Publish Date — Newest First (Descending)** | Posts sort by their original publish date, newest first. |
+
+The setting applies to the main post list of the blog page, a static front page and every archive (category, tag, author, date, custom taxonomy and post type archives). It does not change admin screens, widgets or custom queries. Posts that were never republished sort by their normal publish date, so they stay in the list.
+
+<Aside type="caution" title="Sorting by original date hides the effect of republishing">
+With an original-date order, a republished post keeps its old position on your blog page and archives, so readers browsing them no longer see it at the top. Keep the default unless you want this.
+</Aside>
+
+## Technical details
+
+To style the banner, use your theme's CSS. The banner is a paragraph with the id `rvp-pubdate`. The prefix is wrapped in a span with the class `rvp-label`.
+
+## Related pages
+
+- [How scheduling works](/docs/getting-started/how-scheduling-works/)
+- [Republish actions](/docs/rules/republish-actions/): what changes on a post when it is republished
+- [Post metabox](/docs/single-posts/post-metabox/)

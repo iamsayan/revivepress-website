@@ -1,0 +1,132 @@
+---
+title: Republish actions
+description: What a rule does to each post it picks - republish the original or create a duplicate - plus post position, silent publishing, GUIDs and random delay.
+sidebar:
+  order: 5
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+This card decides what a rule does to each post it picks. Usually it gives the post today's date so it moves back to the top of your blog. With Premium, it can publish a copy instead and leave the original alone.
+</Aside>
+
+The **Republish action** card decides what happens to each post a rule picks. Either the original post gets a new publish date, or a fresh copy is published. It is the third card in the rule builder. Its description reads "What happens to each post this rule picks."
+
+<Screenshot src="/screenshots/rule-action.png" caption="The Republish action card: Republish Original selected, Post position set to Top of the list, and the Advanced section open with Silent publishing and Keep post GUID off and Random delay set to Up to 1 hour" />
+
+## Action
+
+Two boxes at the top of the card set the action:
+
+| Action | Card text | Edition |
+| --- | --- | --- |
+| **Republish Original** | Bumps original post to the top by updating its publish date. | Free and Premium (default) |
+| **Create Duplicate** | Publishes a fresh duplicate copy while keeping original untouched. | Premium |
+
+On the free edition **Create Duplicate** is locked and every rule uses **Republish Original**.
+
+### Republish Original
+
+RevivePress changes the post's publish date. Nothing else about the post needs to change. It keeps its content, comments, ID and web address (URL). The one exception: if your web addresses contain the date, see [Permalinks with dates](#permalinks-with-dates).
+
+For example, a post first published on 3 March 2023 and picked by a run on 12 December 2026 at 09:00 now shows 12 December 2026, 09:00 as its date. It appears at the top of your blog and RSS feed again.
+
+What changes on the post:
+
+- **Publish date**: set to the time of the run. If the run starts late (for example on a quiet site where background tasks start late), the post still gets the time it was planned for.
+- **Last modified date**: WordPress updates it, as on any post update.
+- **Original publish date**: the first time a post is republished, RevivePress stores its original publish date so it can be restored later.
+- **GUID** (Premium): the GUID is a hidden ID that feed readers use to tell posts apart. RevivePress gives the post a new GUID, so feed readers treat it as a new item. Turn on **Keep post GUID** to prevent this.
+- **Publish events** (Premium): RevivePress tells WordPress the post was published again. Notification and sharing plugins (for example Jetpack Publicize or OneSignal) then treat it as a new post. Turn on **Silent publishing** to prevent this.
+
+The post's content, title and excerpt stay the same unless you turn on [AI refresh](/docs/rules/ai-options/) (Premium).
+
+### Create Duplicate (Premium)
+
+RevivePress publishes a new post that copies the original, and leaves the original untouched. The copy:
+
+- Has the same title, content, excerpt, author, parent, password, menu order, and comment and ping settings.
+- Is published right away, dated at the time of the run.
+- Gets its own [slug](/docs/getting-started/glossary/#slug) (the part of the web address made from the title), with a number added.
+- Has the same categories, tags and other terms.
+- Copies the original's custom fields, except RevivePress's scheduling and history data and a few fields that belong only to the original (such as Jetpack Publicize markers, old-slug redirects and edit locks).
+- Does not copy comments.
+
+The Event Logs record the duplicate on the original post as "Post Duplicated. New Post: *title*", with a link to the copy.
+
+<Aside type="caution" title="Duplicates add up">
+Every run of a **Create Duplicate** rule adds new posts to your site. For example, a daily rule with 2 posts per run adds about 60 posts a month. Use a modest schedule and a [daily limit](/docs/rules/post-selection/#daily-limit-premium). Consider excluding the copies with [Force exclude posts](/docs/rules/post-selection/#more-filters).
+</Aside>
+
+### Rewrite & Republish
+
+Rewrite & Republish (edit a scheduled copy that replaces the original when it goes live) is a per-post feature, not a rule action. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
+
+## Post position
+
+"Second position keeps the newest post first and slides the republished post right below it after a short delay."
+
+| Value | What it does |
+| --- | --- |
+| **Top of the list** (default) | The republished post gets the run time as its publish date, so it becomes the newest post. |
+| **Below the newest post** | The publish date is set a few minutes (1 to 15) after the current second-newest published post of the same type. Your real newest post stays first. The date is never set in the past: if that time has already passed, the current time is used. |
+
+Use **Below the newest post** if you want your latest new article to stay at the top of your blog, with the republished post right under it.
+
+## Advanced
+
+These options sit in a collapsed **Advanced** section. It opens on its own when one of them is changed from its default.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Silent publishing** (Premium) | "Skip the WordPress “new post published” event on republish. Third-party publish hooks (e.g. OneSignal) will not fire." | Off |
+| **Keep post GUID** (Premium) | "Keep the original post GUID instead of regenerating it on republish." | Off |
+| **Random delay (Jitter)** | "Jitters each republish time slightly so updates appear natural to search engines." | **None — exact time** |
+
+### Silent publishing (Premium)
+
+When off, RevivePress tells WordPress the post was published again. Plugins that react to new posts (for example Jetpack Publicize or OneSignal) then treat it as new. They might send a push notification or a social post. Turn this option on if those plugins should stay quiet for republished posts.
+
+A duplicate is a genuinely new post, so WordPress publishes it normally either way.
+
+RevivePress's own [social sharing](/docs/rules/social-options/) and cache clearing do not depend on this option.
+
+### Keep post GUID (Premium)
+
+The GUID is the unique ID that feed readers use to recognize an item. When off, RevivePress changes the GUID on each republish so the post appears as a new item in RSS readers. Turn it on to keep the GUID, so readers that have already seen the post do not show it again.
+
+### Random delay (Jitter)
+
+Spreads out the republish times of the posts a run picks. Each post is republished at a random moment between the run time and the chosen delay later. For example, with **Up to 1 hour** and a run at 09:00, one post might go out at 09:12 and another at 09:47.
+
+| Choice | Delay |
+| --- | --- |
+| **None — exact time** | Posts are republished at the run time. |
+| **Up to 5 minutes** | 0 to 5 minutes |
+| **Up to 15 minutes** | 0 to 15 minutes |
+| **Up to 30 minutes** | 0 to 30 minutes |
+| **Up to 1 hour** | 0 to 1 hour |
+| **Up to 2 hours** | 0 to 2 hours |
+| **Up to 4 hours** | 0 to 4 hours |
+| **Up to 12 hours** | 0 to 12 hours |
+| **Up to 24 hours** | 0 to 24 hours |
+
+Rules created in older versions can use a delay that is not in this list. It then appears as its own "Up to …" choice and is kept when you save.
+
+## Permalinks with dates
+
+A [permalink](/docs/getting-started/glossary/#permalink-and-slug) is the permanent web address of a post. You choose its pattern in WordPress under **Settings → Permalinks**. Some patterns include the date, for example `example.com/2023/03/my-post/`.
+
+If your pattern contains date tags such as `%year%` or `%monthnum%`, republishing changes the post's web address. RevivePress shows a notice at the top of the admin screens when it detects this. The notice has a **Fix Permalink Structure** button. It swaps the WordPress date tags for RevivePress's own `%rvp_year%`, `%rvp_monthnum%`, `%rvp_day%`, `%rvp_hour%`, `%rvp_minute%` and `%rvp_second%` tags. These use the post's original publish date, so web addresses stay the same after a republish.
+
+<Aside type="caution">
+Changing your permalink structure changes URLs across the site. Read [the FAQ](/docs/help/faq/) before you change it on an established site.
+</Aside>
+
+## Related
+
+- [Post selection](/docs/rules/post-selection/)
+- [AI options](/docs/rules/ai-options/)
+- [Republish now](/docs/single-posts/republish-now/)

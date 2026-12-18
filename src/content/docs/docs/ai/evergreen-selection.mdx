@@ -1,0 +1,90 @@
+---
+title: Evergreen selection
+description: Let the AI score candidate posts and have a rule skip time-bound or outdated ones.
+sidebar:
+  order: 4
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Not every old post deserves to come back. Evergreen selection asks the AI which old posts are still accurate and useful, and the rule skips the rest, such as last year's event news or a guide with old prices.
+</Aside>
+
+An **evergreen** post is one that stays useful for a long time, like a how-to guide. A news item about a past event is the opposite. Evergreen selection has the AI give each candidate post a score from 0 to 10 before a rule republishes it. Posts below the score you set are skipped.
+
+## What you need first
+
+- RevivePress Premium.
+- WordPress 7.0 or later with an AI provider connected under **Settings → Connectors**. See [AI overview](/docs/ai/overview/).
+
+## Turn it on in a rule
+
+<Steps>
+
+1. Go to **RevivePress** and edit a rule, or create one.
+2. In the rule builder, select the **AI refresh & selection** section.
+3. Under **Evergreen selection**, turn on **Pick evergreen posts only**.
+4. Set the **Minimum score**, what happens to **Low-scoring posts**, and the **Daily AI limit**.
+5. Save the rule.
+
+</Steps>
+
+<Screenshot src="/screenshots/rule-ai.png" caption="Rule builder, AI refresh & selection card: the AI refresh switches at the top and the Evergreen selection group with Pick evergreen posts only at the bottom" />
+
+In the free edition these rows are visible but locked.
+
+## What each option does
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Pick evergreen posts only** | Before each run, the AI scores candidates from 0 to 10 for how accurate and useful they still are, and posts below the minimum are skipped. If the AI is unavailable, posts are picked as usual. | Off |
+| **Minimum score** | Posts scoring below this are not picked (1 to 10). 6 skips clearly dated posts; raise it to be stricter. | 6 out of 10 |
+| **Low-scoring posts** | **Skip**: not picked while the score stands; they are scored again once edited. **Exclude**: also turn off automatic republishing for the post. | Skip |
+| **Daily AI limit** | Most AI scoring requests this rule makes per day (1 to 100); each scores up to 10 posts. Past it, unscored posts are picked as usual. | 10 requests per day |
+
+The last three options appear once **Pick evergreen posts only** is on.
+
+For example, with **Minimum score** at 6, a post about "Best phones of 2019" that scores 3 is skipped, while an evergreen how-to guide that scores 8 can be picked.
+
+<Aside type="caution" title="Exclude changes the post">
+With **Exclude**, a low-scoring post is opted out of automatic republishing, for every rule. To bring it back, open the post and turn automatic republishing on again in its RevivePress box. See [Post metabox](/docs/single-posts/post-metabox/).
+</Aside>
+
+## How it works
+
+Before a rule run republishes posts, the AI scores each candidate post. Time-bound news, past events, and outdated prices or versions score low. A **run** is one time a rule wakes up and republishes posts.
+
+It is designed to be cheap and predictable:
+
+- **Batches.** One AI request scores up to 10 posts. For each post RevivePress sends the title and the start of its text.
+- **Scores are remembered.** A score is kept until the post is edited, or for 90 days, whichever comes first. Only unscored or expired posts are sent again.
+- **Low scores stay out of later runs.** Posts with a remembered score below the minimum are left out of the selection itself, so they do not crowd out other candidates.
+- **The run still fills up.** The rule fetches extra candidates, so skipped posts leave room for others.
+- **Only real runs score.** Previews, such as the rule builder's live preview or what an AI app sees with **find-stale-posts**, never call the provider.
+
+It never blocks republishing:
+
+- If no provider is connected, the provider fails or the rule's daily AI limit is reached, unscored posts are picked as usual.
+- Password-protected posts are never sent. They count as unscored and stay eligible.
+
+## Check what happened
+
+Evergreen selection writes **AI Selection** entries to the [Event Logs](/docs/tools/event-logs/):
+
+- For each post skipped in a run, for example: "Not picked: AI evergreen score 3/10 is below the rule minimum of 6." followed by the AI's short reason. With **Exclude**, the entry adds that the post was excluded from automatic republishing.
+- Once per run when scoring could not happen, for example: "AI evergreen selection skipped for this run: the rule's daily AI selection limit is reached. Unscored posts were picked as usual."
+
+<Aside type="tip">
+Evergreen selection works well together with [AI refresh on republish](/docs/ai/ai-refresh/): the rule first picks posts that are still worth showing, then refreshes them.
+</Aside>
+
+## Technical details
+
+`revivepress/ai/evergreen_cache_ttl` changes how long scores are kept (default 90 days), and `revivepress/ai/evergreen_fetch_limit` changes how many extra candidates a run fetches. See [Hooks](/docs/developers/hooks/).

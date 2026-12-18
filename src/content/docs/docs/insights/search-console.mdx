@@ -1,0 +1,134 @@
+---
+title: Google Search Console
+description: Connect Google Search Console to see clicks, impressions and position per post, and to target posts in rules.
+sidebar:
+  order: 4
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Connect your free Google Search Console account so RevivePress can see how each post does in Google search. You then see search clicks after each republish, and you can have a rule republish the posts that are losing visitors from Google. RevivePress only reads this data; it never changes anything in your Google account.
+</Aside>
+
+## What Search Console is and why connect it
+
+[Google Search Console](https://search.google.com/search-console) is a free Google service for site owners. It shows how your pages appear in Google search:
+
+- **Impressions**: how often a page was shown in Google results.
+- **Clicks**: how often someone clicked through to your site.
+- **Average position**: where the page usually ranks. Position 1 is the top result; positions 1 to 10 are roughly the first page.
+
+When you connect it, RevivePress copies this data for each post once a day and uses it in two places:
+
+- The **Every republish** table on the [Results dashboard](/docs/insights/results/) shows search clicks, impressions and average position after each republish.
+- Rules can pick posts that are losing clicks or ranking just off page one. See [Search Console targeting](/docs/insights/search-targeting/).
+
+## What you need first
+
+- Your site added and verified in [Google Search Console](https://search.google.com/search-console), and a Google account with access to it.
+- Your own Google "OAuth client" (you create it below). An **OAuth client** is a small app registration in Google Cloud that lets your site ask Google for permission to read your data. RevivePress does not use a shared Google app, so the access stays under your control.
+- An administrator account (the `manage_options` capability). Only administrators can open the screen and connect.
+
+## Open the Search & SEO screen
+
+Go to **RevivePress → Search & SEO**. The **Google Search Console** card holds the connection.
+
+<Screenshot src="/screenshots/search-seo.png" caption="RevivePress → Search & SEO, not connected yet: the Google Search Console card with Status, the OAuth client fields and Connect with Google, the setup guide, and below it the IndexNow & sitemaps card" />
+
+## Create the Google OAuth client
+
+The screen has a step-by-step guide. Click **How to set up Google Search Console** in the card to open it. The guide shows the **Redirect URI to register**, with a **Copy** button. Paste it exactly as shown in step 5.
+
+<Steps>
+
+1. Open the Google Cloud Console (console.cloud.google.com) and create a project, or pick an existing one.
+2. Go to **APIs & Services → Library**, search for "Google Search Console API" and click **Enable**.
+3. Go to **Google Auth Platform** (OAuth consent screen). Set an app name and support email, choose the **External** audience (or **Internal** on Google Workspace), and add the scope `.../auth/webmasters.readonly` under **Data Access**. (A scope is the permission you ask for; this one is read-only.)
+4. Under **Audience**, click **Publish app**. Apps left in "Testing" lose access every 7 days. Until Google verifies the app, the consent screen shows a warning you can pass with **Advanced → Go to (app name)**.
+5. Go to **Clients → Create client**, choose **Web application** and add the redirect URI from the guide under **Authorized redirect URIs**. Leave **Authorized JavaScript origins** empty.
+6. Copy the client ID and client secret.
+
+</Steps>
+
+<Aside type="caution" title="Keep the client secret private">
+The client secret works like a password for your Google app. Paste it only into RevivePress, and don't share it in emails or chats.
+</Aside>
+
+## Connect
+
+<Steps>
+
+1. In the **OAuth client** section of the card, paste the **Client ID** and **Client secret**.
+2. Click **Connect with Google**.
+3. Sign in with a Google account that has access to this site in Search Console, and approve read-only access.
+4. Google sends you back to **Search & SEO**. The notice says **Search Console connected. The first sync (last 90 days) starts in a minute.**
+
+</Steps>
+
+The client secret is stored on your site only and is never shown again. The field stays empty after saving; its placeholder shows that a secret is saved. Leave it blank when you reconnect to keep the saved one.
+
+## Choose the property
+
+A **property** is one site as Search Console knows it. After connecting, RevivePress lists the properties the account can read (unverified ones are left out) and picks the one that matches your site:
+
+1. A **Domain property** (`sc-domain:`) for your site's domain, because it covers http, https, www and subdomains.
+2. A URL-prefix property equal to your home URL.
+3. Another URL-prefix property that contains your home URL.
+
+To change it, pick another one in **Property** and click **Save**. Click **Refresh list** if you added a property in Search Console after connecting.
+
+<Aside type="caution" title="Changing the property deletes synced data">
+The synced data belongs to the old property, so switching to another property deletes it and starts a fresh 90-day sync.
+</Aside>
+
+## Daily sync
+
+"Sync" means RevivePress fetches the latest numbers from Google and stores them on your site.
+
+| Behavior | Details |
+| --- | --- |
+| First sync | Loads the last 90 days. |
+| Daily sync | Runs once a day and fetches the days since the last sync, re-reading the last 3 days. |
+| Data used | Google's **final** data per page and day. Google publishes it 2–3 days late, so the newest days are always a few days behind. |
+| Dates | Search Console dates are in Pacific Time, as Google reports them. |
+| Matching | Each page URL is matched to a post. AMP and paged variants (`/amp/`, `/page/2/`) are matched to the main post. URLs that do not belong to a post are skipped. |
+| Retention | Rows older than 486 days (about 16 months, the span Search Console keeps) are deleted after each sync. |
+
+The **Daily sync** row shows **Last sync** with the date and time, and **data through** the latest day with data. Click **Sync now** to queue a sync; it runs within a minute or two.
+
+If Google is busy or limits the request, the sync retries up to 4 times, waiting 15 minutes and then doubling the wait. Other errors are shown in the **Daily sync** row, and the next daily run starts over.
+
+## Connection status
+
+The **Status** row shows one of these:
+
+| Status | Meaning |
+| --- | --- |
+| **Connected** | Connected, with a property chosen. Syncing runs daily. |
+| **Choose a property** | Connected, but no property is chosen yet. |
+| **Reconnect needed** | Google no longer accepts the saved access. Connect again in the **OAuth client** section. |
+| **Not connected** | No connection yet. |
+
+## Disconnect
+
+Click **Disconnect** in the **Status** row and confirm. RevivePress asks Google to cancel the access, forgets the access tokens and the chosen property, and stops syncing. Synced data is kept, but no new data is fetched until you connect again. The OAuth client ID and secret stay saved.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `redirect_uri_mismatch` | The redirect URI in Google Cloud differs from the one in the guide. Copy it again exactly. |
+| `access_denied` | The consent was cancelled, or the account is not a test user of an app still in Testing. |
+| No property found | The Google account you approved does not own or have access to the site in Search Console. Add and verify the site in Search Console, then click **Refresh list**. |
+| **Reconnect needed** | The access was revoked, the password changed, or the app stayed in Testing for 7 days. Publish the app and reconnect. |
+| "Google returned no refresh token" | Remove the app from your Google account's third-party access and connect again. |
+| "This Search Console connection could not be verified" | The connection attempt expired or was already used. Start it again from **RevivePress → Search & SEO**. |
+
+Google's own guide: [Authorizing Search Console API requests](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing).

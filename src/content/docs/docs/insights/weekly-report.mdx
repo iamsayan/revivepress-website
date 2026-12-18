@@ -1,0 +1,84 @@
+---
+title: Weekly report
+description: Get a weekly email with posts republished, shares sent, views and your top posts.
+sidebar:
+  order: 3
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Get a short email once a week that sums up the last seven days: how many posts were republished, how many social shares went out, how many views your posts got, and your top posts. It's a way to keep an eye on RevivePress without logging in.
+</Aside>
+
+## Turn it on
+
+<Steps>
+
+1. Go to **RevivePress → Results** and scroll to the **Weekly email report** card at the bottom.
+2. Turn on **Send the weekly report**. **Send to** and **Send on** appear once it is on.
+3. In **Send to**, enter the email addresses that should get the report. Leave it empty to use the site admin email.
+4. In **Send on**, choose the day of the week.
+5. Click **Save Changes** in the save bar.
+
+</Steps>
+
+The report goes out at 08:00 in your site's time zone on the chosen day. For example, with **Send on** set to Monday, you get it every Monday around 8 in the morning.
+
+## Options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Send the weekly report** | Sends the report every week. | Off |
+| **Send to** | Email addresses separated by commas (spaces, semicolons and new lines also work). Leave empty to use the site admin email from **Settings → General**. | Empty (admin email) |
+| **Send on** | The day of the week the report is sent. | Monday |
+
+If any address in **Send to** is not a valid email address, nothing is saved and the screen shows **Settings were not saved. One or more report recipients are not valid email addresses.**
+
+## What the report contains
+
+The subject is **[Your site name] Your weekly RevivePress results**. The email covers the seven full days before the send day (the send day itself is not included) and shows:
+
+| Figure | What it counts |
+| --- | --- |
+| **Posts republished** | Successful republishes and duplicates in the week. |
+| **Social shares sent** | Successful social shares in the week. |
+| **Total views** | Views counted by [view tracking](/docs/insights/view-tracking/) in the week. |
+| **Change vs previous week** | Total views compared with the seven days before. |
+
+A **Content health** section gives the number of Aging, Stale and Very stale posts and how many turned stale that week, with a link to [Content Health](/docs/tools/content-health/).
+
+Below the figures, **Top posts this week** lists the three most viewed posts, each with its views and the views of the previous week. The **Open Results** button links to the [Results dashboard](/docs/insights/results/).
+
+The email is sent as HTML (with formatting) plus a plain-text version for email programs that do not show HTML.
+
+## Quiet weeks are skipped
+
+If a week had no republishes, no shares and no views (in both that week and the week before), the scheduled report is not sent.
+
+## Send a report now
+
+Click **Send the report now** at the bottom of the **Weekly email report** card to send the last seven days right away. It goes to the **saved** recipients, even when the weekly report is off and even when the week was quiet. Save any changes to **Send to** first.
+
+After sending, the screen shows either **The report was sent. Check the inbox of the report recipients.** or **The report could not be sent. Check the recipients and that this site can send email.**
+
+<Aside type="tip" title="Emails not arriving?">
+RevivePress sends the report with WordPress' own mail function. If reports do not arrive, test that your site can send email at all. Many hosts need an SMTP plugin (a plugin that sends mail through a proper mail service) for reliable delivery.
+</Aside>
+
+## Check that it was sent
+
+Every send, scheduled or manual, is logged in [Event Logs](/docs/tools/event-logs/) as a **Weekly Report** event, with the number of recipients or an error.
+
+The weekly send is a background task, so it depends on WordPress' scheduled tasks (WP-Cron) running. If reports stop arriving, see [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+## Technical details
+
+- The report is sent with `wp_mail`.
+- The weekly send is the Action Scheduler task `revivepress/insights/weekly_report`.
+- After a daylight saving time change, the task is moved back to 08:00 the next time an administrator opens the WordPress dashboard.

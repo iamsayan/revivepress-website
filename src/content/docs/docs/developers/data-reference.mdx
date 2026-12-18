@@ -1,0 +1,227 @@
+---
+title: Data reference
+description: The database tables, options, post meta, scheduled actions and transients RevivePress uses, and what uninstalling removes.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+This page lists where RevivePress stores its data. Use it when you write custom queries, migrate a site, debug scheduling or clean up after uninstalling.
+
+`{prefix}` is your table prefix (`$wpdb->prefix`, `wp_` by default). On multisite every site has its own tables and options.
+
+<Aside type="caution" title="Read, do not write">
+The tables and options below are written by RevivePress' own classes, which keep them consistent with each other and with Action Scheduler. Read them freely, but change data through the plugin's screens, its [hooks](/docs/developers/hooks/) or its [abilities](/docs/ai/abilities/) rather than with direct SQL.
+</Aside>
+
+## Database tables
+
+| Table | Edition | Contents | Schema marker option |
+| --- | --- | --- | --- |
+| `{prefix}rvp_schedules` | Free | One row per schedulable object (a post or a rule) | `rvp_schedules_schema` |
+| `{prefix}rvp_rules` | Free | One row per republish rule | `rvp_rules_schema` |
+| `{prefix}rvp_logs` | Premium | The activity log (Event Logs) | `rvp_logs_schema` |
+| `{prefix}rvp_stats` | Premium | Daily view counts | `rvp_stats_schema` |
+| `{prefix}rvp_search` | Premium | Search Console data per page and day | `rvp_seo_schema` |
+| `{prefix}revivepress_oauth` | Free | MCP OAuth clients and hashed codes and tokens | `rvp_oauth_schema` |
+
+Tables are created and upgraded with `dbDelta()` on admin, cron and WP-CLI requests when their schema marker is missing or outdated. Front-end requests trust the marker. The view counter also creates its table on the first counted view if needed.
+
+### `{prefix}rvp_schedules`
+
+The durable schedule store. The row is the source of truth; Action Scheduler actions only wake the engine up. If an action is lost or duplicated, the row survives and the reconciler repairs it. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+| Column | Type | Description |
+| --- | --- | --- |
+| `schedule_id` | BIGINT | Primary key. |
+| `object_type` | VARCHAR(20) | `post` or `rule`. Unique together with `object_id`. |
+| `object_id` | BIGINT | Post ID or rule ID. |
+| `state` | VARCHAR(20) | `active`, `queued`, `running`, `idle`, `paused` or `failed`. |
+| `mode` | VARCHAR(20) | `once` or `recurring`. |
+| `run_at_gmt` | BIGINT | Next run as a UTC timestamp, `0` when none. |
+| `action_id` | BIGINT | The pending Action Scheduler action, `0` when none. |
+| `attempt` | TINYINT | Retry counter of the current occurrence. |
+| `lease_gmt` | BIGINT | While running: when the run's lock expires. |
+| `source` | VARCHAR(32) | What armed the row: `rule:N`, `single`, `global` or `manual`. |
+| `occurrences` | INT | Runs completed in the series. |
+| `last_run_gmt`, `created_gmt`, `updated_gmt` | BIGINT | UTC timestamps. |
+
+### `{prefix}rvp_rules`
+
+| Column | Type | Description |
+| --- | --- | --- |
+| `rule_id` | BIGINT | Primary key. |
+| `name` | VARCHAR(191) | Rule name. |
+| `enabled` | TINYINT | `1` enabled, `0` disabled. |
+| `config` | LONGTEXT | The rule configuration as JSON (post selection, schedule, actions, social, AI and so on). Always written through `RuleStore::sanitize_config()`. |
+| `legacy_id` | BIGINT | ID of the 1.x rule post this row was migrated from, or `0`. |
+| `occurrences` | INT | Runs completed. |
+| `last_run_gmt`, `created_gmt`, `updated_gmt` | BIGINT | UTC timestamps. |
+
+### `{prefix}rvp_logs`
+
+| Column | Description |
+| --- | --- |
+| `id` | Primary key. |
+| `level` | `0` debug, `1` info, `2` success, `3` warning, `4` error. |
+| `event` | Event key, for example `republish`, `clone`, `share`, `email`, `cache`, `ai-refresh`, `indexnow`, `search`, `email-report`. |
+| `post_id`, `post_type`, `rule_id` | What the event concerns. |
+| `provider` | Social network slug for `share` events. |
+| `message` | Human-readable message. |
+| `context` | Extra data as JSON. |
+| `user_id` | User who triggered it, if any. |
+| `created_at_gmt`, `created_at` | UTC and site-local time. |
+
+### `{prefix}rvp_stats`
+
+One row per site-local day, post and traffic source. No visitor data is stored.
+
+| Column | Description |
+| --- | --- |
+| `stat_date` | Site-local date. |
+| `post_id` | Post ID. |
+| `channel` | `search`, `direct`, `internal`, `other` or `social:{network}`. |
+| `views` | Views counted. |
+
+The primary key is (`stat_date`, `post_id`, `channel`). Rows older than the **Keep data for** setting are deleted daily. See [View tracking](/docs/insights/view-tracking/).
+
+### `{prefix}rvp_search`
+
+| Column | Description |
+| --- | --- |
+| `id` | Primary key. |
+| `date` | Day, in Pacific Time as Search Console reports it. |
+| `url_hash` | MD5 of the page URL. Unique together with `date`. |
+| `post_id` | The matched post. |
+| `clicks`, `impressions`, `ctr`, `position` | Search Console metrics for that page and day. |
+
+Rows older than 486 days are deleted after each sync. Choosing another Search Console property empties the table. See [Search Console](/docs/insights/search-console/).
+
+## Options
+
+Large or rarely read options are stored with autoload off. The ones read on every request are loaded together in one query with `wp_prime_option_caches()` (WordPress 6.4 and later).
+
+### Settings
+
+| Option | Contents |
+| --- | --- |
+| `wpar_plugin_settings` | Everything on **RevivePress → Settings**. |
+| `revivepress_ai` | AI settings (provider, model, limits, MCP). |
+| `rvp_insights` | View counting and weekly report settings. |
+| `rvp_seo` | Search & SEO: Google OAuth client, tokens, chosen property, sync bookkeeping, IndexNow key and settings. Secrets in it are never printed or returned over REST. |
+| `rvp_social_accounts` | Connected social accounts and their credentials. |
+
+<Aside type="danger" title="Secrets">
+`rvp_seo` and `rvp_social_accounts` hold OAuth client secrets and access tokens. Do not copy them into tickets, logs or exports. [Rule export](/docs/rules/import-export/) never includes them.
+</Aside>
+
+### Engine and feature state
+
+| Option | Contents |
+| --- | --- |
+| `revivepress_version`, `revivepress_db_version`, `revivepress_install_date` | Version bookkeeping. |
+| `revivepress_state`, `rvp_schedules_state` | Engine state. |
+| `rvp_reconcile_cursor`, `rvp_unified_rule_id`, `rvp3_cursor` | Reconciler and migration bookkeeping. |
+| `revivepress_cycle_lock`, `rvp_unify_lock`, `rvp_social_queue_lock` | Short-lived locks. |
+| `rvp_calendar_moves` | Content Calendar: original slots of runs moved earlier. |
+| `rvp_social_health` | Result of the daily social account health check. |
+| `rvp_social_queue` | Evergreen re-share queue run state. |
+| `rvp_seo_sync_state` | A Search Console sync in progress. |
+| `rvp_seo_indexnow_queue` | URLs waiting for the next IndexNow submission. |
+| `rvp_ai_chats_{user_id}` | Past AI Assistant chats of one user (20 chats, 30 days). Removed when the user is deleted. |
+| `rvp_*_schema` | Table schema markers (see above). |
+| `rvp_log_*`, `wpar_caps_version` | One-time upgrade markers. |
+
+Options starting with `wpar_` other than `wpar_plugin_settings` are mostly left from 1.x and are removed on uninstall.
+
+## Post meta
+
+Keys starting with `_rvp_` hold data added in 2.x; uninstall removes the whole prefix. The most useful keys:
+
+| Meta key | Contents |
+| --- | --- |
+| `_wpar_original_pub_date` | The post's original publish date, stored the first time it is republished. |
+| `_wpar_exclude_auto_republish` | Set when the post is excluded from republishing. Rules skip it. |
+| `wpar_schedule_state` | Mirror of the post's schedule state, used to keep queued and running posts out of rule selections. |
+| `wpar_original_post_id` | On a Rewrite & Republish copy: the ID of the original post. |
+| `wpar_rewrite_post_id` | On an original post: the ID of its pending Rewrite & Republish copy. |
+| `_wpar_repost_*` | Per-post schedule and republish options from the post metabox. |
+| `_rvp_social_mode`, `_rvp_social_targets` | Per-post social sharing override (off, or chosen accounts). |
+| `_rvp_ai_refresh_backup` | Backup used to undo an AI refresh. |
+| `_rvp_ai_evergreen` | Cached AI evergreen score. |
+| `_rvp_ai_review`, `_rvp_ai_review_editor` | AI Content Refresh Pro proposals (review queue and editor). |
+| `_rvp_ai_caption_{network}` | Cached AI social caption. |
+| `_rvp_link_opportunities`, `_rvp_link_dismissed` | LinkBoost suggestions and dismissed ones. |
+
+## Action Scheduler hooks
+
+RevivePress uses [Action Scheduler](https://actionscheduler.org/), bundled with the plugin, for all background work. You can see the actions under **RevivePress → Scheduled Tasks**. Actions are in two groups; each hook stays in its group so actions already queued on live sites keep working.
+
+| Hook | Group | What it does |
+| --- | --- | --- |
+| `revivepress/tick` | `revivepress` | Recurring engine tick (every 5 minutes by default). |
+| `revivepress/run` | `revivepress` | Runs one post's scheduled republish. |
+| `revivepress/rule_tick` | `revivepress` | Runs one rule occurrence. |
+| `revivepress/migrate_batch` | `revivepress` | Migrates 1.x data in batches. |
+| `revivepress/logs/cleanup` | `revivepress` | Daily log retention cleanup (Premium). |
+| `revivepress/logs/migrate_chunk` | `revivepress` | Moves old log entries into the log table (Premium). |
+| `revivepress/insights/cleanup` | `revivepress` | Daily view count retention cleanup (Premium). |
+| `revivepress/insights/weekly_report` | `revivepress` | Weekly report email, 08:00 site time (Premium). |
+| `revivepress/seo/sync` | `revivepress` | Daily Search Console sync (Premium). |
+| `revivepress/seo/sync_continue` | `revivepress` | Continues or retries a sync (Premium). |
+| `revivepress/seo/indexnow` | `revivepress` | Sends queued IndexNow URLs (Premium). |
+| `revivepress/social/share` | `wp-auto-republish` | Shares a post to the selected accounts (Premium). |
+| `revivepress/social/retry_{network}` | `wp-auto-republish` | Retries a rate-limited share on Mastodon, Bluesky, Telegram or Discord (Premium). |
+| `revivepress/social/instagram_publish`, `revivepress/social/threads_publish` | `wp-auto-republish` | Publishes once Meta finished processing the media (Premium). |
+| `revivepress/social/maintenance` | `wp-auto-republish` | Daily social account health check (Premium). |
+| `revivepress/social/queue` | `wp-auto-republish` | Evergreen re-share queue (Premium). |
+| `revivepress/social/card` | `wp-auto-republish` | Draws a social image card in the background (Premium). |
+| `revivepress/process_email_notify` | `wp-auto-republish` | Sends a republish notification email (Premium). |
+| `revivepress/deschedule_posts_task` | `wp-auto-republish` | Batches of the "deschedule posts" database tool. |
+
+Do not call these hooks yourself: they expect the state their scheduler prepared. Use the [hooks](/docs/developers/hooks/) instead, for example `revivepress/republished`.
+
+## Transients
+
+| Transient | Contents |
+| --- | --- |
+| `wpar_daily_rule_{id}_{Ymd}` | Posts a rule picked today, for its **Daily limit**. |
+| `rvp_insights_*` | Results dashboard cache, its generation counter and the view counter's rate-limit counters. |
+| `rvp_seo_*` | Search Console OAuth pending marker, unmatched-URL cache, IndexNow retry counter. |
+| `rvp_ai_*` | AI budgets, the live Assistant chat and pending actions, provider list cache, providers held back after a failure (`rvp_ai_provider_down`) and the last time another provider stepped in (`rvp_ai_fallback_last`). |
+| `rvp_mcp_*` | MCP rate-limit counters. |
+| `rvp_oauth_pending_{network}` | Social OAuth connection in progress. |
+
+## Upload folder
+
+Social image cards are saved in `wp-content/uploads/revivepress-cards/`.
+
+## Deactivation
+
+Deactivating RevivePress (per site, or on every site for a network deactivation):
+
+- unschedules all of its Action Scheduler actions,
+- deletes its state transients and the rating notice options,
+- replaces RevivePress permalink tags (`%rvp_…%`, legacy `%wpar_…%`) in the permalink structure with the core date tags and flushes rewrite rules.
+
+Settings, rules, schedules and logs are kept. When you activate the plugin again, the engine re-creates the scheduled actions from the schedule rows.
+
+## Uninstall
+
+Data is removed on uninstall **only** when **Erase all plugin data on uninstall** is turned on (see [Tools and database](/docs/settings/tools-and-database/)). Otherwise uninstalling leaves all data in place. On multisite the cleanup runs on every site.
+
+When it is on, uninstalling deletes:
+
+- all RevivePress options listed above, and the `rvp_ai_chats_*` options,
+- its transients (`rvp_ai_*`, `rvp_mcp_*`, `rvp_insights_*`, `rvp_seo_*`, `wpar_daily_*` and the others above),
+- post meta with the prefixes `wpar_`, `_wpar_`, `rvp_` and `_rvp_`,
+- user meta with the prefixes `rvp_` and `wpar_`,
+- the legacy 1.x post types `republish_rule` and `republish_log`,
+- the tables `rvp_logs`, `rvp_schedules`, `rvp_rules`, `revivepress_oauth`, `rvp_stats` and `rvp_search`,
+- the `uploads/revivepress-cards` folder,
+- the capabilities of the legacy post types.
+
+<Aside type="danger" title="This cannot be undone">
+With the option on, uninstalling permanently deletes rules, schedules, logs, view counts and Search Console data. Back up the database first if you might need them.
+</Aside>

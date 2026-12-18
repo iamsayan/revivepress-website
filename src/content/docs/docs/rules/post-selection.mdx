@@ -1,0 +1,201 @@
+---
+title: Post selection
+description: Every option in the rule builder's Post selection card, from post types and pick order to posts per run, the daily limit and the extra filters.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+The **Post selection** card tells a rule which posts it may bring back and how many at a time. For example: "blog posts older than six months, oldest first, one per run". Leave the defaults if you want the rule to work through all your published posts.
+</Aside>
+
+The **Post selection** card decides three things for each [run](/docs/getting-started/glossary/#run) of a rule:
+
+- which posts can be picked (they are called *eligible* posts),
+- in which order they are picked,
+- how many are picked.
+
+It is the second card in the rule builder, below **Schedule**. Its description reads "Which posts are eligible each time the rule fires, and how many it picks."
+
+<Screenshot src="/screenshots/rule-selection.png" caption="The Post selection card: Posts and Published selected, Oldest first, a minimum age of 30 days, 1 post per run, More filters closed, and Search Console targeting not connected" />
+
+## How posts are picked
+
+On every run, the rule:
+
+1. Collects the posts that match all of its filters.
+2. Sorts them by the **Pick order**.
+3. Takes the first ones, up to **Posts per run** (and what is left of the **Daily limit**).
+
+Some posts are always left out, whatever the rule's filters say:
+
+- Posts excluded from automatic republishing in their own RevivePress settings in the editor.
+- Posts with a pending [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/) copy.
+- Posts that already have a republish lined up (for example by this rule, another rule or their own schedule). They can be picked again after that run.
+
+<Aside type="tip" title="Rotation comes for free">
+Republishing gives a post a new publish date. With **Oldest first** and a minimum age, a republished post moves to the back of the line. It is not picked again until it is old enough once more. For example, with a minimum age of 6 months, a post republished today can be picked again in six months at the earliest.
+</Aside>
+
+Just before a post is republished, RevivePress checks it again. If it was excluded or its status changed in the meantime, it is skipped. The reason is written to the [Event Logs](/docs/tools/event-logs/).
+
+## Options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Post types** | Content types the rule picks from. | **Posts** |
+| **Post statuses** (Premium) | Current status a post must have. | **Published** |
+| **Taxonomies & terms** | Include or exclude posts by category, tag or other terms. | Empty (all posts) |
+| **Author filter** (Premium) | Include or exclude posts by author. | Empty (all authors) |
+| **Pick order** | Which eligible posts are picked first. | **Oldest first** |
+| **Post age window** | Minimum and maximum age of a post. | Empty (no limit) |
+| **Posts per run** (Premium) | How many posts each run picks. | 1 |
+| **Daily limit** (Premium) | Most posts the rule may pick per day. | Empty (unlimited) |
+| **More filters** | Exclude published before (Premium), Force include posts, Force exclude posts, Featured image required (Premium), Skip sticky posts (Premium). | Off / empty |
+
+The sections below explain each option.
+
+## Post types
+
+"Choose which content types this rule applies to." A [post type](/docs/getting-started/glossary/#post-type) is a kind of content in WordPress, such as posts, pages or WooCommerce products. You see one checkbox for every public post type on your site (for example **Posts**, **Pages**, **Media**, or **Products** with WooCommerce).
+
+Select at least one. Without a post type the rule cannot pick anything, and the builder will not save it ("Select at least one post type — otherwise no posts can be picked.").
+
+## Post statuses (Premium)
+
+"Filter eligible posts by their current publication status." Checkboxes for **Draft**, **Pending Review**, **Private**, **Published** and **Scheduled**. If none is selected, the rule uses **Published**.
+
+On the free edition this option is locked to **Published**.
+
+## Taxonomies & terms
+
+"Include or exclude specific categories, tags, or terms. Leave empty for all."
+
+Categories and tags are both *taxonomies*: ways of grouping posts. Each category or tag is a *term*. See the [glossary](/docs/getting-started/glossary/#taxonomy-category-and-tag).
+
+- Choose **Include** or **Exclude**, then search and pick terms in the box (**Search taxonomies & terms…**). Terms are grouped by taxonomy.
+- **Include**: only posts in the chosen terms are eligible.
+- **Exclude**: posts in any of the chosen terms are never picked.
+- Terms of a taxonomy that none of the rule's post types use are ignored.
+
+When you include terms from several taxonomies:
+
+- Within categories, a post matches if it is in any of the chosen categories. The same goes for tags.
+- If you include both categories and tags, a post must match one of the chosen categories **and** one of the chosen tags. For example, with the category "Recipes" and the tag "Vegan", only vegan recipes are picked.
+
+A term you chose that was later deleted stays in the rule's list, so saving the rule does not silently drop it.
+
+<Aside type="tip">
+With Premium, you can tag posts with [Republish Tags](/docs/single-posts/republish-tags/) and include that tag here to republish a hand-picked set.
+</Aside>
+
+## Author filter (Premium)
+
+"Only republish posts written by specific authors." Choose **Include** or **Exclude**, then pick authors in **Search authors…**. The list shows users who have published posts. Leave it empty for all authors.
+
+## Pick order
+
+"Which eligible posts are picked first on every run."
+
+| Choice | Picks first |
+| --- | --- |
+| **Oldest first** | The post with the oldest publish date. |
+| **Newest first** | The post with the newest publish date. |
+| **Title, A to Z** | Alphabetical by title. |
+| **Title, Z to A** | Reverse alphabetical by title. |
+| **Most commented** | The post with the most comments. |
+| **Random** | A random eligible post. |
+| **Menu order** | The lowest menu order (the **Order** field on pages). |
+| **Author** | Ordered by author. |
+| **Post ID** | The lowest post ID. |
+
+A rule created another way (for example imported, or by the AI) can use an order that is not in this list. The list then shows it as "Custom — *order*, newest first" or "oldest first", and saving keeps it.
+
+## Post age window
+
+"Only posts older than min age and younger than max age are eligible. Leave empty for no limit."
+
+Two number-and-unit pairs separated by "to": the minimum age, then the maximum age. Units are **Minutes**, **Hours**, **Days**, **Weeks**, **Months** and **Years**. A month counts as 30 days and a year as 365 days.
+
+- **Minimum age**: the post must have been published at least this long ago. For example, 6 **Months** skips anything newer than six months.
+- **Maximum age**: the post must have been published no longer ago than this.
+
+Age is measured from the post's current publish date, which changes each time it is republished.
+
+## Posts per run (Premium)
+
+"Maximum number of eligible posts picked and republished on each execution." Enter 1 to 50 ("posts per run (up to 50)"). Rules that are imported or drafted with AI are held to the same limit. For example, with 3, a daily rule brings back three posts each day.
+
+On the free edition every run picks one post.
+
+## Daily limit (Premium)
+
+"Maximum posts this rule may republish per day. Leave empty for no limit."
+
+The limit counts the posts this rule has picked since midnight in your site time zone. Once it is reached:
+
+- Later runs that day pick nothing. The schedule carries on, and the run is not counted as a run.
+- A run that would go over the limit picks only the posts that are left, even if **Posts per run** is higher.
+
+The count starts again at midnight. A post that runs later because of the [random delay](/docs/rules/republish-actions/#random-delay-jitter) counts on the day it was picked.
+
+Use the daily limit with a frequent schedule. For example, a rule that runs every hour with 2 posts per run and a daily limit of 6 republishes 6 posts in its first three runs of the day, then stops until midnight.
+
+## More filters
+
+These options sit in a collapsed **More filters** section. It opens on its own when one of them is in use.
+
+| Option | What it does |
+| --- | --- |
+| **Exclude published before** (Premium) | "Posts published before this date are never picked (dd/mm/yyyy)." Enter the date as `dd/mm/yyyy`, for example `31/12/2019`. If you also set a maximum age, the stricter of the two applies. |
+| **Force include posts** | "Comma-separated post IDs that are always eligible, regardless of the filters above." For example `12, 45, 102`. |
+| **Force exclude posts** | "Comma-separated post IDs that this rule must never pick." For example `7, 88`. |
+| **Featured image required** (Premium) | "Only posts with a featured image will be eligible for republishing." |
+| **Skip sticky posts** (Premium) | "Protect sticky posts from being picked or republished by this rule." |
+| **Skip unchanged posts** | Republish a post again only after it has been edited. A post this rule (or any rule) republished is skipped until someone changes it. Off by default. Rules that [refresh posts with AI](/docs/ai/ai-refresh/) ignore this option, because the refresh is the change. |
+
+A post ID is the number WordPress gives each post. You can see it in the address bar when you edit a post (`post=123`).
+
+Force-included posts skip the taxonomy, author and age filters and compete with the other eligible posts under the same pick order. They are still left out if they have the wrong post type or status, are in **Force exclude posts**, are excluded from republishing, have a pending Rewrite & Republish copy, or are already queued.
+
+<Aside type="note">
+Post IDs, term IDs and author IDs are specific to your site. Check them after you [import](/docs/rules/import-export/) a rule from another site.
+</Aside>
+
+## WooCommerce (Premium)
+
+When WooCommerce is active, the card has a **WooCommerce** group: "Which products this rule may pick. Other post types are not affected." It appears only while **Products** is one of the rule's post types.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **In stock only** | Skip products that are out of stock. | Off |
+| **Skip hidden products** | Skip products whose catalog visibility hides them from the shop or from search results. | Off |
+| **On sale only** | Pick only products that are on sale right now. | Off |
+| **Minimum rating** | Pick only products with at least this average customer rating, 0 to 5 in half-star steps. 0 turns it off. | 0 |
+
+See [WooCommerce](/docs/tools/woocommerce/) for details.
+
+## Search Console targeting (Premium)
+
+The **Search Console targeting** group picks posts by their Google Search performance: "losing clicks, or ranking just off page one." It needs a connected Google Search Console property. Until then it shows **Not connected** with a **Connect Search Console** button.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Target posts by** | **Off**, **Declining clicks** or **Striking distance**. | **Off** |
+| **Minimum click drop** | With **Declining clicks**: only posts whose clicks fell by at least this percentage (1 to 100), and that had 5 or more clicks before. | 30 % |
+| **Average position** | With **Striking distance**: the range of average positions (1 to 100). | 8 to 20 |
+| **Minimum impressions** | With **Striking distance**: impressions a post needs in the last 28 days. | 50 |
+| **Skip top-ranking posts** | Never pick posts that already rank near the top of Google, so a working page is not touched. Works in every mode, including **Off**. | Off |
+| **Top-ranking means** | With **Skip top-ranking posts**: an average position at or better than this (1 to 20) over the last 28 days. | 3 |
+| **When data is missing** | **Use normal ordering** or **Pick nothing** when Search Console data is unavailable. | **Use normal ordering** |
+
+The rule's other filters still apply. See [Search targeting](/docs/insights/search-targeting/) and [Search Console](/docs/insights/search-console/).
+
+## Related
+
+- [Republish actions](/docs/rules/republish-actions/)
+- [AI options](/docs/rules/ai-options/): pick only evergreen posts with AI (Premium).
+- [Preview and testing](/docs/rules/preview-and-testing/): see which posts a rule would pick.

@@ -1,0 +1,69 @@
+---
+title: Fix a critical error after updating
+description: 'What to do when your site shows "There has been a critical error" after installing or updating RevivePress, caused by missing Action Scheduler database tables.'
+sidebar:
+  order: 3
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+A few sites show a critical error right after RevivePress is installed or updated, because the database tables for its background tasks could not be created. Turn RevivePress off, let the Action Scheduler plugin create the tables, then turn RevivePress back on.
+</Aside>
+
+## What causes it
+
+RevivePress runs its work in the background: republishing, duplicating, sharing to social networks and sending emails. It uses **Action Scheduler** for that, a background task library also used by WooCommerce and many other plugins. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+Action Scheduler keeps its tasks in its own database tables. On a few servers, those tables are not created the first time. WordPress then shows:
+
+- "There has been a critical error on this website", or
+- a fatal error saying that the `wp_actionscheduler_actions` table doesn't exist (the `wp_` part may differ on your site).
+
+<Aside type="note">
+First update RevivePress to the latest version, if you can still reach your admin area. A newer version may already fix the problem.
+</Aside>
+
+## Fix it
+
+You need access to your site's files, through FTP (a program such as FileZilla) or your hosting control panel's file manager.
+
+<Steps>
+
+1. **Turn RevivePress off.** In your site's files, open `/wp-content/plugins/`. Rename the RevivePress folder, for example by adding `-off` to the end:
+   - `wp-auto-republish-premium` for RevivePress Premium;
+   - `wp-auto-republish` for the free version.
+
+   WordPress deactivates a plugin whose folder it can't find. Keep the file program open.
+
+2. **Install the Action Scheduler plugin.** Log in to WordPress; the admin area works again. Go to **Plugins → Add New Plugin**, search for "Action Scheduler", then install and activate it.
+
+3. **Create the tables.** Go to **Tools → Scheduled Actions**. You may see notices that a migration is in progress or that database tables were missing and are being re-created. Wait a few seconds, then reload the page. When the notices are gone, the tables exist.
+
+4. **Turn RevivePress back on.** In your site's files, rename the folder back to its original name. Then go to **Plugins → Installed Plugins** and check that RevivePress is active.
+
+5. **Remove the helper plugin.** Deactivate the Action Scheduler plugin, then delete it. RevivePress includes its own copy.
+
+</Steps>
+
+<Aside type="caution" title="If the notices don't go away">
+When the notices are still there after a few reloads, the server or database is stopping the tables from being created. Ask your hosting company to check the database error logs. Then [submit a ticket](https://help.wprevivepress.com/index.php?a=add) with what they found.
+</Aside>
+
+## Common questions
+
+### Do all these background tasks slow my site down?
+
+No. Action Scheduler checks about once a minute whether a task is due. When nothing is due, the check uses very few resources. See [Does RevivePress slow down my site?](/docs/help/faq/#does-revivepress-slow-down-my-site)
+
+Developers can change how often it checks with the `action_scheduler_run_schedule` hook. We don't recommend it: checking less often delays republishes, shares and emails.
+
+### How long are finished tasks kept?
+
+Action Scheduler deletes finished tasks after 30 days. Developers can change this with the `action_scheduler_retention_period` filter, for example to one week:
+
+```php
+add_filter( 'action_scheduler_retention_period', function () {
+	return WEEK_IN_SECONDS;
+} );
+```

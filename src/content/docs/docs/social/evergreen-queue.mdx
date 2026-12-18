@@ -1,0 +1,122 @@
+---
+title: Evergreen re-share queue
+description: Keep sharing your older posts to social networks on a schedule, without republishing them.
+sidebar:
+  order: 6
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+The re-share queue posts your older articles to your social accounts on a regular schedule, for example one post a day. It does not change the post dates on your site. Use it to keep your social feeds active with "evergreen" posts: content that stays useful over time.
+</Aside>
+
+You can use the queue alongside republishing, or instead of it.
+
+## How it differs from republishing
+
+| | Republish rule | Re-share queue |
+| --- | --- | --- |
+| Changes the post date | Yes | No |
+| Post appears again on the front page and in RSS | Yes | No |
+| Shares to social networks | To the accounts the rule selects | To every active account of the networks you pick |
+| Picks posts by | The rule's filters and order | The queue's own filters and order |
+
+## Set up the queue
+
+<Steps>
+
+1. Connect at least one account and turn on **Auto-publish to …** for its network. See [Connect accounts](/docs/social/connect-accounts/).
+2. Go to **RevivePress → Settings**, open the **Social Sharing** tab and scroll to the **Evergreen re-share queue** card.
+
+   <Screenshot src="/screenshots/social-queue.png" caption="The Evergreen re-share queue card in Settings → Social Sharing, with Enable re-share queue turned off" />
+
+3. Turn on **Enable re-share queue**. The other options appear.
+4. Pick the **Networks** and adjust the other options (see below).
+5. Click **Save Changes**. The first run is scheduled one interval after you save. For example, with **Run every (hours)** at 24, the first share happens a day later.
+
+</Steps>
+
+<Aside type="caution" title="Shares are public">
+Each run posts publicly to every active account of the networks you pick. Check the filters and **Posts per run** before you save.
+</Aside>
+
+The queue stays off until at least one network is selected.
+
+## Options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable re-share queue** | "Share the next eligible posts on every run, through the networks below." | Off |
+| **Networks** | The networks to re-share to. Each run shares to every active account of each network. Only networks with an active account are listed. A selected network that has lost its accounts shows "(no active account)". | None |
+| **Run every (hours)** | Hours between two runs, from 1 to 720. | 24 |
+| **Posts per run** | How many posts each run shares, from 1 to 20. | 1 |
+| **Minimum post age (days)** | Only posts published at least this many days ago. 0 allows any age. | 30 |
+| **No-repeat window (days)** | A post shared (or queued) within this many days is skipped. From 1 to 3650. | 30 |
+| **Post types** | The kinds of content the queue picks from (posts, pages, products and so on). | Posts |
+| **Only these categories** | Only posts in these categories. Leave empty for every category. With WooCommerce, product categories are listed too. | Any category |
+| **Skip these categories** | Posts in these categories are never re-shared. | None |
+| **Order** | Which eligible posts go first. See [Order](#order). | **Oldest shared first** |
+| **Active hours** | A start and end hour in your site's time. Scheduled runs outside these hours share nothing. | **Any time** – **Any time** |
+| **In-stock products only** | Skip WooCommerce products that are out of stock. Shown only with WooCommerce. | Off |
+| **Skip hidden products** | Skip products whose catalog visibility is "Hidden". Shown only with WooCommerce. | Off |
+
+### Which posts are eligible
+
+A post can be picked when it:
+
+- is published and not password-protected,
+- is of a selected post type and matches the category filters,
+- is older than **Minimum post age (days)**,
+- has not been shared within **No-repeat window (days)**,
+- is not set to **Off** in its own **Social sharing** panel,
+- can be shared to at least one queue network: the network's **Target post types** includes the post type, and the network has an active account,
+- passes the WooCommerce filters, if any.
+
+"Shared" means any successful share, not only queue shares. For example, a post that a republish rule shared yesterday is skipped by a 30-day no-repeat window.
+
+<Aside type="note" title="Minimum age and republished posts">
+The minimum age counts from the post's current publish date. A post that a rule republishes gets a new date, so it waits for the minimum age again before the queue picks it.
+</Aside>
+
+### Order
+
+- **Oldest shared first**: posts never shared come first (oldest published first), then the posts shared longest ago.
+- **Random**: a random pick among the eligible posts.
+- **Most viewed (last 30 days)**: the eligible posts with the most views in the last 30 days first. This uses [Insights view tracking](/docs/insights/view-tracking/). Without view data, the queue falls back to **Oldest shared first**.
+
+### Active hours
+
+Pick a start and an end hour to share only during part of the day. Both hours are included: 09:00 – 17:00 shares from 9:00 until 17:59. A window that crosses midnight, such as 22:00 – 06:00, works too. Leave either one at **Any time** to share at any hour.
+
+When a scheduled run falls outside the window, it shares nothing. If the next regular run would also fall outside, RevivePress adds one extra run at the start of the next window. That way a long interval does not miss the window for days.
+
+## Run the queue now
+
+The status line under the options shows **Next run:** and **Last run:** (with the number of posts). Click **Run Now** to pick the next posts and queue their shares right away.
+
+- **Run Now** uses the saved settings: "Save your changes before running: "Run now" uses the saved settings."
+- **Run Now** ignores the active hours.
+- It reports the result, for example "1 post queued for sharing." or "No post is eligible right now (check the filters, minimum age and no-repeat window)."
+
+## What happens on a run
+
+1. RevivePress picks up to **Posts per run** eligible posts in the chosen order.
+2. Each picked post is marked as shared at once, so the next run or a second **Run Now** does not pick it again.
+3. One share is queued per post, 30 seconds apart.
+4. Each share goes to every active account of the queue's networks, with each network's template, caption, image and campaign settings.
+
+Shares from the queue appear in **RevivePress → Event Logs** like any other share, with the context "queue". See [Event Logs](/docs/tools/event-logs/).
+
+Changing **Run every (hours)** reschedules the queue: the next run is one new interval after you save. Turning the queue off, or removing every network, cancels the scheduled runs.
+
+The queue runs in the background, so it needs WordPress's background tasks (WP-Cron) to run, like the rest of RevivePress. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+## Technical details
+
+- The queue runs on the Action Scheduler hook `revivepress/social/queue`.
+- The `revivepress/social/queue_posts` filter receives the picked post IDs and the queue settings before the shares are queued. Return a different list of IDs to change the pick. See [Hooks](/docs/developers/hooks/).

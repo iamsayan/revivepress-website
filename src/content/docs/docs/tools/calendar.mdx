@@ -1,0 +1,129 @@
+---
+title: Content Calendar
+description: See upcoming republish runs, scheduled posts and past activity on one calendar, and move a pending run to another day by dragging it.
+sidebar:
+  order: 1
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+The calendar shows, day by day, which posts RevivePress will bring back and what it has already done. If a planned republish lands on a bad day, drag it to another day.
+</Aside>
+
+The Content Calendar shows everything RevivePress will do and has done, in one place:
+
+- upcoming republish [runs](/docs/getting-started/glossary/#run),
+- scheduled posts,
+- past republishes, duplicates and shares.
+
+You can also move a pending run to another day. Use this to spread out republishes or avoid a busy date.
+
+Go to **RevivePress → Calendar**. The screen is titled **Content Calendar**. By default, only administrators can open it. (Technically, it needs the RevivePress manage capability, `manage_options` by default.)
+
+All dates and times use the site time zone, which the page shows under its title.
+
+<Screenshot src="/screenshots/calendar.png" caption="RevivePress → Calendar in month view: today's past republish, then an upcoming Global Republish run at 05:00 on each following day, with the filters and legend above" />
+
+## Views and navigation
+
+| Control | What it does |
+| --- | --- |
+| **Month** | A month grid. Days from the previous and next month fill the first and last week. |
+| **Week** | Seven days, starting on the first day of the week set in **Settings → General**. |
+| **List** | The items of the current month, grouped by day, with each item's date, time and source. Days without items are left out. |
+| Previous and next arrows | Move back or forward one month, or one week in week view. |
+| **Today** | Jumps back to the current date. |
+
+On narrow screens (782 px wide or less) the calendar opens in **List** view.
+
+Each day shows its items with the time and title. Today is marked **Today**. A number next to an item is its view count from [Insights](/docs/insights/results/), when available.
+
+In the screenshot above, today (the 12th) shows a post that was republished at 10:16. Each day after it shows an upcoming run of the **Global Republish** rule at 05:00.
+
+## Filters
+
+| Filter | What it does | Default |
+| --- | --- | --- |
+| **Rule** | Shows only the runs and past events of one rule. Rules that are switched off are marked **(off)**. | All rules and schedules |
+| **Post type** | Shows only items of one post type. | All post types |
+| **Event** | Shows only one kind of item (see the legend below). | All events |
+
+When a rule is selected, scheduled posts are not shown, because they do not belong to a rule.
+
+## What the calendar shows
+
+The legend under the filters names each kind of item:
+
+| Item | What it is |
+| --- | --- |
+| **Upcoming republish** | A pending run: a post's [per-post schedule](/docs/single-posts/post-metabox/), a post a rule has picked, or a rule's next run. |
+| **Scheduled post** | A post with the Scheduled status, including [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/) copies. |
+| **Republished** | A past republish. |
+| **Duplicated** | A past duplicate. |
+| **Shared** | A past social share. |
+| **Rewrite & Republish** | A past Rewrite & Republish replacement. |
+
+For enabled recurring rules, the calendar also shows the later runs it expects in the visible range. These are marked **Expected run (recurring rule)** and cannot be moved.
+
+Past items come from the [Event Logs](/docs/tools/event-logs/). They only appear while event logging is on and the entries have not been deleted by automatic cleanup. Debug entries are not shown. Failed events are marked as failed.
+
+<Aside type="note">
+Each kind of item is limited to 500 per range. If a range has more, the calendar says "Some items are not shown because this range has too many. Narrow it with the filters."
+</Aside>
+
+## Item details
+
+Click an item to open its details:
+
+- **When**, **Type**, **Source** (a rule name, **Per-post schedule**, **Manual**, **Scheduled post** or **Rewrite & Republish copy**), and for past events the **Status** (**Succeeded** or **Failed**).
+- **Views in this range**, when Insights has data.
+- **Original post**, for a Rewrite & Republish copy.
+- Buttons: **Edit post**, **View post**, **Edit rule** and, for a movable run, **Move to…**.
+
+For a republished post, the details also list **Internal link opportunities** from [LinkBoost](/docs/tools/linkboost/), where you can add links without leaving the calendar.
+
+Press Escape or click **Close** to close the details.
+
+## Move a run
+
+Items you can move show a move icon and are listed in the legend as **Can be moved**.
+
+**Drag and drop** (month and week views): drag the item onto another day. The run keeps its time of day. You cannot drop a run on a past day. For example, drag a 05:00 run from Friday to Monday, and it runs on Monday at 05:00.
+
+**Move to…** (all views, keyboard friendly):
+
+<Steps>
+
+1. Click the item to open its details.
+2. Click **Move to…**.
+3. Pick a **New date** and, if you want, a new **Time (site timezone)**.
+4. Click **Move run**.
+
+</Steps>
+
+The calendar confirms the move, for example "*(title)* now runs *(date and time)*."
+
+### What can be moved
+
+- Pending runs of a per-post schedule.
+- Pending runs of a rule, and posts a rule has picked.
+
+These cannot be moved: expected runs of a recurring rule, scheduled posts, past events, and runs that are due within the next minute.
+
+### Rules for moving
+
+- **A run cannot be moved into the past.**
+- For a recurring schedule, only that one run moves. Later runs keep their times. You must move it to before the following run, otherwise you see "Move this run before the following one (…), or it would replace it."
+- A one-time per-post schedule set to **On date** is updated to the new date, so saving the post later does not move it back.
+- You need permission to edit a post to move its run.
+
+<Aside type="tip">
+To change all future runs of a schedule, edit the schedule itself in the [post metabox](/docs/single-posts/post-metabox/) or the [rule](/docs/rules/schedule/). Moving a run on the calendar only changes one run.
+</Aside>

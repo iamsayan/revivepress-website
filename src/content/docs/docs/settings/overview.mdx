@@ -1,0 +1,100 @@
+---
+title: Settings overview
+description: How the RevivePress Settings screen is organized, how saving works, and what each tab controls.
+sidebar:
+  order: 1
+---
+
+import { Aside, Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+The Settings screen holds the options that apply to your whole site, such as the "Originally posted on" note, email alerts and social networks. When and which posts are republished is not set here: that lives in your rules.
+</Aside>
+
+The Settings screen holds the site-wide options of RevivePress:
+
+- the original-date banner,
+- editor tools,
+- email alerts,
+- social networks,
+- logging and maintenance tools.
+
+Republish schedules and post filters are not here. They live in [rules](/docs/rules/overview/) and in the [post metabox](/docs/single-posts/post-metabox/) (the RevivePress box in the post editor).
+
+## Open the Settings screen
+
+Go to **RevivePress → Settings**. The page is titled **RevivePress Settings** and shows a **Free** or **Premium** pill next to the title, depending on your edition.
+
+Only administrators can open and save this screen by default. Developers can change who has access; see [Capabilities](/docs/developers/capabilities/).
+
+<Screenshot src="/screenshots/settings-display.png" caption="RevivePress → Settings in Premium: the tab list and the Republish Rules card on the left, the Display & Ordering cards on the right." />
+
+## Layout
+
+The screen has two columns:
+
+- **Left:** the list of tabs, each with a short hint. Below it, a **Republish Rules** card with a **Manage Rules** button that opens the rule list, because schedules and post filters are managed there.
+- **Right:** the cards of the selected tab.
+
+Some rows appear only when the option they depend on is on. For example, the banner options appear only when the banner is shown, and each network's options appear only when **Auto-publish to …** is on for that network.
+
+### Tabs
+
+| Tab | What it covers | Edition |
+| --- | --- | --- |
+| [Display & Ordering](/docs/settings/display-and-ordering/) | The "Originally posted on" banner and the archive sort order | Free, some options Premium |
+| [Editor & Actions](/docs/settings/editor-and-actions/) | The post editor metabox and one-click actions | Premium |
+| [Notifications](/docs/settings/notifications/) | Email alerts after a republish | Premium |
+| [Social Sharing](/docs/settings/social-sharing/) | Link tracking, networks, image cards, re-share queue | Premium |
+| [System & Diagnostics](/docs/settings/system-and-diagnostics/) | Event logging, translation sync, uninstall data | Free, some options Premium |
+| [Tools & Database](/docs/settings/tools-and-database/) | Maintenance actions: repair tables, rebuild schedules, reset | Free |
+
+### Premium options in the free edition
+
+In the free edition, the Premium parts of the screen stay visible but cannot be changed:
+
+- Tabs whose whole content is Premium show a lock icon in the tab list.
+- Premium cards show a **Premium feature** pill and their controls are dimmed.
+- Single Premium rows inside a free card are dimmed.
+
+The **Upgrade to Premium** button at the top of the screen first shows what Premium adds. Click **See plans** in that box to open the upgrade page. See [Free vs Premium](/docs/getting-started/free-vs-premium/).
+
+## Save your changes
+
+The Settings screen has no Save button on each card. Instead, a bar slides in at the bottom of the screen as soon as you change something. It reads **You have unsaved changes** and has two buttons:
+
+- **Save Changes** saves every tab at once. You can also press **Ctrl S** (Windows, Linux) or **⌘S** (Mac).
+- **Discard** reloads the page and drops your changes.
+
+<Steps>
+
+1. Change any options, on as many tabs as you like.
+2. Select **Save Changes** in the bar, or press Ctrl S / ⌘S.
+3. Wait for the **Settings saved.** message. The bar then disappears.
+
+</Steps>
+
+If a save fails, the bar stays visible and an error message explains why, so you can try again. If you try to leave the screen with unsaved changes, your browser asks you to confirm first.
+
+<Aside type="note" title="Buttons that act right away">
+Some buttons are not part of the save bar and act as soon as you select them: **Connect Account** on the Social Sharing tab, **Run Now** in the re-share queue, and every button on the Tools & Database tab. The queue's **Run Now** uses the saved settings, so save first.
+</Aside>
+
+### How switches save
+
+A switch that you turn off is saved as "off". Some options only appear when another option is on. While hidden, they keep their saved values. They apply again when you turn the parent option back on.
+
+For example, if you turn off **Enable email notifications**, your recipients and email template are kept. They come back when you turn notifications on again.
+
+## Related pages
+
+<CardGrid>
+  <LinkCard title="Rules overview" href="/docs/rules/overview/" description="Where schedules and post filters are set." />
+  <LinkCard title="Tools & Database" href="/docs/settings/tools-and-database/" description="Repair, rebuild and reset actions." />
+</CardGrid>
+
+## Technical details
+
+- Access needs the plugin's manage capability. By default that is `manage_options`.
+- You can link straight to a tab by adding its name to the address as a hash, for example `admin.php?page=revivepress-settings#social`. The tab names are `display`, `editor`, `notifications`, `social`, `system` and `tools`. When you switch tabs, the address bar updates the same way, so reloading the page keeps you on the same tab.

@@ -1,0 +1,233 @@
+---
+/**
+ * AI refresh levels, live: pick Light, Standard or Deep and see what a
+ * rule's refresh changes on one sample post. Fictional post, product and
+ * source; the parts and their order match the plugin's levels
+ * (RuleStore::ai_refresh_levels()). Works without JavaScript: Standard
+ * shows.
+ */
+const levels = [
+	{ id: 'light', label: 'Light', parts: ['note'], tokens: '1,180' },
+	{ id: 'standard', label: 'Standard', parts: ['note', 'title', 'excerpt', 'meta'], tokens: '3,920' },
+	{ id: 'deep', label: 'Deep', parts: ['note', 'title', 'excerpt', 'meta', 'facts'], tokens: '7,450' },
+];
+---
+
+<div class="levels stage" data-levels>
+	<div class="levels__bar">
+		<div class="levels__seg" role="radiogroup" aria-label="Refresh level">
+			{levels.map((l) => (
+				<button type="button" role="radio" aria-checked={l.id === 'standard' ? 'true' : 'false'} data-level={l.id} data-parts={l.parts.join(' ')} data-tokens={l.tokens}>
+					{l.label}
+				</button>
+			))}
+		</div>
+		<p class="levels__cost" data-cost>One request, about <span class="num" data-tokens-out>3,920</span> tokens on your own AI account</p>
+	</div>
+
+	<article class="levels__post" data-on="standard">
+		<p class="levels__note" data-part="note">
+			<strong>Updated December 18, 2026.</strong> We reviewed this guide and brought it up to date.
+		</p>
+
+		<div class="levels__row" data-part="title">
+			<span class="levels__tag">Title</span>
+			<div>
+				<del>The best pocket cameras for travel in 2024</del>
+				<ins>The best pocket cameras for travel, tested again for 2026</ins>
+			</div>
+		</div>
+
+		<div class="levels__row" data-part="excerpt">
+			<span class="levels__tag">Excerpt</span>
+			<div>
+				<del>Our favourite small cameras this year.</del>
+				<ins>Six small cameras we still carry, with what changed since our first test.</ins>
+			</div>
+		</div>
+
+		<div class="levels__row" data-part="meta">
+			<span class="levels__tag">Meta description</span>
+			<div>
+				<ins>Six pocket cameras compared for travel in 2026: size, battery, low light and price. Written to Yoast SEO.</ins>
+			</div>
+		</div>
+
+		<div class="levels__row" data-part="facts">
+			<span class="levels__tag">Outdated fact</span>
+			<div>
+				<del>The Pocket Lens 3 is the newest model.</del>
+				<ins>The Pocket Lens 5 replaced it in March 2026.</ins>
+				<span class="levels__source">Source: pocketlens.example/news</span>
+			</div>
+		</div>
+	</article>
+
+	<p class="levels__foot">Every change can wait for your approval in the Review queue, and Undo republish puts the old version back.</p>
+</div>
+
+<style>
+	.levels {
+		padding: clamp(1rem, 2.5vw, 1.5rem);
+	}
+
+	.levels__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1.25rem;
+	}
+
+	.levels__seg {
+		display: inline-flex;
+		padding: 4px;
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.07);
+		border: 1px solid var(--stage-line);
+	}
+
+	.levels__seg button {
+		min-height: 36px;
+		padding: 0 1rem;
+		border: 0;
+		border-radius: 9px;
+		background: transparent;
+		color: var(--stage-ink-2);
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 560;
+		cursor: pointer;
+	}
+
+	.levels__seg button[aria-checked='true'] {
+		background: #fff;
+		color: var(--ink);
+	}
+
+	.levels__cost {
+		color: var(--stage-ink-2);
+		font-size: 0.875rem;
+	}
+
+	.levels__post {
+		display: grid;
+		gap: 0.6rem;
+		margin-top: 1rem;
+		padding: 1.1rem;
+		border-radius: 14px;
+		background: #fff;
+		color: var(--ink);
+	}
+
+	.levels__note {
+		padding: 0.6rem 0.85rem;
+		border-left: 3px solid var(--brand);
+		border-radius: 6px;
+		background: var(--brand-wash);
+		font-size: 0.95rem;
+	}
+
+	.levels__row {
+		display: grid;
+		grid-template-columns: 8.5rem minmax(0, 1fr);
+		gap: 0.75rem;
+		padding-top: 0.6rem;
+		border-top: 1px solid var(--line);
+		font-size: 0.95rem;
+	}
+
+	.levels__tag {
+		color: var(--ink-3);
+		font-size: 0.8125rem;
+		font-weight: 560;
+		padding-top: 0.1rem;
+	}
+
+	.levels__row del,
+	.levels__row ins {
+		display: block;
+		text-decoration: none;
+	}
+
+	.levels__row del {
+		color: var(--ink-3);
+		text-decoration: line-through;
+		text-decoration-color: rgba(180, 35, 24, 0.55);
+	}
+
+	.levels__row ins {
+		color: var(--ink);
+		font-weight: 520;
+	}
+
+	.levels__source {
+		display: inline-block;
+		margin-top: 0.3rem;
+		color: var(--fresh);
+		font-size: 0.8125rem;
+		font-weight: 560;
+	}
+
+	.levels__foot {
+		margin-top: 1rem;
+		color: var(--stage-ink-2);
+		font-size: 0.875rem;
+	}
+
+	/* Parts the chosen level leaves alone fade out of the way. */
+	[data-part] {
+		transition: opacity 0.25s var(--ease);
+	}
+
+	[data-on='light'] [data-part]:not([data-part='note']),
+	[data-on='standard'] [data-part='facts'] {
+		opacity: 0.22;
+	}
+
+	[data-on='light'] [data-part]:not([data-part='note']) ins,
+	[data-on='standard'] [data-part='facts'] ins,
+	[data-on='light'] [data-part]:not([data-part='note']) .levels__source,
+	[data-on='standard'] [data-part='facts'] .levels__source {
+		visibility: hidden;
+	}
+
+	@media (max-width: 560px) {
+		.levels__row {
+			grid-template-columns: 1fr;
+			gap: 0.2rem;
+		}
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-levels]').forEach((root) => {
+		const post = root.querySelector<HTMLElement>('[data-on]');
+		const out = root.querySelector<HTMLElement>('[data-tokens-out]');
+		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-level]'));
+
+		const pick = (button: HTMLButtonElement) => {
+			buttons.forEach((b) => {
+				const on = b === button;
+				b.setAttribute('aria-checked', String(on));
+				b.tabIndex = on ? 0 : -1;
+			});
+			if (post) post.dataset.on = button.dataset.level ?? 'standard';
+			if (out) out.textContent = button.dataset.tokens ?? '';
+		};
+
+		buttons.forEach((button, i) => {
+			button.tabIndex = button.getAttribute('aria-checked') === 'true' ? 0 : -1;
+			button.addEventListener('click', () => pick(button));
+			// Arrow keys move between levels, as in a radio group.
+			button.addEventListener('keydown', (e) => {
+				const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+				if (!step) return;
+				e.preventDefault();
+				const next = buttons[(i + step + buttons.length) % buttons.length];
+				pick(next);
+				next.focus();
+			});
+		});
+	});
+</script>

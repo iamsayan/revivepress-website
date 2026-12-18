@@ -1,0 +1,122 @@
+---
+title: Connect Telegram
+description: Create a Telegram bot with BotFather and post republished articles to a channel or group.
+sidebar:
+  label: Telegram
+  order: 10
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can send your republished articles to a Telegram channel or group. You create a free Telegram "bot" (an automated account) by chatting with BotFather, add the bot to your channel, then paste its token and the channel name into RevivePress.
+</Aside>
+
+## What you need
+
+- A Telegram account.
+- A channel or group where you can add the bot. For a channel, you must be able to add administrators.
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Bot** | An automated Telegram account that posts for RevivePress. |
+| **BotFather** | Telegram's official bot for creating bots. You chat with it to make yours. |
+| **Bot token** | The password of your bot, like `123456789:AA…`. Keep it secret. |
+| **Chat ID** | The number that identifies a private channel or group. Public ones use their `@name` instead. |
+
+See also [Token](/docs/getting-started/glossary/#token) in the glossary.
+
+## Step 1: Create the bot and add it to your channel
+
+RevivePress shows the same steps in **RevivePress → Settings → Social Sharing → Telegram**, under **How to set up Telegram**.
+
+<Aside type="caution" title="Telegram's screens can change">
+If a menu looks different from what is described here, look for the closest match, or see the Telegram documentation: [BotFather](https://core.telegram.org/bots/features#botfather).
+</Aside>
+
+<Steps>
+
+1. In Telegram, open a chat with **@BotFather** (the official bot with the blue check mark) and send `/newbot`.
+
+2. Choose a display name, then a username ending in "bot". BotFather replies with the bot token (like `123456789:AA…`). Copy it and keep it secret.
+
+3. Add the bot to your channel: open the channel → channel info → **Administrators** → **Add Admin**. Search for your bot's username and add it with the **Post messages** right. For a group, add the bot as a member.
+
+4. Find the chat name to enter in RevivePress:
+   - **Public channel or group:** its link is `t.me/name`, so enter `@name`.
+   - **Private channel or group:** post any message in it. Then open the address below in your browser, with your bot token in place of `YOUR_BOT_TOKEN`. Copy the chat `id` it shows. It starts with `-100` for channels.
+
+   ```text
+   https://api.telegram.org/botYOUR_BOT_TOKEN/getUpdates
+   ```
+
+</Steps>
+
+## Step 2: Connect the channel in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+
+2. Under **Network integrations & feeds**, click **Telegram** and turn on **Auto-publish to Telegram**. Click **Save Changes**.
+
+3. Under **Connected accounts**, click **Connect Account**.
+
+4. Paste the token into **Bot token**.
+
+5. In **Channel or chat**, enter the public `@username` or the chat ID (like `-1001234567890`).
+
+6. Click **Verify & Connect**. RevivePress checks that the bot token works and that the bot can reach the chat.
+
+</Steps>
+
+To post to more channels, connect each one as its own account. Next, select the channel in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+- **Send as photo on** (default): when the post has a featured image (up to 10 MB), the image is sent with your text as its caption.
+- **Otherwise:** a text message with a large link preview of the post.
+
+If the photo cannot be sent, the message goes out without it and the Event Logs say why.
+
+**Text limit:** 1,024 characters as a photo caption, 4,096 as a text message. When the text is too long, RevivePress shortens only the `%post_content%` part.
+
+## Telegram settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Send as photo** | **Yes — Photo with Caption** sends the featured image with the text as its caption (1,024 characters). **No — Text with Link Preview** sends a text message. | Yes |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Message template** | The text of the message. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title%`, a blank line, `%post_url%`, then `%hashtags%` on its own line |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Post types eligible for Telegram sharing. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **Telegram campaign parameters** | Tracking labels added to Telegram links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+If you revoke or regenerate the token in BotFather, the account is marked for reconnection and shows **Token expired**.
+
+To reconnect, click **Connect Account** again with the new token.
+
+When Telegram rate-limits a message (asks RevivePress to slow down) and asks to wait an hour or less, RevivePress retries it once automatically. A longer wait is logged as a failed share.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "Unauthorized" (401) | The token was revoked or regenerated in BotFather. Reconnect with the new token. |
+| "chat not found" (400) | The `@username` or ID is wrong, or the bot has not been added to the chat yet. |
+| "not enough rights" or "bot is not a member" (403) | Give the bot the **Post messages** admin right in the channel. |
+| "This does not look like a bot token." | Copy the token again from @BotFather. It looks like `123456789:ABC…`. |
+| "Enter the channel as @username or the numeric chat ID." | Use `@name` for a public channel, or the chat ID for a private one. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

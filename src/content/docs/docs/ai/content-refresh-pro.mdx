@@ -1,0 +1,137 @@
+---
+title: AI Content Refresh Pro
+description: Find outdated facts, broken links and missing sections, write a new meta description, and approve each change before it touches your post.
+sidebar:
+  order: 5
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+AI Content Refresh Pro checks a post the way an editor would before you republish it. It points out sentences that are out of date, links that no longer work and a section the post could use, and writes a new search summary. Nothing in the post changes until you approve each suggestion.
+</Aside>
+
+You use it in two places:
+
+- **Refresh with AI** in the post editor, for one post at a time.
+- The **Review Queue** on **RevivePress → AI**, for changes prepared by rules that have **Review before applying** turned on. See [AI refresh on republish](/docs/ai/ai-refresh/#review-before-applying).
+
+## What you need first
+
+- RevivePress Premium.
+- WordPress 7.0 or later with an AI provider connected under **Settings → Connectors**. See [AI overview](/docs/ai/overview/).
+- The post type must be one RevivePress handles, and you need permission to edit the post.
+
+Password-protected posts are never sent to the AI provider. For them the panel shows "AI writing is not available for password-protected posts."
+
+## Refresh a post in the editor
+
+In the block editor, **Refresh with AI** is a panel in the document sidebar, on saved posts only. In the classic editor it is the **Refresh with AI** tab of the **RevivePress AI** box below the content; on a post you have never saved, the tab says "Save the post first". It appears on the post types and for the roles chosen in **RevivePress → AI → In the Editor** (see [Write with AI settings](/docs/ai/write-with-ai/#settings)).
+
+<Steps>
+
+1. Save the post. The AI reviews the saved version, so with unsaved changes you see "Save the post first: the AI reviews the saved version."
+2. Choose what to look for: **Outdated facts**, **Broken links**, **New section** and **Meta description**. All but **New section** are on by default. In the classic editor these are four tiles under **What to look for**; click a tile to turn it on or off (a tick marks the ones that are on). In the block editor they are checkboxes under **Look for**.
+3. If you chose **New section**, pick **New section as**: **One paragraph** or **FAQ (3–5 questions)**. In the classic editor this choice appears once **New section** is on.
+4. Click **Refresh with AI**. The review can take a minute because links are checked too.
+5. Look through the suggested changes (see [Review a change](#review-a-change)), then approve or reject each one, or click **Approve all**.
+
+</Steps>
+
+<Screenshot src="/screenshots/ai-refresh-box.png" caption="The RevivePress AI box in the classic editor on the Refresh with AI tab: the What to look for card with its four tiles (Outdated facts, Broken links, New section, Meta description), where the meta description goes, and the Refresh with AI button" />
+
+Each analysis uses one request of your hourly AI limit (see [Provider and model](/docs/ai/provider-and-model/#ai-requests-per-hour)). The last analysis is kept on the post, so you can leave and come back to it.
+
+If no provider is connected, the button is disabled and the panel says "No AI provider is connected. Broken links can still be checked once one is connected."
+
+If a rule left changes for this post in the review queue, the panel says so and links to **Open the review queue**.
+
+## What it looks for
+
+| Kind of change | What it suggests |
+| --- | --- |
+| **Outdated facts** | Sentences that look out of date (old years, "currently", prices, versions, statistics), each with a careful rewrite, a reason and a confidence level. The AI is told today's date and must not invent facts: when it cannot know the new value, it removes the stale claim or marks it for you to check. Up to 8 per analysis. |
+| **Broken links** | Links to other sites that no longer work. You can remove the link and keep its text, or replace the address. This check needs no AI. |
+| **New section** | One new paragraph, or an FAQ with 3 to 5 questions, based on what the post already says. |
+| **Meta description** | A new meta description of up to 155 characters, saved to your SEO plugin. A meta description is the short summary search engines may show under your title. |
+
+A fact is only suggested when its sentence is found word for word in the post. That way, applying it later changes exactly that sentence and nothing else.
+
+### How links are checked
+
+- Only public `http` and `https` addresses are checked, never addresses on your internal network.
+- Up to 20 links and 30 seconds of checking per analysis, with a 5-second timeout per link.
+- A link counts as broken when the server answers 404, 410, 451 or a 5xx error, or cannot be reached. Answers such as 401, 403 and 429 usually mean the site blocks automated checks, so they are not reported as broken.
+- Each result is remembered for a week.
+
+### Where the meta description goes
+
+RevivePress writes to the first supported SEO plugin it finds. The panel shows the target as **Meta description goes to:** followed by one of these:
+
+| Target shown | When |
+| --- | --- |
+| Yoast SEO meta description | Yoast SEO is active. |
+| Rank Math meta description | Rank Math is active. |
+| SEOPress meta description | SEOPress is active. |
+| All in One SEO meta description | All in One SEO is active. |
+| All in One SEO (this version cannot be updated by RevivePress) | Your All in One SEO version does not offer the interface RevivePress writes through. |
+| Post excerpt (no SEO plugin detected) | None of the above is active. Most themes print the excerpt as the description. |
+
+## Review a change
+
+Each suggested change is a card with:
+
+- Its kind: **Outdated fact**, **Broken link**, **New section**, **Meta description**, or, for rule suggestions, **New title**, **"Updated on" note** or **Excerpt**.
+- For facts, a confidence label: **High confidence**, **Medium confidence** or **Low confidence**.
+- **Why:** the reason the AI gave.
+- A word-by-word comparison of the old and new text. Removed words are struck through and added words are underlined, so you can see the change without relying on color.
+- For a meta description, where it is saved and its length, for example "Saved to: Yoast SEO meta description · 148/155 characters".
+- For a broken link, its **Link text:** and **Address:**, and a choice: **Remove the link, keep its text** or **Replace the address with:** a new address. Links that are part of a button or image cannot be removed, only given a new address.
+- For a new section, an **Insert** list: **At the end of the post** or before one of the post's headings.
+
+Click **Approve** to apply a change, or **Reject** to drop it. Each card then shows **Applied** or **Rejected**.
+
+### When a change cannot be applied
+
+Approved changes are applied to the saved post in one update. A change that no longer fits is not applied somewhere else. Its card shows **Needs attention** with the reason, and a **Try again** button. Common reasons:
+
+- "This sentence is no longer in the post (it was edited since this was proposed)."
+- "The title was changed since this was proposed." (also for the excerpt and the meta description)
+- "The active SEO plugin changed since this was proposed. Run the analysis again."
+- "Enter a full http:// or https:// address." when replacing a link.
+
+## Undo approved changes
+
+When you approve changes, WordPress keeps the previous version of the post as a **revision** (a saved earlier copy). After applying you see, for example, "2 changes applied. The previous version is kept as a revision." To go back, restore the earlier revision from the editor's **Revisions** screen.
+
+Meta descriptions are stored by your SEO plugin, not in the post content, so a revision does not restore them.
+
+Changes a rule applied on its own (with review off) are undone differently: see [Undo an automatic refresh](/docs/ai/ai-refresh/#undo-an-automatic-refresh).
+
+## Review queue
+
+Rules with **Review before applying** on do not change the post when they republish it. They store the AI's suggested changes on the post instead, and the post appears in the review queue.
+
+Go to **RevivePress → AI** and select **Review Queue**. While anything is waiting:
+
+- The **Review Queue** section shows a count.
+- The **AI** item in the RevivePress menu shows a count badge.
+
+The **Review queue** card lists each waiting post (linked to its editor) with the same change cards as the editor. A label shows how many posts are waiting. Approve or reject each change; once every change of a post is decided, the post leaves the queue. When the queue is empty you see "Nothing is waiting for review".
+
+The queue shows up to 30 posts at a time, and only posts you can edit. If more are waiting, you see "More posts are waiting: they appear here as you work through this list."
+
+<Aside type="tip">
+Review mode is a good way to start with AI refresh: let a rule prepare changes for a week, look at what it suggests, then decide whether to let it apply them directly.
+</Aside>
+
+## Technical details
+
+- Approved changes are saved with `wp_update_post`, which is why WordPress creates a revision.
+- `revivepress/ai_review/editor_enabled` controls whether **Refresh with AI** shows for a post, and `revivepress/ai_review/seo_target` adds support for another SEO plugin. See [Hooks](/docs/developers/hooks/).

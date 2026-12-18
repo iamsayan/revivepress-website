@@ -1,0 +1,96 @@
+---
+title: IndexNow and sitemaps
+description: Tell Bing and other IndexNow search engines about republished posts right away, and keep sitemap dates current.
+sidebar:
+  order: 6
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+When RevivePress republishes a post, it can tell search engines right away instead of waiting for them to notice. This uses IndexNow for Bing and similar engines, and your sitemap dates for Google. Both are safe to turn on and don't change your posts.
+</Aside>
+
+A few words first:
+
+- **Indexing**: a search engine reading your page and adding it to its results. Search engines revisit pages on their own schedule, which can take days.
+- **[IndexNow](https://www.indexnow.org/)**: a free, shared way for a site to tell search engines "this page changed". Bing, Yandex, Seznam, Naver and other participating engines use it. See the [glossary](/docs/getting-started/glossary/#indexnow).
+- **Sitemap**: a list of your site's pages that search engines read. WordPress makes one for you at `/wp-sitemap.xml`. If it shows when each post last changed, Google can notice republished posts sooner.
+
+The options are in the **IndexNow & sitemaps** card on **RevivePress → Search & SEO**.
+
+<Screenshot src="/screenshots/search-seo.png" caption="RevivePress → Search & SEO on a local site: the IndexNow & sitemaps card at the bottom shows the paused notice, Submit to IndexNow off and Sitemap last modified on" />
+
+## Turn on IndexNow
+
+<Steps>
+
+1. Open **RevivePress → Search & SEO**.
+2. In **IndexNow & sitemaps**, turn on **Submit to IndexNow**.
+3. Select **Save Changes** in the save bar.
+
+</Steps>
+
+After saving, a **Key file** row shows the address of your key file, for example `https://example.com/0123456789abcdef0123456789abcdef.txt`. The key file proves to search engines that the messages really come from your site. RevivePress creates the key and serves the file itself, so there is nothing to upload.
+
+<Aside type="note" title="Google does not use IndexNow">
+Google does not take part in IndexNow. It finds changes through your sitemap, so keep **Sitemap last modified** on (or let your SEO plugin handle it).
+</Aside>
+
+## What is submitted
+
+| When | What happens |
+| --- | --- |
+| A post is republished or duplicated by RevivePress | Its URL is queued. For a duplicate, the new post's URL is queued. |
+| A post RevivePress republished or created is published (for example a scheduled Rewrite & Republish copy or a scheduled duplicate going live) | Its URL is queued. |
+
+Only URLs of posts that are published, publicly viewable and not password protected, on your site's own host, are queued. Ordinary posts you publish yourself are not submitted.
+
+URLs are collected and sent **in one batch a minute later**, so many republishes at once produce one request. Each request carries up to 10,000 URLs. For example, if a rule republishes 5 posts at 9:00, all 5 addresses go out together at about 9:01.
+
+## When submissions are paused
+
+IndexNow submissions are paused, and the card shows **IndexNow submissions are paused on this site**, when:
+
+- the site runs in the `local` or `development` environment (the `WP_ENVIRONMENT_TYPE` setting),
+- the site address is a local or private host (for example `localhost`, a name ending in `.local`, `.test` or `.lan`, or a private IP address), or
+- **Settings → Reading → Search engine visibility** ("Discourage search engines") is on.
+
+Submissions start automatically on the live site. This keeps test copies of your site (staging and development sites) out of search engines. Posts are also not submitted while WordPress is importing content.
+
+## Results and retries
+
+Every submission is logged in [Event Logs](/docs/tools/event-logs/) as an **IndexNow** event, with the number of URLs and the search engine's answer (a code such as 200):
+
+| Response | Meaning |
+| --- | --- |
+| HTTP 200 | URLs submitted. |
+| HTTP 202 | URLs received, key validation pending. |
+| HTTP 400 | Invalid format. |
+| HTTP 403 | Key not valid (the key file was not found or does not match). |
+| HTTP 422 | The URLs do not belong to this host or the key does not match. |
+| HTTP 429 | Too many requests, will retry later. |
+
+When the request fails to connect, is rate limited (429) or gets a server error (5xx), the URLs are queued again and retried up to 3 times, waiting 10 minutes and then doubling the wait.
+
+<Aside type="caution" title="403 or 422 errors">
+These usually mean search engines cannot read your key file. Open the **Key file** URL in a private browser window. It should show 32 letters and digits. If it shows a 404 or a login page, check that no security plugin, maintenance mode or server rule blocks `.txt` files at your site root.
+</Aside>
+
+## Sitemap last modified
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Sitemap last modified** | Adds each post's last modified date (`lastmod`) to the WordPress core sitemaps (`/wp-sitemap.xml`), so search engines notice republished posts. Entries that already have a date are left alone. | On |
+
+If Yoast SEO or Rank Math is active, the option description says that plugin builds your sitemaps and already uses the modified date, so there is nothing to do here.
+
+## Technical details
+
+Filters such as `revivepress/seo/indexnow_on_publish`, `revivepress/seo/indexnow_url` and `revivepress/seo/non_public_reason` let you change what is submitted and when. See [Hooks](/docs/developers/hooks/#search--seo).

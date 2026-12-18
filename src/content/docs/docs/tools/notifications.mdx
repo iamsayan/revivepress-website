@@ -1,0 +1,107 @@
+---
+title: Email notifications
+description: Get an email each time RevivePress republishes a post, choose the recipients and post types, and write the subject and message with template tags.
+sidebar:
+  order: 5
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Turn this on to get an email each time RevivePress brings a post back. You choose who gets the email and what it says.
+</Aside>
+
+RevivePress can send an email each time it republishes a post, so you and your authors know when old content goes live again. The email goes out after:
+
+- scheduled republishes,
+- one-click actions,
+- duplicates,
+- Rewrite & Republish replacements.
+
+## Set up email notifications
+
+<Steps>
+
+1. Open **RevivePress → Settings** and select the **Notifications** tab.
+2. In the **Email notification alerts** card, turn on **Enable email notifications**.
+3. Add the recipients, choose the post types, and adjust the subject and message (see below).
+4. Click **Save Changes** in the save bar.
+
+</Steps>
+
+## Options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable email notifications** | Sends an email after each successful republish. | Off |
+| **Notify the post author** | Also sends the email to the author of the republished post. | Off |
+| **Recipient email addresses** | Who gets the email. Type an address and press Enter to add it. Add as many as you need. Invalid addresses are dropped. | The site admin email |
+| **Filter by post types** | Only sends emails for republished posts of these post types. | Posts |
+| **Email subject line** | The subject. Plain text with template tags. | `[%site_name%] %post_title% was republished.` |
+| **Email message template** | The body. HTML is supported. | A short message with the post title, a link, the original publish date and the republish time |
+
+Above the subject and message fields, click a tag button to insert it where your cursor is.
+
+See also [Notifications settings](/docs/settings/notifications/).
+
+## Template tags
+
+A *template tag* is a placeholder in `%…%` signs. RevivePress swaps it for the real value when it sends the email. For example, the subject `%post_title% is back` arrives as "Best hiking boots is back" for a post with that title.
+
+These tags work in both the subject and the message:
+
+| Tag | Replaced with |
+| --- | --- |
+| `%post_title%` | The post title. |
+| `%post_type%` | The post type name, for example `post`. |
+| `%post_link%` | The post's URL. |
+| `%post_id%` | The post ID. |
+| `%author_name%` | The author's display name. |
+| `%post_time%` | The post's original publish date. |
+| `%republish_time%` | The new publish date after the republish. |
+| `%site_name%` | Your site title. |
+| `%site_url%` | Your site address. |
+| `%admin_email%` | The site admin email. |
+
+The default message is:
+
+```html
+Hello,<br><br>The %post_type% "<strong>%post_title%</strong>" was republished on your site.<br><br><p><strong>View Post:</strong> <a href="%post_link%">%post_link%</a></p><p><strong>Original Publish Date:</strong> %post_time%</p><p><strong>Republished At:</strong> %republish_time%</p>
+```
+
+In the message, values are inserted as plain text, so a post title cannot add HTML code to the email. The subject is sent as plain text.
+
+## When emails are sent
+
+- The email is planned for about 20 seconds after the republish and sent in the background, so the republish itself is not slowed down.
+- It is only planned if the post is published right after the republish.
+- For a duplicate, the email is about the new post.
+- If you turn notifications off before the planned email is sent, it is not sent.
+
+### Skip the email for one post
+
+In the [post metabox](/docs/single-posts/post-metabox/#display--notification-overrides), turn on **Disable email notification** under **Display & notification overrides**. That switch only appears while email notifications are on and the post type is in **Filter by post types**.
+
+## Check that emails were sent
+
+Each email is logged in the [Event Logs](/docs/tools/event-logs/) as **Email Sent**, with the message "Email sent to:" and the recipient list. A failed send is logged with the **Error** level.
+
+<Aside type="tip" title="Emails not arriving?">
+RevivePress sends email through WordPress's own mail function (`wp_mail()`). If the log shows **Email Sent** with **Success** but nothing arrives, the problem is usually mail delivery on your server. An SMTP plugin, which sends WordPress email through a proper mail service, often fixes it. If the log shows **Error**, WordPress could not hand the email to the mail system.
+</Aside>
+
+<Aside type="note">
+The log stores the recipient addresses in the message. If log entries are deleted, by hand or by automatic cleanup, those records go with them. See [Event Logs](/docs/tools/event-logs/#automatic-cleanup).
+</Aside>
+
+## Technical details
+
+- `revivepress/custom_email_headers` filters the email headers. The default sends HTML (`Content-Type: text/html; charset=UTF-8`).
+- `revivepress/process_email_notify` is the background action that sends the email.
+
+See [Hooks](/docs/developers/hooks/).

@@ -1,0 +1,57 @@
+---
+title: Give support temporary access
+description: How to give the RevivePress support team temporary access to your WordPress site, and how to remove it afterwards, without sharing your own login.
+sidebar:
+  order: 4
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+Sometimes we need to look at your site to solve a problem. Never share your own login. Create a temporary login for us instead, and remove it when the problem is solved.
+</Aside>
+
+<Aside type="caution">
+Only give access when the support team asks for it in your ticket. Never post logins in the WordPress.org forum or anywhere public.
+</Aside>
+
+## Option 1: a temporary login link (recommended)
+
+A temporary login link signs us in without a password and stops working by itself after the time you choose.
+
+<Steps>
+
+1. Go to **Plugins → Add New Plugin**, search for "Temporary Login Without Password", then install and activate it.
+2. Go to **Users → Temporary Logins** and create a new login with the **Administrator** role and an expiry, such as one week.
+3. Copy the login link and paste it into your support ticket.
+
+</Steps>
+
+When the problem is solved, delete the temporary login and remove the plugin if you no longer need it.
+
+## Option 2: a temporary administrator account
+
+<Steps>
+
+1. Go to **Users → Add New User**.
+2. Fill in:
+   - **Username**: `RevivePress`
+   - **Email**: `support@wprevivepress.com`
+   - **Role**: **Administrator**
+3. Click **Generate password**, or type a strong password of your own.
+4. Click **Add New User**.
+5. Add the username and password to your support ticket.
+
+</Steps>
+
+## Remove the account afterwards
+
+When we've finished, delete the temporary user.
+
+<Steps>
+
+1. Go to **Users → All Users**.
+2. Point at the temporary user and click **Delete**.
+3. If WordPress asks what to do with content the user created, choose **Attribute all content to** and pick your own account. Then click **Confirm Deletion**.
+
+</Steps>

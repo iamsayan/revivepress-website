@@ -1,0 +1,108 @@
+---
+title: AI captions
+description: Let AI write a caption for each network when a post is shared, with a tone, a hashtag limit and a template fallback.
+sidebar:
+  order: 4
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Instead of posting the same fixed message every time, RevivePress can ask AI to write a fresh caption for each post and each network. Use it when your template sounds stiff, or when you share the same older posts again and again.
+</Aside>
+
+An AI caption replaces the fixed [share template](/docs/social/share-templates/). It is written for the post and the network at the moment the post is shared.
+
+## What you need first
+
+- An AI provider connected in WordPress under **Settings → Connectors**. This is the same connection every RevivePress AI feature uses. (A "provider" is the AI company, such as OpenAI or Google.)
+- If you picked a provider or model on the **RevivePress → AI** screen, captions use it.
+
+See [AI overview](/docs/ai/overview/) and [Provider and model](/docs/ai/provider-and-model/).
+
+Each caption counts against the hourly AI limit, like any other RevivePress AI request.
+
+## Turn on AI captions
+
+AI captions are set per network.
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click the network's tab.
+3. Set **Caption** to one of the AI modes (see below).
+4. Choose the **Caption tone** and the number of **Hashtags**.
+5. Click **Save Changes**.
+
+</Steps>
+
+Repeat for each network that should use AI captions.
+
+## Options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Caption** | "Share text from the template, or a caption AI writes for this network when the share runs (within its length limit; the link is always added)." | **Template** |
+| **Caption tone** | The voice of the caption: **Neutral**, **Friendly**, **Professional** or **Witty**. Shown only in an AI mode. | **Neutral** |
+| **Hashtags** | The most hashtags the AI may add, from 0 to 10. 0 means no hashtags. Shown only in an AI mode. | 2 |
+
+The **Caption** choices:
+
+- **Template**: the text comes from the [share template](/docs/social/share-templates/). No AI is used.
+- **AI caption (skip the share if it fails)**: AI writes the caption. If it cannot, the post is **not** shared to this network, and the reason is logged.
+- **AI caption, template as fallback**: AI writes the caption. If it cannot, the template text is shared instead, and the log says why.
+
+<Aside type="tip" title="The safer choice">
+**AI caption, template as fallback** is the safer choice for automatic sharing. A share still goes out if the AI provider is down.
+</Aside>
+
+## How a caption is written
+
+When a share runs, RevivePress sends the AI:
+
+- the post title and text,
+- your site name and, for a WooCommerce product, its price, sale, rating and stock,
+- your template for this network, filled in for the post, as a guide for facts and style,
+- the hashtags your **Hashtag taxonomies** would produce, as suggestions,
+- the network, the tone, the hashtag limit and how much room the caption has.
+
+The AI is told to stay accurate, avoid clickbait and invented facts, write plain text in the post's language, and leave out links. RevivePress then adds the post link after the caption, separated by a blank line. The link is always added by RevivePress, never by the AI.
+
+The room for the caption is the network's limit minus the link. RevivePress asks for a length that suits the network. For example, it asks for around 400 characters on Facebook and 700 on LinkedIn, and less when the limit is lower. Anything longer is trimmed, counting characters the way the network does. See [Length limits per network](/docs/social/share-templates/#length-limits-per-network).
+
+<Aside type="note">
+Password-protected posts never get an AI caption and are never shared.
+</Aside>
+
+## When a new caption is written
+
+A caption is written once per post and network, then reused:
+
+- by every account on that network that shares the post,
+- by automatic retries after a rate limit,
+- by later shares of the same post within 6 hours, as long as the post and the caption settings have not changed.
+
+Editing the post, or changing the tone, hashtag count or caption mode, makes the next share write a new caption.
+
+## When a caption cannot be written
+
+Common reasons:
+
+- the AI provider is unavailable or disconnected,
+- the hourly AI limit is reached,
+- the link is so long that fewer than 20 characters are left for the caption.
+
+What happens next depends on the mode:
+
+- **AI caption (skip the share if it fails)**: the log shows "The AI caption could not be written, so the post was not shared (caption mode "AI caption"). Reason: …"
+- **AI caption, template as fallback**: the share goes out with the template text, and the log adds "Shared with the template text: the AI caption could not be written. Reason: …"
+
+To see these messages, open **RevivePress → Event Logs** and filter by the event **Social Share**. See [Troubleshooting](/docs/social/troubleshooting/).
+
+## Related
+
+- [Write with AI](/docs/ai/write-with-ai/) writes captions on demand in the post editor.
+- [Share templates](/docs/social/share-templates/) covers the template used as a guide and as the fallback.

@@ -1,0 +1,152 @@
+---
+title: Connect Threads
+description: Create a Meta app with the Threads API use case and post republished articles to your Threads profile.
+sidebar:
+  label: Threads
+  order: 6
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles to your Threads profile. You create a free app on Meta's developer website, add your Threads profile as a tester, copy two values into RevivePress and approve access.
+</Aside>
+
+## What you need
+
+- A Threads profile.
+- A Meta developer account at developers.facebook.com.
+- A website that is reachable from the internet, for images and link previews (see the caution below).
+
+<Aside type="caution" title="Your site must be public">
+Threads downloads images and link previews from your site, so both need a site that is reachable from the internet. On a local or private address, the link preview is left out.
+</Aside>
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Meta app** | A registration on Meta's developer site that lets your website post to Threads. |
+| **Use case** | What the app is for. Here you pick "Access the Threads API". |
+| **Threads App ID** | The public name of the Threads part of your app. You paste it into RevivePress. |
+| **Threads App Secret** | The password of the Threads part of your app. Keep it private. |
+| **Redirect callback URL** | The address Threads sends you back to after you approve access. RevivePress gives it to you; you paste it into your Meta app. |
+| **Threads Tester** | A profile allowed to use your app before Meta reviews it. |
+
+See also [OAuth](/docs/getting-started/glossary/#oauth) and [Token](/docs/getting-started/glossary/#token) in the glossary.
+
+## Step 1: Open the Threads tab in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click **Threads**.
+3. Turn on **Auto-publish to Threads** and click **Save Changes**.
+4. Click **How to set up your Threads app** to open the setup guide. It shows the **Redirect URI to register** with a **Copy** button.
+
+</Steps>
+
+## Step 2: Create the Meta app
+
+These steps match the setup guide in RevivePress.
+
+<Aside type="caution" title="Meta's screens change often">
+Meta changes its developer website from time to time. If a menu or button looks different from what is described here, look for the closest match.
+</Aside>
+
+<Steps>
+
+1. At developers.facebook.com/apps, create an app and choose the "Access the Threads API" use case.
+
+2. Under **Use cases → Customize**, add the `threads_basic` and `threads_content_publish` permissions.
+
+3. In the use case **Settings**, paste this redirect URI into **Redirect Callback URLs** and save:
+
+   ```text
+   https://api.wprevivepress.com/auth/threads
+   ```
+
+   Meta also asks for uninstall and delete callback URLs. Your site address is fine for those.
+
+4. Under **App roles → Roles**, add your Threads profile as a **Threads Tester**. Then accept the invite in the Threads app: **Settings → Account → Website permissions → Invites**.
+
+5. In the use case **Settings**, copy the **Threads App ID** and **Threads App Secret**.
+
+</Steps>
+
+<Aside type="caution" title="Use the Threads App ID, not the Meta App ID">
+The Threads use case has its own App ID and App Secret. The Meta App ID shown elsewhere in the dashboard does not work here.
+</Aside>
+
+## Step 3: Connect your profile in RevivePress
+
+<Steps>
+
+1. Back in RevivePress, in the Threads tab, click **Connect Account** under **Connected accounts**.
+
+2. Paste the **Threads App ID** into **Threads App ID** and the **Threads App Secret** into **Threads App secret**. Click **Confirm**.
+
+3. A window opens on Threads. Allow access.
+
+4. When the window closes, the settings page reloads and your profile is listed.
+
+</Steps>
+
+Next, select the profile in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+### Before other people can connect
+
+Accounts with a role on your app (you and your testers) can connect right away. Connecting anybody else's account needs Meta App Review for these permissions.
+
+## What gets posted
+
+A post on the Threads profile that connected. The **Post type format** setting controls the post:
+
+| Option | What is posted |
+| --- | --- |
+| **Text with Link Preview** (default) | Your template text with a link preview of the post. |
+| **Text Only** | Your template text only. |
+| **Text with Featured Image** | Your template text with the featured image (JPEG or PNG). |
+
+- **Text limit:** 500 characters, counted the way Threads counts them. An emoji counts as several characters. When the text is too long, RevivePress shortens only the `%post_content%` part, so the link and hashtags stay in place.
+- **No usable image:** when **Text with Featured Image** is selected but the post has no usable image, the post is shared as text. The Event Logs say why.
+- **Processing time:** Threads processes each post before it is published. If that takes longer than a moment, RevivePress checks again once a minute for up to five minutes. Posts still processing after that are not published, and the Event Logs say so.
+
+## Threads settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Post type format** | How the post appears on your Threads profile (see the table above). | Text with Link Preview |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Thread template** | The text of the post. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Post types eligible for Threads sharing. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **Threads campaign parameters** | Tracking labels added to Threads links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+## Reconnecting
+
+When you connect, RevivePress swaps your login for long-lasting access (a token) that lasts about 60 days. The daily check renews it during the last 30 days before it ends, so you do not need to reconnect on a schedule.
+
+Access that has already ended cannot be renewed. If it ends or is revoked, the account shows **Token expired**. Click **Connect Account** again and allow access. You can leave **Threads App secret** empty to keep the stored secret.
+
+## Publishing limit
+
+Threads limits how many posts a profile can publish in 24 hours. When the limit is reached, RevivePress does not share the post and logs "Threads publishing limit reached". The post can be shared again once the limit resets.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| The login says the redirect URI is not allowed | Check that the redirect URI is in **Redirect Callback URLs** exactly as shown. |
+| You cannot connect your profile | Add it as a **Threads Tester** and accept the invite in Threads. |
+| "Enter both the Threads App ID and App Secret to connect." | Fill in both fields. Use the Threads App ID and secret, not the Meta App ID. |
+| "The Threads access token is invalid or expired." | Reconnect the account. |
+| Posts appear as text without the image or preview | Your site is not reachable from the internet, or the featured image is missing or not JPEG or PNG. |
+| "Threads rate limit reached" | Wait and share again later. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

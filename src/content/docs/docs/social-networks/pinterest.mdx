@@ -1,0 +1,142 @@
+---
+title: Connect Pinterest
+description: Create a Pinterest app, connect a business account and pin republished posts to a board.
+sidebar:
+  label: Pinterest
+  order: 4
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can pin your republished articles to a Pinterest board. You request a free developer app from Pinterest, copy two values from it into RevivePress, approve access and pick a board. Pinterest has to approve your app first, which happens by email.
+</Aside>
+
+## What you need
+
+- A Pinterest **business** account. You can convert a personal account for free in its settings. Newer apps can only work with business accounts.
+- A Pinterest developer app with at least Trial access (see Step 2).
+- A website that is reachable from the internet (see the caution below).
+
+<Aside type="caution" title="Your site must be public">
+Pinterest downloads the image from your site, so the site must be reachable from the internet. A site that runs only on your computer or on a private test (staging) address does not work, and RevivePress refuses to share from one.
+</Aside>
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Pinterest app** | A registration on Pinterest's developer site that lets your website pin for you. |
+| **Trial access** | The first access level Pinterest grants an app. Pins made with it are visible only to you. |
+| **App ID** | The public name of your app. You paste it into RevivePress. |
+| **App secret key** | The password of your app. RevivePress calls it **App secret**. Keep it private. |
+| **Redirect URI** | The address Pinterest sends you back to after you approve access. RevivePress gives it to you; you paste it into your Pinterest app. |
+
+See also [OAuth](/docs/getting-started/glossary/#oauth) and [Token](/docs/getting-started/glossary/#token) in the glossary.
+
+## Step 1: Open the Pinterest tab in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click **Pinterest**.
+3. Turn on **Auto-publish to Pinterest** and click **Save Changes**.
+4. Click **How to set up Pinterest** to open the setup guide. It shows the **Redirect URI to register** with a **Copy** button.
+
+</Steps>
+
+## Step 2: Create the Pinterest app
+
+These steps match the setup guide in RevivePress.
+
+<Aside type="caution" title="Pinterest's screens change often">
+Pinterest changes its developer website from time to time. If a menu looks different, look for the closest match, or see Pinterest's documentation: [authentication](https://developers.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/).
+</Aside>
+
+<Steps>
+
+1. Go to developers.pinterest.com/apps and accept the developer terms. Click **Connect app**, fill in the details and submit the request for Trial access. Pinterest replies by email.
+
+2. Once approved, open **My apps → Manage → Configure**. Add this redirect URI under **Redirect URIs**:
+
+   ```text
+   https://api.wprevivepress.com/auth/pinterest
+   ```
+
+3. Copy the **App ID** and the **App secret key** from the same page.
+
+</Steps>
+
+### Trial vs Standard access
+
+With Trial access, pins created through the API (the connection RevivePress uses) are visible only to you. Before you rely on it for public pins, request the upgrade to Standard access from **My apps**. Pinterest asks for a privacy policy and a short demo video.
+
+## Step 3: Connect your account in RevivePress
+
+<Steps>
+
+1. Back in RevivePress, in the Pinterest tab, click **Connect Account** under **Connected accounts**.
+
+2. Paste the **App ID** into **App ID** and the **App secret key** into **App secret**. Click **Confirm**.
+
+3. A window opens on Pinterest. Approve access.
+
+4. When the window closes, the settings page reloads and your account is listed.
+
+5. On the account card, choose a **Board**, and optionally a **Section**. The choice saves at once.
+
+</Steps>
+
+The account shares only once a board is picked. Next, select the account in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+A pin of the featured image, with:
+
+- **Title:** the post title, shortened to 100 characters.
+- **Description:** your template text, up to 500 characters. When it is too long, RevivePress shortens only the `%post_content%` part.
+- **Link:** the post address.
+- **Alt text:** the image's alt text (its text description), when it has one.
+
+Posts without a featured image are skipped, and the Event Logs say why. With **Share image** set to a generated card, the card (1000×1500) is pinned instead. See [Image cards](/docs/social/image-cards/).
+
+## Pinterest settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Content source** | Pin description source: **Post Content** or **Post Excerpt**. Replaces `%post_content%`. | Post Content |
+| **Pin template** | Description for new pins. Tags: `%post_title%`, `%post_url%`, `%hashtags%`, plus `%post_content%`. | `%post_title% %post_content% %post_url% %hashtags%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. | Featured image |
+| **Target post types** | Post types eligible for Pinterest pinning. | Post |
+| **Hashtag taxonomies** | Taxonomies turned into pin hashtags. | None |
+| **Pinterest campaign parameters** | Tracking labels for Pinterest clicks. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+Pinterest access lasts about 30 days. RevivePress renews it automatically in its daily check, so you do not need to reconnect on a schedule.
+
+If the renewal fails because the connection was revoked or has fully expired, the account shows **Token expired**. Click **Connect Account** again and approve the same account. You can leave **App secret** empty to keep the stored secret.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "redirect_uri mismatch" | The redirect URI is not listed on the app exactly as shown. |
+| 401 "Authentication failed" | The connection was revoked or expired. Reconnect the account. |
+| 403 PINNER_DATA_ACCESS_DENIED | Newer apps can only work with business accounts. Convert the account. |
+| "No Pinterest board selected" | Pick a board on the account card. |
+| "Post Thumbnail missing!" | Set a featured image on the post, or set **Share image** to use a generated card. |
+| "Localhost not allowed!" | Share from the live, public site. |
+| Pins are not visible to others | The app has Trial access. Request Standard access. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).
+
+## Technical details
+
+RevivePress asks for these scopes (permissions) when you connect: `boards:read`, `boards:write`, `pins:read`, `pins:write` and `user_accounts:read`.

@@ -1,0 +1,104 @@
+---
+title: Click tracking
+description: Tag shared links with UTM parameters so you can see which network sends visitors to your republished posts.
+sidebar:
+  order: 7
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Click tracking adds a small label to the end of every link RevivePress shares, such as `utm_source=facebook`. Your statistics tool then shows which network each visitor came from. It is on by default, and you can add your own labels.
+</Aside>
+
+These labels are called UTM parameters. They are extra words after a `?` in a link, and they do not change the page the visitor sees. See [UTM and click tracking](/docs/getting-started/glossary/#utm-and-click-tracking).
+
+For example, a shared link can look like this:
+
+```text
+https://example.com/bread-recipes/?utm_source=facebook&utm_medium=social&utm_campaign=revivepress
+```
+
+Analytics tools, and RevivePress [Insights](/docs/insights/results/), read these labels. You can use the built-in labels, your own campaign labels, or both.
+
+## Where the settings are
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. The **Shared links** card at the top ("How links in shared posts are built and tracked, on every network.") holds the options for all networks.
+3. For one network's own labels, open its tab under **Network integrations & feeds** and use its campaign parameters field.
+4. Click **Save Changes**.
+
+</Steps>
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Unique share URLs (cache buster)** | Adds a unique `rvp=…` value to every shared link, so a network does not treat a share as a duplicate of an earlier one. | Off |
+| **Track share clicks** | Adds `utm_source`, `utm_medium=social` and `utm_campaign=revivepress` to shared links. See below. | On |
+| **Shared link format** | "Which address the %post_url% tag resolves to on every network": **Full permalink** (the normal post address) or **WordPress shortlink (?p=123)**. | **Full permalink** |
+| **Campaign parameters for all networks** | Your own labels, added to every shared link. The **+ Standard UTM preset** button inserts `utm_source=%provider%&utm_medium=social&utm_campaign=auto-republish`. | Empty |
+| Network campaign parameters (for example **Facebook campaign parameters**, in each network tab) | Labels for that network's links only. | Empty |
+
+## Track share clicks
+
+With **Track share clicks** on, every shared link gets:
+
+```text
+utm_source=<network>&utm_medium=social&utm_campaign=revivepress
+```
+
+`<network>` is the network's short name: `facebook`, `twitter` (for X), `linkedin`, `pinterest`, `tumblr`, `threads`, `instagram`, `mastodon`, `bluesky`, `telegram` or `discord`.
+
+Your own labels always win:
+
+- If your labels for that network already set `utm_source`, nothing is added.
+- If they set `utm_medium` or `utm_campaign` but not `utm_source`, only the missing labels are added and yours are kept.
+
+## Add your own campaign labels
+
+Write the labels as `name=value` pairs joined with `&`, without a leading `?`. For example:
+
+```text
+utm_source=%provider%&utm_medium=social&utm_campaign=evergreen
+```
+
+- `%provider%` is replaced with the network's short name, so one global line can label every network separately.
+- A network's own labels **replace** the global labels for that network. They are not combined.
+- `&` separates the labels. To put a space or an `&` inside a value, write it encoded (`%20` for a space, `%26` for `&`). RevivePress keeps it encoded in the link.
+
+<Aside type="caution" title="Use %provider% in utm_source">
+If you write a fixed `utm_source` (for example `utm_source=social`), every network gets the same source. **Track share clicks** then adds nothing, and your analytics and the Results screen cannot tell the networks apart. Use `utm_source=%provider%`, as the **+ Standard UTM preset** does, or leave the global field empty.
+</Aside>
+
+## How the shared link is built
+
+For each share, RevivePress builds the `%post_url%` link in this order:
+
+1. The post address, or the short link if **Shared link format** is **WordPress shortlink (?p=123)**.
+2. The network's campaign labels, or the global ones when the network has none.
+3. The click-tracking labels, if **Track share clicks** is on and `utm_source` is not set yet.
+4. The `rvp` cache buster, if **Unique share URLs (cache buster)** is on.
+
+The `%short_link%` tag is different: it is always the plain short link, without labels. See [Share templates](/docs/social/share-templates/).
+
+## See the results
+
+- **Your analytics tool** (Google Analytics, Matomo and others) reports the visits under the source, medium and campaign above.
+- **RevivePress Insights** counts a view under the social network named in `utm_source` (`x` and `fb` are also recognized). Without a matching `utm_source`, it falls back to the site the visitor came from. See [Results](/docs/insights/results/) and [View tracking](/docs/insights/view-tracking/).
+
+## Technical details
+
+The `revivepress/social/click_tracking` filter changes the parameters **Track share clicks** adds. It receives the parameter array and the network slug:
+
+```php
+add_filter( 'revivepress/social/click_tracking', function ( $tags, $provider ) {
+	$tags['utm_campaign'] = 'evergreen-' . $provider;
+	return $tags;
+}, 10, 2 );
+```
+
+Parameters the link already has are never overwritten, and empty values are dropped. See [Hooks](/docs/developers/hooks/).

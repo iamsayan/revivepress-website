@@ -1,0 +1,69 @@
+---
+title: Social options
+description: The Social sharing card in a rule - choose which connected social accounts share the posts this rule republishes.
+sidebar:
+  order: 7
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Pick which of your social media accounts should post about each article this rule brings back. Connect the accounts in the settings first, then tick them here. If you tick nothing, nothing is shared.
+</Aside>
+
+The **Social sharing** card chooses which of your connected social accounts share the posts a rule republishes. Each rule has its own selection, so one rule can post to your Facebook Page and X profile while another posts only to a Telegram channel. The card description reads "Which connected accounts share the posts this rule republishes."
+
+On the free edition the card is locked. It shows the supported networks (Facebook, X (Twitter), Pinterest, Tumblr, LinkedIn, Threads, Instagram, Mastodon, Bluesky, Telegram and Discord) as a preview, and no account can be selected.
+
+## Before you start
+
+Connect your accounts first in **RevivePress → Settings**, on the **Social Sharing** tab. See [Connect accounts](/docs/social/connect-accounts/) and the guide for each network under [Social networks](/docs/social-networks/facebook/).
+
+Until at least one account is connected, the card shows a single row, **Accounts used by this rule**, with a **No accounts connected** label and a **Settings → Social** button. The button opens the **Social Sharing** tab.
+
+<Screenshot src="/screenshots/rule-social.png" caption="The Social sharing card before any account is connected: Accounts used by this rule, a No accounts connected label and the Settings → Social button" />
+
+## Choose accounts
+
+<Steps>
+
+1. Go to **RevivePress → Dashboard**, click **Edit** on the rule, and scroll to the **Social sharing** card.
+2. Under **Accounts used by this rule**, find the network. Each network lists its connected, active accounts as cards with the account name and, where the network has one, its @handle.
+3. Tick the accounts that should share this rule's posts.
+4. Save the rule.
+
+</Steps>
+
+The field description reads "Pick from the accounts connected in Settings → Social. Nothing is shared while the selection is empty; Posts may still override it individually."
+
+The **Social** line of the **Rule summary** shows "1 account" or "*N* accounts" for the ticked accounts, or **No accounts**.
+
+## How sharing works for a rule
+
+After the rule republishes a post (or publishes a duplicate), RevivePress plans a share for about 10 seconds later. The share then posts to the rule's selected accounts, using each account's message template. For example, if you ticked your Facebook Page and your X profile, both get a post with a link to the republished article. See [Social overview](/docs/social/overview/) and [Share templates](/docs/social/share-templates/).
+
+- **An empty selection means "do not share".** If the rule has no accounts ticked, its posts are not shared. RevivePress does not fall back to another rule's accounts.
+- **Per-post settings win.** A post whose own social setting is off is never shared, and a post with its own custom account list is shared to that list instead of the rule's.
+- **Accounts are checked at share time.** A network that is switched off, an account that has expired or needs reconnecting, or an account whose target post types do not include the post's type is skipped.
+- **Only published posts are shared.** Password-protected posts are never shared.
+
+## Expired or disconnected accounts
+
+The card only shows accounts that are active right now. If an account you selected expires or is deactivated, the rule keeps it in its selection out of sight. Once you reconnect the account, it is shared to again without re-ticking it. Removing the account on the **Social Sharing** tab of **RevivePress → Settings** removes it for good.
+
+<Aside type="note">
+The account selection is exported with the rule. Account IDs belong to one site, so after you [import](/docs/rules/import-export/) a rule on another site, open its **Social sharing** card and tick the accounts again.
+</Aside>
+
+## Related
+
+- [Social overview](/docs/social/overview/)
+- [AI captions](/docs/social/ai-captions/)
+- [Click tracking](/docs/social/click-tracking/)
+- [Social troubleshooting](/docs/social/troubleshooting/)

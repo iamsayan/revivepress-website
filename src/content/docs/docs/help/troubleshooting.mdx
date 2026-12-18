@@ -1,0 +1,195 @@
+---
+title: Troubleshooting
+description: How to find out why posts are not republished, run late, keep their old date on the front end, or change URL, and the tools RevivePress gives you to check and repair schedules.
+sidebar:
+  order: 1
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+Use this page when posts are not republished, run at the wrong time, or still look old on your site. Work through the checks in order; most problems are fixed in the first few steps.
+</Aside>
+
+Most republishing problems come down to one of four things:
+
+- the rule has no posts to pick,
+- the background queue is not running (see [background tasks](/docs/getting-started/glossary/#background-tasks)),
+- a [cache](/docs/getting-started/glossary/#cache) still shows the old page,
+- the [permalink](/docs/getting-started/glossary/#permalink-and-slug) structure contains dates.
+
+This page shows how to tell which one you have and how to fix it.
+
+## Where to look first
+
+| Tool | Where | What it tells you |
+| --- | --- | --- |
+| Rule cards | **RevivePress → Dashboard** | Whether each rule is enabled, its **Next:** run (or **Not scheduled**), its **Last run:** and how many times it has run. |
+| Rule summary | The right column of the rule builder | The next five **Upcoming runs** for the current settings, and warnings about the schedule. |
+| Scheduled Tasks | **RevivePress → Scheduled Tasks** | The background tasks waiting to run and the ones that ran, failed or were cancelled. See [How scheduling works](/docs/getting-started/how-scheduling-works/#the-scheduled-tasks-screen). |
+| Event Logs (Premium) | **RevivePress → Event Logs** | Every republish, scheduled post, retry, email, cache purge and share, with errors. See [Event Logs](/docs/tools/event-logs/). |
+| Diagnostics | The **RevivePress diagnostics** ability | A health check of RevivePress' background work (see below). |
+
+### Run the diagnostics check
+
+The **RevivePress diagnostics** ability is a health check that only reads; it changes nothing. Run it by asking the [AI Assistant](/docs/ai/assistant/) (Premium) something like "Why are my posts not being republished?". You can also run it from any [MCP client](/docs/ai/mcp/) connected to your site. It checks:
+
+- whether Action Scheduler (the background queue) is loaded;
+- whether the data migration from an older version has finished;
+- whether the recurring background check is scheduled;
+- whether any RevivePress background task is more than 10 minutes overdue (a sign the queue is not running), and whether `DISABLE_WP_CRON` is set;
+- whether any republish is overdue, stuck mid-run, or failed after all retries;
+- whether any enabled rule has no post types, has its schedule turned off, or has no upcoming run;
+- whether any rule is enabled at all.
+
+Each problem comes with a suggested fix. The result also lists your plugin version, edition, WordPress and PHP versions, time zone and site time.
+
+## Posts are not being republished
+
+Work through these checks in order.
+
+### 1. Is the rule enabled and scheduled?
+
+Go to **RevivePress → Dashboard**. The rule's switch must be on, and the card should show **Next:** with a date.
+
+<Screenshot src="/screenshots/rules-list.png" caption="RevivePress → Dashboard: an enabled rule card with Next: and Last run: filled in." />
+
+If it shows **Not scheduled**:
+
+- The rule is disabled. Turn the switch on.
+- The schedule has ended: a **One-time** schedule that already ran, a **Custom dates** list whose dates have all passed, or an **Ends** condition that has been reached (Premium). Edit the schedule.
+- The schedule cannot produce a run, for example no **Starts on** date. Open the rule: the **Rule summary** shows **No upcoming runs**. Fix the schedule and click **Save Rule**.
+
+Saving a rule always recalculates and re-plans its next run.
+
+### 2. Does the rule find any posts?
+
+A rule that runs but finds no eligible posts republishes nothing. Open the rule and check the **Post selection** card:
+
+- **Post types**: at least one must be selected. A rule with none never picks a post.
+- **Post age window**: posts must be older than the minimum age. The **Global Republish** rule created on install only picks posts older than 120 days, so a new site may have none yet. For example, a blog started 2 months ago has no posts that old.
+- **Taxonomies & terms**: with **Include**, only posts in the chosen terms are picked.
+- **Post statuses** (Premium): the free edition picks published posts only.
+- **Force exclude posts**, **Exclude published before**, **Featured image required** and **Skip sticky posts** all narrow the selection.
+- Posts set to never be republished in the post editor (Premium) are always skipped.
+- Posts that already have a pending republish are skipped until it has run.
+
+See [Post selection](/docs/rules/post-selection/).
+
+### 3. Is the daily limit reached?
+
+With a **Daily limit** (Premium), a rule skips its runs once it has picked that many posts since midnight in your site's time zone. It picks again the next day.
+
+### 4. Is the background queue running?
+
+Open **RevivePress → Scheduled Tasks**. If you see RevivePress tasks with a scheduled date well in the past that are still **Pending**, the queue is not running.
+
+<Screenshot src="/screenshots/scheduled-tasks.png" caption="The Scheduled Tasks screen (titled Scheduled Actions): each task's hook, status, group, scheduled date and log." />
+
+The queue depends on WP-Cron, WordPress' built-in timer:
+
+- On a low-traffic site, WP-Cron only runs when someone visits. Runs start at the next visit after their due time.
+- If `DISABLE_WP_CRON` is set to `true` in your `wp-config.php` file, WordPress never runs WP-Cron by itself. Ask your host to set up a server cron job that requests your site's `wp-cron.php` every few minutes.
+- Some security plugins, firewalls, password-protected staging sites or maintenance modes block the requests WP-Cron makes to your own site. Allow them, or use a server cron job.
+
+Once the queue runs again, overdue runs start on their own. Republished posts still get their planned time as their new date. See [How scheduling works](/docs/getting-started/how-scheduling-works/#wp-cron-and-low-traffic-sites).
+
+### 5. Did you just upgrade from 1.x?
+
+After an upgrade from version 1.x, your old schedules are migrated in background batches. The new engine takes over when the migration has finished. If the queue is not running, the migration cannot finish either, so fix WP-Cron first. See [Installation](/docs/getting-started/installation/#upgrading-from-revivepress-1x).
+
+### 6. Did the republish fail?
+
+With Premium, go to **RevivePress → Event Logs** and filter by **Republish Post** or **Retrying Publish**.
+
+<Screenshot src="/screenshots/event-logs.png" caption="RevivePress → Event Logs: the Level, Event, Provider and date filters above a list of Republish Post, Email Sent and other events." />
+
+- A failed run is logged as "Error Occurred:" followed by the error. It is retried up to 3 times (after 5, 10 and 20 minutes).
+- Errors usually come from another plugin that reacts when a post is saved.
+- "The post is no longer eligible for republishing." means the post was unpublished or excluded after the rule picked it. This is not retried. See [How scheduling works](/docs/getting-started/how-scheduling-works/#retries).
+
+## Republishes run at the wrong time
+
+- **All times use your site's time zone** from **Settings → General** in WordPress. To have daylight saving time handled, pick your city there (for example "New York") rather than a fixed offset such as "UTC+2".
+- **Random delay (Jitter)** spreads each republish over the chosen period after the rule runs, for example **Up to 1 hour**. The **Global Republish** rule created on install uses up to 1 hour. Choose **None — exact time** for exact times.
+- **Daily window**: a recurring rule's runs are placed inside the window.
+- **Low traffic**: see [step 4](#4-is-the-background-queue-running) above.
+
+If you changed the site's time zone, re-save your rules (or, in Premium, use **Re-generate Republish Schedules**) so every future run is planned in the new zone.
+
+## The post was republished but the site still shows the old order or date
+
+### Caching
+
+A cache is a saved copy of your pages that loads faster for visitors. After each republish, RevivePress clears caches so the change shows up right away:
+
+- **Free edition**: once per batch, it flushes the WordPress object cache and the whole page cache of these plugins and hosts when they are active: W3 Total Cache, WP Super Cache, WP Rocket, WP Fastest Cache, Cachify, Comet Cache, Zen Cache, LiteSpeed Cache, Cache Enabler, Hyper Cache, Autoptimize, SiteGround Optimizer, Breeze and Swift Performance.
+- **Premium**: it purges only the republished post (and the original, for a duplicate) from the supported caches. Caches without a per-post option are cleared completely.
+
+A CDN (a network that stores copies of your site around the world) or a host cache that RevivePress does not support keeps the old pages until it expires. Clear it by hand, or set a shorter cache lifetime for your home page, archives and feeds.
+
+### Archive sorting
+
+In Premium, check **Settings → Display & Ordering → Frontend archive sorting order**. If **Archive sorting behavior** is set to sort by the original publish date, republished posts keep their old place in your front page and archives. Choose **Default WordPress Behavior (Latest Republished Date)** to sort by the new date. See [Display and ordering](/docs/settings/display-and-ordering/).
+
+### Theme or page builder queries
+
+Some themes and page builders list posts by a fixed order (for example by title or by a "featured" flag) instead of by date. Republishing does not change those lists.
+
+## A republished post has a new URL or returns a 404
+
+Your permalink structure is the pattern WordPress uses to build post addresses, set in **Settings → Permalinks**. If it contains dates (`%year%`, `%monthnum%`, `%day%`, `%hour%`, `%minute%` or `%second%`), the address changes when the date changes.
+
+RevivePress shows a warning about this to administrators. Click **Fix Permalink Structure** in the warning. It replaces these tags with the `%rvp_year%`, `%rvp_monthnum%`, `%rvp_day%`, `%rvp_hour%`, `%rvp_minute%` and `%rvp_second%` tags, which always use the original publish date. See the [FAQ](/docs/help/faq/#do-republished-posts-get-a-new-url).
+
+<Aside type="caution" title="Changing the permalink structure">
+Fixing the structure changes URLs only for posts that have already been republished (they return to their original date-based URL). Check your redirects and SEO plugin afterward.
+</Aside>
+
+With the `%rvp_*%` tags, a URL whose date does not match the post's original date returns a 404 page. Old links built from a republished date therefore stop working; add redirects for them if needed.
+
+If you deactivate RevivePress, it switches the `%rvp_*%` tags back to the WordPress date tags.
+
+## More posts were republished than expected
+
+- A fresh install creates and enables the **Global Republish** rule. If you created your own rule as well (Premium), both run. Disable the one you do not need.
+- **Posts per run** (Premium) set to all eligible posts republishes up to 500 posts per run.
+- With **Synchronize translated posts (WPML / Polylang)** on (Premium), each picked post is republished together with its translations.
+- Single post schedules (Premium) run in addition to rules.
+
+## Repair tools
+
+**RevivePress → Settings → Tools & Database** has maintenance tools. See [Tools and database](/docs/settings/tools-and-database/) for details.
+
+| Tool | When to use it |
+| --- | --- |
+| **Re-create Database Tables** | An error mentions a missing RevivePress table, or rules do not save. Safe to run. |
+| **Re-generate Republish Schedules** (Premium) | After a time zone change, a database restore, or if planned runs look wrong. It re-plans every enabled rule and runs the background check. |
+| **De-schedule Republished Posts** | To put every republished post back on its original publish date. |
+| **Clear Post Metas & Scheduled Events** | To remove all RevivePress data from posts and stop all planned republishes. |
+| **Reset All Plugin Settings** | To return all settings to their defaults. Rules, logs and connected accounts are kept. |
+
+<Aside type="danger" title="Destructive tools">
+**De-schedule Republished Posts**, **Clear Post Metas & Scheduled Events** and **Reset All Plugin Settings** change or delete data and cannot be undone. Back up your database first.
+</Aside>
+
+## Plugin conflicts
+
+- **Errors while saving posts**: RevivePress saves the post with the normal WordPress functions, so other plugins that run on save also run. If a republish fails with an error from another plugin, update or temporarily deactivate that plugin to confirm.
+- **Other plugins using Action Scheduler** (WooCommerce and many others) share the same queue. That is normal. A very long queue from another plugin can delay RevivePress tasks.
+- **PHP error log**: RevivePress writes errors from its background check to the PHP error log. See [Technical details](#technical-details).
+
+## Still stuck?
+
+- Free edition: ask on the [WordPress.org support forum](https://wordpress.org/support/plugin/wp-auto-republish/).
+- Premium: [submit a support ticket](https://help.wprevivepress.com/index.php?a=add).
+
+Include your WordPress and PHP versions, the rule's settings (an export from **Export** on the rule card is easiest, and contains no credentials), and what the Scheduled Tasks screen shows. If we need to look at your site, see [Give support temporary access](/docs/help/give-support-temporary-access/). The [Support policy](/docs/account/support-policy/) explains what support covers.
+
+If the site shows "There has been a critical error" right after an update, see [Fix a critical error after updating](/docs/help/critical-error-after-update/).
+
+## Technical details
+
+- The diagnostics ability is `revivepress/diagnostics`. The recurring background check it looks for is the task `revivepress/tick`.
+- If the background check hits an error, RevivePress writes a line starting with "RevivePress reconciler" to the PHP error log (at most once every 5 minutes per kind of error). Turn on `WP_DEBUG_LOG` in `wp-config.php` to see it.

@@ -1,0 +1,131 @@
+---
+title: Connect Tumblr
+description: Register a Tumblr application and post republished articles to your Tumblr blogs as link or text posts.
+sidebar:
+  label: Tumblr
+  order: 5
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles to your Tumblr blogs. You register a free application on Tumblr, copy two keys from it into RevivePress, and approve access. Every blog on your Tumblr account is added at once.
+</Aside>
+
+## What you need
+
+- A Tumblr account with at least one blog.
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Tumblr application** | A registration on Tumblr that lets your website post to your blogs. |
+| **OAuth Consumer Key** | The public name of your application. RevivePress calls it **App key**. |
+| **Secret Key** | The password of your application. RevivePress calls it **App secret**. Keep it private. |
+| **Callback URL** | The address Tumblr sends you back to after you approve access. RevivePress gives it to you; you paste it into your Tumblr application. |
+
+See also [OAuth](/docs/getting-started/glossary/#oauth) and [API key and token](/docs/getting-started/glossary/#api-key-and-token) in the glossary.
+
+## Step 1: Open the Tumblr tab in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click **Tumblr**.
+3. Turn on **Auto-publish to Tumblr** and click **Save Changes**.
+4. Click **How to set up Tumblr** to open the setup guide. It shows the callback URL, labeled **Redirect URI to register**, with a **Copy** button.
+
+</Steps>
+
+## Step 2: Register the Tumblr application
+
+These steps match the setup guide in RevivePress.
+
+<Aside type="caution" title="Tumblr's screens change from time to time">
+If a form or button looks different from what is described here, look for the closest match, or see Tumblr's API documentation: [authentication](https://www.tumblr.com/docs/en/api/v2#authentication).
+</Aside>
+
+<Steps>
+
+1. Sign in to Tumblr, go to www.tumblr.com/oauth/apps and click **Register application**.
+
+2. Fill in the application name, website, description and contact email.
+
+3. Paste this callback URL as the **Default callback URL**. If the form also asks for an OAuth2 redirect URL, paste it there too:
+
+   ```text
+   https://api.wprevivepress.com/auth/tumblr
+   ```
+
+4. Save. Then copy the **OAuth Consumer Key** and the **Secret Key** shown for the application.
+
+</Steps>
+
+## Step 3: Connect your blogs in RevivePress
+
+<Steps>
+
+1. Back in RevivePress, in the Tumblr tab, click **Connect Account** under **Connected accounts**.
+
+2. Paste the **OAuth Consumer Key** into **App key** and the **Secret Key** into **App secret**. Click **Confirm**.
+
+3. A window opens on Tumblr. Allow access.
+
+4. When the window closes, the settings page reloads. Every blog on the account is listed as its own connected account.
+
+</Steps>
+
+To stop posting to one blog, click **Deactivate** on its card. Next, select the blogs in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+The **Tumblr post type** setting controls the post:
+
+| Option | What is posted |
+| --- | --- |
+| **Link Posting** (default) | A link post with the post title, the link, your template text as the description, an excerpt and the featured image as thumbnail. |
+| **Text Posting** | A text post with the post title and your template text as the body. |
+
+- **Text limit:** RevivePress limits the template text to 280 characters. When it is too long, only the `%post_content%` part is shortened.
+- **Tags:** terms from **Hashtag taxonomies** become Tumblr tags.
+- **Excerpt:** the post excerpt, or the first 10 words of your template text when the post has none.
+- **Thumbnail:** Tumblr downloads the image from your site, so the thumbnail is left out when the site runs on a local address (only on your computer).
+
+## Tumblr settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Tumblr post type** | Publish as a link preview or a full text post. | Link Posting |
+| **Content source** | Which post text replaces `%post_content%`: **Post Content** or **Post Excerpt**. | Post Content |
+| **Tumblr template** | Content published to Tumblr blogs. Tags: `%post_title%`, `%post_content%`, `%post_url%`. | `%post_content%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Post types eligible for Tumblr sharing. | Post |
+| **Hashtag taxonomies** | Taxonomies turned into Tumblr tags. | None |
+| **Tumblr campaign parameters** | Tracking labels for Tumblr clicks. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+Tumblr access does not expire. If you revoke the connection, RevivePress notices on the next share and marks the account for reconnection.
+
+To reconnect, click **Connect Account** again and allow access. You can leave **App secret** empty to keep the stored secret.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "Auth Token or Auth Token Secret has error!" | The consumer key or secret is wrong, or the callback URL is not set on the application. |
+| 401 Unauthorized | The app access was revoked in Tumblr settings. Reconnect the account. |
+| 429 "Limit Exceeded" | Tumblr's daily posting limit for the blog was reached. The next run tries again. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).
+
+## Technical details
+
+Tumblr connects with OAuth 1.0a.

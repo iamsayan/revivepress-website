@@ -1,0 +1,159 @@
+---
+title: Quick start
+description: Set up your first republish rule, save it and check that RevivePress republishes posts as planned.
+sidebar:
+  order: 4
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+This guide sets up your first rule in a few minutes. You choose when it runs, which old posts it picks and what it does to them. Then you check that it worked.
+</Aside>
+
+A **rule** is a saved set of instructions: when to republish, which posts to pick and what to do with them. This guide takes you from a fresh install to a working rule. See the [Glossary](/docs/getting-started/glossary/) if a word is new to you.
+
+## Before you start
+
+- Check your time zone in **Settings → General** in WordPress. Every time you enter in RevivePress uses this time zone.
+- Make sure you have some published posts that are old enough for the rule to pick.
+
+## 1. Open your rule
+
+<Tabs>
+<TabItem label="Free">
+
+A fresh install already has one enabled rule called **Global Republish** (see [Installation](/docs/getting-started/installation/#what-happens-on-first-activation)). The free edition includes one rule, so you set up this rule instead of adding a new one.
+
+<Steps>
+
+1. Go to **RevivePress → Dashboard**.
+2. On the **Global Republish** card, click **Edit**.
+
+</Steps>
+
+If you deleted the rule, click **Add Rule** to create a new one, as described in the Premium tab.
+
+</TabItem>
+<TabItem label="Premium">
+
+<Steps>
+
+1. Go to **RevivePress → Dashboard**.
+2. Click **Add Rule**. The **New Rule** screen asks "How would you like to start?"
+3. Choose one of:
+   - **Build with AI**: describe the rule in your own words (needs a connected [AI provider](/docs/getting-started/glossary/#ai-provider)). See [Build a rule with AI](/docs/ai/build-rule-with-ai/).
+   - **Start from scratch**: open an empty builder.
+   - A template under **Or start from a template**, for example **Daily evergreen boost** ("Every morning, bring back your oldest post that is at least 6 months old."). The builder opens already filled in, so you can review it.
+
+</Steps>
+
+<Screenshot src="/screenshots/rule-add.png" caption="The New Rule screen: Build with AI, Start from scratch, and the templates under Or start from a template." />
+
+You can also edit the **Global Republish** rule that RevivePress created on activation, or disable it if you do not need it.
+
+</TabItem>
+</Tabs>
+
+The rule builder opens. The cards you fill in are on the left. On the right is the **Rule summary**, which describes the rule and lists its next runs, and the save button.
+
+<Screenshot src="/screenshots/rule-builder.png" caption="The rule builder: the Schedule card on the left; the Rule summary with the next five runs, Save Rule, Duplicate and Export on the right." />
+
+## 2. Name the rule and set the schedule
+
+In the **Schedule** card:
+
+<Steps>
+
+1. Enter a **Rule name**, for example "Revive evergreen posts weekly". It appears in the rules list, the calendar and the activity log.
+2. Select **Recurring**. It is the only mode in the free edition; Premium also has **One-time** and **Custom dates**.
+3. Set **Repeats every**, for example `1` **Days**.
+4. Optional: under **Run on weekdays**, tick the days the rule may run. Leave all unticked for every day.
+5. Optional: set a **Daily window**, for example 09:00 to 17:00. Runs are placed inside this window.
+6. Set **Starts on** to the date and time of the first run. The time you pick here is the time of day the rule runs.
+
+</Steps>
+
+Watch the **Rule summary** on the right. It shows a summary of the schedule and the next five **Upcoming runs**, and it updates as you edit. If it says **No upcoming runs**, the schedule cannot run. Check the start date and the weekdays.
+
+All options are explained on [Schedule](/docs/rules/schedule/).
+
+## 3. Choose which posts can be picked
+
+In the **Post selection** card:
+
+<Steps>
+
+1. Under **Post types**, select the kinds of content this rule may pick, such as Posts. See [post type](/docs/getting-started/glossary/#post-type).
+2. Optional: under **Taxonomies & terms**, choose **Include** or **Exclude** and pick categories or tags. Leave it empty for all.
+3. Set **Pick order**, for example **Oldest first** or **Random**.
+4. Set the **Post age window**, for example older than 6 months. Only posts older than the minimum age and younger than the maximum age are picked. Leave a side empty for no limit.
+
+</Steps>
+
+With Premium you can also set **Posts per run**, a **Daily limit** and more filters. See [Post selection](/docs/rules/post-selection/).
+
+<Aside type="caution" title="Select at least one post type">
+A rule with no post type selected never picks a post.
+</Aside>
+
+## 4. Choose what happens to each post
+
+In the **Republish action** card:
+
+<Steps>
+
+1. Keep **Republish Original** selected. It moves the post to the top by giving it a new publish date.
+2. Choose a **Post position**: **Top of the list**, or **Below the newest post** to keep your newest post first.
+3. Choose a **Random delay (Jitter)**, for example **Up to 15 minutes**, or **None — exact time**. A random delay spreads republishes out, so they do not all happen at the same minute.
+
+</Steps>
+
+See [Republish actions](/docs/rules/republish-actions/) for the other options.
+
+## 5. Save and enable
+
+<Steps>
+
+1. Check the switch next to the rule title at the top of the page. It must read **Enabled** for the rule to run.
+2. Click **Save Rule** (or **Create Rule** for a new rule). For an existing rule, the button stays grayed out until you change something.
+
+</Steps>
+
+You stay in the builder, and a message confirms "Rule saved and scheduled." ("Rule created and scheduled." for a new rule). Click **All Rules** to go back to the list. The rule card now shows **Next:** with the date and time of the next run.
+
+<Aside type="caution" title="Republishing changes post dates">
+Once the rule is enabled and saved, it changes the publish dates of real posts at the next run. Check the **Rule summary** and the **Post selection** card before you save.
+</Aside>
+
+## 6. Check that it works
+
+When the next run time passes:
+
+1. The rule picks its posts and plans each republish. It happens right away, or at a random moment within the random delay you chose.
+2. Open **Posts → All Posts**. The republished post now has a new date and sits at the top.
+3. On **RevivePress → Dashboard**, the rule card shows **Last run:** and the number of runs.
+
+To follow the background work, open **RevivePress → Scheduled Tasks**. It lists the RevivePress tasks waiting to run, such as the rule's next run and each post's planned republish. With Premium, **RevivePress → Event Logs** records every republish. See [Preview and testing](/docs/rules/preview-and-testing/).
+
+If nothing happens at the expected time, see [Troubleshooting](/docs/help/troubleshooting/). The most common cause is that WP-Cron, WordPress' built-in timer, is not running.
+
+## Optional: show the original date to readers
+
+Readers may wonder why an old article has a new date. To show a note such as "Originally posted on …":
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and open the **Display & Ordering** tab.
+2. Under **Banner display placement**, choose **Above Content** or **Below Content**.
+3. Change the **Banner prefix text** if you like (default "Originally posted on ").
+4. Click **Save Changes** in the bar at the bottom of the screen.
+
+</Steps>
+
+The note appears only on posts that RevivePress has republished at least once. See [Display and ordering](/docs/settings/display-and-ordering/).
+
+## Technical details
+
+On the **Scheduled Tasks** screen, the rule's next run is the task `revivepress/rule_tick`, and each post's planned republish is a `revivepress/run` task. See [How scheduling works](/docs/getting-started/how-scheduling-works/#the-scheduled-tasks-screen).

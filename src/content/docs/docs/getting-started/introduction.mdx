@@ -1,0 +1,103 @@
+---
+title: Introduction
+description: What RevivePress does, how republishing works and the main concepts you will meet in the plugin.
+sidebar:
+  order: 1
+---
+
+import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+RevivePress brings your older posts back to the top of your blog, so new visitors see them again. You tell it when to do this and which posts to pick, and it does the rest on its own.
+</Aside>
+
+RevivePress republishes your old posts. To **republish** a post means to give it a new date, so it shows up as new again:
+
+- on your front page,
+- at the top of your category and tag pages (your archives),
+- in your RSS feed.
+
+Use it when you have useful older articles that new visitors never see, because they have slipped off the first page.
+
+## Why republish old posts
+
+Most visitors only see your newest posts. Older articles that are still useful sink out of sight. Readers and other sites also tend to judge content by its date.
+
+Republishing moves an older post back to the top of your lists and feeds. It gets a second chance to be read, shared and linked to.
+
+## How republishing works
+
+By default, RevivePress does not create a new post. It gives the existing post a new publish date:
+
+- The **publish date** changes to the time of the republish. If the job runs a little late, the post gets the time it was planned for.
+- WordPress sorts posts by date, so the post moves to the top of your front page, archives and RSS feed.
+- The address, comments and content stay the same. If your post addresses contain the date, see the [FAQ](/docs/help/faq/) to learn how RevivePress keeps them stable.
+- The **original publish date** is saved the first time a post is republished. You can show it to readers ("Originally posted on …"). The **De-schedule Republished Posts** tool in **Settings → Tools & Database** can put it back later.
+
+After a republish, RevivePress clears the page [cache](/docs/getting-started/glossary/#cache) of supported caching plugins, so the new order shows up right away. If it does not, see [Troubleshooting](/docs/help/troubleshooting/).
+
+<Aside type="note" title="Other republish actions">
+With Premium, a rule can also **Create Duplicate**: publish a fresh copy and leave the original untouched. Single posts can also use **Rewrite & Republish**. See [Republish actions](/docs/rules/republish-actions/) and [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
+</Aside>
+
+## Main concepts
+
+<CardGrid>
+	<Card title="Republish Rules" icon="setting">
+		A rule picks posts and republishes them on a schedule you set, for example "every morning, one post older than 6 months". Rules live on the **RevivePress → Dashboard** screen. The free edition includes one rule; Premium has unlimited rules.
+	</Card>
+	<Card title="Single post schedules (Premium)" icon="pencil">
+		Schedule one specific post from the post editor: once after a waiting time, on a date, on a repeating schedule or on your own list of dates.
+	</Card>
+	<Card title="Republish actions" icon="random">
+		What happens to each picked post: republish the original (give it a new date) or, with Premium, create a duplicate.
+	</Card>
+	<Card title="Background work" icon="rocket">
+		Republishes happen in the background, so they never slow down your visitors' page views. See [background tasks](/docs/getting-started/glossary/#background-tasks).
+	</Card>
+</CardGrid>
+
+<Screenshot src="/screenshots/rules-list.png" caption="RevivePress → Dashboard: the Republish Rules list with the Global Republish rule, its next run and its last run." />
+
+A rule has these parts. Each part is a card in the rule builder:
+
+1. **Schedule**: the rule name and when the rule runs. Times use your site's time zone from **Settings → General** in WordPress.
+2. **Post selection**: which posts may be picked (for example by [post type](/docs/getting-started/glossary/#post-type), category, tag or age) and how many are picked each time.
+3. **Republish action**: what happens to each picked post.
+4. **AI refresh & selection** and **Social sharing** (Premium).
+
+Each time a rule runs, it picks posts and plans one republish per post. The republish itself happens moments later in the background. A random delay can spread the republishes out, so the updates look natural. [How scheduling works](/docs/getting-started/how-scheduling-works/) explains this in detail.
+
+New to some of these words? See the [Glossary](/docs/getting-started/glossary/).
+
+## Free and Premium at a glance
+
+| Feature | Free | Premium |
+| --- | --- | --- |
+| Republish Rules | 1 rule | Unlimited |
+| Recurring schedules (minutes to years, weekdays, daily window) | Yes | Yes |
+| One-time and custom-date schedules, end conditions | No | Yes |
+| Post types, taxonomies and terms, post age window, force include/exclude IDs | Yes | Yes |
+| Several posts per run, daily limit, author and status filters | No | Yes |
+| Republish original | Yes | Yes |
+| Create duplicate, Rewrite & Republish | No | Yes |
+| Original publication date banner | Yes | Yes, plus post types and date format |
+| Cache purge after a republish | Whole site | The republished post |
+| Single post scheduling, one-click actions, email notifications | No | Yes |
+| Social sharing to 11 networks | No | Yes |
+| Event Logs, Results dashboard, Content Calendar | Results preview only | Yes |
+| Build with AI, Write with AI, abilities and MCP | Yes | Yes |
+| AI Assistant, AI refresh, AI Content Refresh Pro | No | Yes |
+
+The full comparison is on [Free vs Premium](/docs/getting-started/free-vs-premium/).
+
+## Next steps
+
+<CardGrid>
+	<LinkCard title="Installation" href="/docs/getting-started/installation/" description="Requirements, installing, and upgrading from 1.x." />
+	<LinkCard title="Quick start" href="/docs/getting-started/quick-start/" description="Set up your first rule and check that it works." />
+	<LinkCard title="How scheduling works" href="/docs/getting-started/how-scheduling-works/" description="Background tasks, time zones and retries." />
+	<LinkCard title="Rules overview" href="/docs/rules/overview/" description="Everything about the rules list." />
+	<LinkCard title="Glossary" href="/docs/getting-started/glossary/" description="Plain explanations of the words used in these docs." />
+</CardGrid>

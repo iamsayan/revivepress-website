@@ -1,0 +1,67 @@
+---
+title: Keep RevivePress up to date
+description: Why you should always run the latest version of RevivePress, how to turn on automatic updates, and three ways to update by hand.
+sidebar:
+  order: 5
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+Updates bring security fixes, bug fixes, new features and compatibility with new WordPress and PHP versions. Turn on automatic updates, or update from **Dashboard → Updates** when a new version is out.
+</Aside>
+
+## Why update
+
+- **Security.** When a security problem is found, the fix arrives in an update. An old version can leave your site open to attacks.
+- **Bug fixes.** Updates fix things that don't work as they should.
+- **New features.** You get new options and networks, and the docs match what you see.
+- **Compatibility.** Your site is made of parts that must fit together: WordPress, PHP, your theme and your plugins. Updates keep RevivePress working with new versions of the others. Updating WordPress or PHP but not RevivePress (or the other way round) can cause errors.
+
+The minimum WordPress and PHP versions are listed under [Requirements](/docs/getting-started/installation/).
+
+## Turn on automatic updates
+
+<Steps>
+
+1. Go to **Plugins → Installed Plugins**.
+2. Find RevivePress in the list.
+3. In the **Automatic Updates** column, click **Enable auto-updates**.
+
+</Steps>
+
+WordPress then installs new versions of RevivePress for you. RevivePress Premium needs an active license to receive updates. See [Activate your license](/docs/account/activate-your-license/).
+
+## Update by hand
+
+Use any one of these.
+
+### From the Updates screen
+
+<Steps>
+
+1. Go to **Dashboard → Updates**.
+2. In the **Plugins** section, tick RevivePress.
+3. Click **Update Plugins**.
+
+</Steps>
+
+### From the Plugins screen
+
+When a new version is available, a notice appears under RevivePress on **Plugins → Installed Plugins**. Click **update now** in that notice.
+
+### By uploading the zip file
+
+<Steps>
+
+1. Download the latest RevivePress Premium zip from **Downloads** in [My Account](https://wprevivepress.com/account/). (For the free version, download it from [WordPress.org](https://wordpress.org/plugins/wp-auto-republish/).)
+2. Go to **Plugins → Add New Plugin → Upload Plugin** and upload the zip.
+3. WordPress says the plugin is already installed. Click **Replace current with uploaded**.
+
+</Steps>
+
+Your settings, rules and schedules are kept when you update.
+
+<Aside type="note">
+If your site shows "There has been a critical error on this website" after an update, see [Fix a critical error after updating](/docs/help/critical-error-after-update/).
+</Aside>

@@ -1,0 +1,131 @@
+---
+title: Connect X (Twitter)
+description: Connect an X developer app with OAuth 1.0a keys and post republished articles to X.
+sidebar:
+  label: X (Twitter)
+  order: 2
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles to your X (Twitter) account. You need an existing X developer app with the older "OAuth 1.0a" keys, plus paid credits on your X developer account. You copy two keys from the app into RevivePress and approve access.
+</Aside>
+
+<Aside type="caution" title="Only existing apps with OAuth 1.0a keys work">
+RevivePress connects X with OAuth 1.0a, an older login method. X has turned OAuth 1.0a off for newly created apps and plans to retire it on 31 March 2027. This works only with an existing app that still has OAuth 1.0a keys.
+</Aside>
+
+## What you need
+
+- An X developer account with an existing app that has OAuth 1.0a keys.
+- An active plan or credits on the developer account. The X API is paid per use: creating a post (and a post with a link) is billed per request. Without credits, every share fails.
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **X app** | A registration on X's developer site that lets your website post to your account. |
+| **API Key** | The public name of your app. RevivePress calls it **App key**. |
+| **API Key Secret** | The password of your app. RevivePress calls it **App secret**. Keep it private. |
+| **Callback URI** | The address X sends you back to after you approve access. RevivePress gives it to you; you paste it into your X app. |
+
+See also [OAuth](/docs/getting-started/glossary/#oauth) and [API key and token](/docs/getting-started/glossary/#api-key-and-token) in the glossary.
+
+## Step 1: Open the X tab in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click **X (Twitter)**.
+3. Turn on **Auto-publish to X (Twitter)** and click **Save Changes**.
+4. Click **How to set up X (Twitter)** to open the setup guide. It shows the callback URI, labeled **Redirect URI to register**, with a **Copy** button.
+
+</Steps>
+
+## Step 2: Set up the X app
+
+These steps match the setup guide in RevivePress.
+
+<Aside type="caution" title="X's screens change often">
+The X developer console changes often. If a menu looks different, look for the closest match, or see X's documentation: [OAuth 1.0a user access tokens](https://docs.x.com/fundamentals/authentication/oauth-1-0a/obtaining-user-access-tokens).
+</Aside>
+
+<Steps>
+
+1. Sign in to the X developer console at console.x.com and open the app you want to use.
+
+2. In the app's user authentication settings, set **App permissions** to **Read and write**.
+
+3. Add this callback URI exactly as shown, with no slash at the end:
+
+   ```text
+   https://api.wprevivepress.com/auth/twitter
+   ```
+
+   Use your site address as the **Website URL**.
+
+4. In **Keys and tokens**, copy the **API Key** and the **API Key Secret** (the "consumer keys").
+
+</Steps>
+
+## Step 3: Connect your account in RevivePress
+
+<Steps>
+
+1. Back in RevivePress, in the X (Twitter) tab, click **Connect Account** under **Connected accounts**.
+
+2. Paste the **API Key** into **App key** and the **API Key Secret** into **App secret**. Click **Confirm**.
+
+3. A window opens on X. Authorize the app with the account you want to post from.
+
+4. When the window closes, the settings page reloads and the account is listed.
+
+</Steps>
+
+Next, select the account in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+A post on the X account that authorized the app, with your template text and the post link. With **Attach featured image** set to **Yes — Attach Thumbnail Image**, the image is uploaded with the post.
+
+- **Text limit:** 280 characters, counted the way X counts them. Links count as 23. Emoji and Chinese, Japanese or Korean characters count as 2. When the text is too long, RevivePress shortens only the `%post_content%` part, so the title, link and hashtags stay in place.
+- **Image:** up to 5 MB, read from your media library on your server. Images moved to an outside storage service (a CDN or object store) cannot be uploaded. When the image is skipped or refused, the post is shared as text and the Event Logs say why.
+
+## X settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Attach featured image** | **Yes — Attach Thumbnail Image** uploads the image with the post. **No — Tweet Text & Link Only** posts text and the link. | Yes |
+| **Content source** | Which post text replaces `%post_content%`: **Post Content** or **Post Excerpt**. | Post Content |
+| **Tweet template** | The text of the post. Tags: `%post_title%`, `%post_url%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
+| **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
+| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Target post types** | Post types eligible for X auto-sharing. | Post |
+| **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
+| **X campaign parameters** | Tracking labels added to links in posts. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+When access is revoked or the keys are regenerated, the next share fails with "401 Unauthorized" and the account is marked for reconnection.
+
+If you change the app permissions after connecting, reconnect the account. Existing access keeps its old (read-only) permission.
+
+To reconnect, click **Connect Account** again and authorize the same account. You can leave **App secret** empty to keep the stored secret.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| "Callback URL not approved" | The callback URI is not registered on the app exactly as shown. |
+| 401 Unauthorized | The keys were regenerated or the app access was revoked. Reconnect the account. |
+| 403 "not permitted" or "oauth1-permissions" | The app is set to Read only. Switch it to **Read and write**, then reconnect. |
+| 403 duplicate content | X refuses a post identical to a recent one. Add `%unique_id%` to the template or vary it. |
+| 402, 429 or "client-not-enrolled" | No credits left, the rate limit was hit, or the app is not attached to a project with API access. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

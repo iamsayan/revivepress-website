@@ -1,0 +1,149 @@
+---
+title: Create a rule
+description: Start a new republish rule from scratch, from a template or from a description, then use the two-pane rule builder to review and save it.
+sidebar:
+  order: 2
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Aside type="tip" title="In short">
+Click **Add Rule**, pick how you want to start (a blank rule, a ready-made template, or a sentence that AI turns into a rule), check the settings, and click **Create Rule**. Nothing runs until the rule is saved and turned on.
+</Aside>
+
+You create [rules](/docs/getting-started/glossary/#rule) on the **Republish Rules** screen. A short start screen lets you begin from a blank rule, a ready-made template or a description in your own words. Every path ends in the same rule builder. There you check each setting before anything is saved.
+
+<Aside type="note" title="Free edition">
+The free edition includes one rule. Once you have it, **Add Rule** opens an upsell screen instead of the start screen. See [Free edition: one rule](/docs/rules/overview/#free-edition-one-rule).
+</Aside>
+
+## The start screen
+
+Open **RevivePress → Dashboard** and click **Add Rule**. The **New Rule** screen asks "How would you like to start? You can review and change everything before it is saved."
+
+<Screenshot src="/screenshots/rule-add.png" caption="Add Rule → New Rule: the Build with AI and Start from scratch cards, then the four templates under Or start from a template" />
+
+It offers three ways to start:
+
+| Path | What it does |
+| --- | --- |
+| **Build with AI** (marked **Fastest**) | Describe the rule in your own words and RevivePress drafts it for you. |
+| **Start from scratch** | Opens the full builder with default values ("Open the builder"). |
+| **Or start from a template** | Opens the builder pre-filled with one of the templates below. |
+
+### Build with AI
+
+Type a description such as "Every Monday at 9am, republish 3 posts older than 6 months". Then click **Generate rule**. RevivePress shows a summary card with **What it will do** and **Next runs**. The draft is marked **Draft · not saved**. From there you can:
+
+- Ask for a change in the box below the summary and click **Update**.
+- Click **Edit details** to open the draft in the builder. Settings that came from your description are highlighted, and a notice says "Drafted with AI. The highlighted settings came from your description; review them, then save."
+- Click **Create rule** to save the rule straight away. A rule created this way is **enabled**.
+- Click **Start over** to discard the draft.
+
+Build with AI needs WordPress 7.0 or later, which adds a built-in AI client. It also needs a connected AI [provider](/docs/getting-started/glossary/#ai-provider) (the AI company you use, such as Anthropic, Google or OpenAI). Without them the path is shown greyed out with "Needs WordPress 7.0 or later, which adds the built-in AI client." or "Connect an AI provider (Anthropic, Google, OpenAI…) to use this." with a **Connect a provider** link.
+
+For the full flow, see [Build a rule with AI](/docs/ai/build-rule-with-ai/).
+
+### Templates
+
+A template is a ready-made rule that opens in the builder for you to check. The builder shows "Started from the “*Template name*” template. Adjust anything you like, then save. Nothing runs until the rule is saved and enabled." Every template:
+
+- picks from **Posts**,
+- uses a **Recurring** schedule that repeats every day, starting today,
+- uses the template title as the rule name.
+
+| Template | Description on the card | What it sets |
+| --- | --- | --- |
+| **Daily evergreen boost** | Every morning, bring back your oldest post that is at least 6 months old. | Every day at 09:00. Pick order **Oldest first**. Minimum age 6 months. 1 post per run. |
+| **Monday throwback** | Every Monday, republish random posts from more than a year ago. | Mondays at 10:00. Pick order **Random**. Minimum age 1 year. 3 posts per run. |
+| **Weekend revival** | On Saturdays and Sundays, revive a random post older than 3 months. | Saturdays and Sundays at 08:00. Pick order **Random**. Minimum age 3 months. 1 post per run. |
+| **Popular posts, twice a week** | Tuesdays and Fridays, resurface your most discussed older posts. | Tuesdays and Fridays at 11:00. Pick order **Most commented**. Minimum age 3 months. 1 post per run. |
+
+<Aside type="note">
+Templates go through the same checks as any other rule. On the free edition, **Posts per run** is always 1, so the **Monday throwback** template picks one post per run instead of three.
+</Aside>
+
+## The rule builder
+
+The builder has two columns. The left column holds the settings cards. The right column holds the **Rule summary** and the save button. On narrow screens (below 1100 px wide), the right column moves under the cards.
+
+<Screenshot src="/screenshots/rule-builder.png" caption="The rule builder for Global Republish: the Schedule card on the left; the Rule summary with the next five runs, Save Rule, Duplicate and Export on the right" />
+
+### Top of the screen
+
+- **Back** arrow and **All Rules** button: return to the rule list.
+- Title: the rule name, or **New Rule** for an unsaved rule.
+- **Enabled** / **Disabled** switch: whether the rule runs. The switch is saved with the rule.
+- **Add Rule**: starts another rule (shows a lock at the free-edition limit).
+
+### Settings cards
+
+| Card | What it covers | Details |
+| --- | --- | --- |
+| **Schedule** | The rule name and when the rule fires. Times use the site time zone. | [Schedule](/docs/rules/schedule/) |
+| **Post selection** | Which posts are eligible each time the rule fires, and how many it picks. Also holds the **WooCommerce** and **Search Console targeting** groups. | [Post selection](/docs/rules/post-selection/) |
+| **Republish action** | What happens to each post the rule picks. | [Republish actions](/docs/rules/republish-actions/) |
+| **AI refresh & selection** (Premium) | Freshen each republished post and pick only evergreen posts with your AI provider. | [AI options](/docs/rules/ai-options/) |
+| **Social sharing** (Premium) | Which connected accounts share the posts this rule republishes. | [Social options](/docs/rules/social-options/) |
+
+Some options appear only when another option needs them. For example, **Monthly pattern** shows only when the schedule repeats every few months. Hidden options are not saved with the rule.
+
+### Rule name
+
+The first field in the **Schedule** card. It is required and is "Shown in the rules list, the calendar and the activity log." Names can be up to 190 characters.
+
+### Rule summary
+
+The **Rule summary** card at the top of the right column describes the whole rule in one line per card, and updates as you edit ("Updated as you edit. Click a line to go to it."):
+
+| Line | Shows | Card it opens |
+| --- | --- | --- |
+| **Schedule** | The schedule summary, such as "Every day". | Schedule |
+| **Posts** | The selected post types and "*N* per run", or **No post types**. | Post selection |
+| **Action** | The selected action and post position. | Republish action |
+| **AI** | The AI options that are on, **Evergreen picks** when evergreen selection is on, or **Off**. | AI refresh & selection |
+| **Social** | "1 account", "*N* accounts", or **No accounts**. | Social sharing |
+
+Click a line to jump to its card. The line of the card you are looking at is highlighted as you scroll.
+
+Under the lines, **Upcoming runs** lists the next five runs and any problems with the schedule. See [Preview and testing](/docs/rules/preview-and-testing/).
+
+## Save the rule
+
+The rule builder has its own save button in the right column, below the **Rule summary**: **Create Rule** for a new rule, **Save Rule** for an existing one. Saving does not leave the page.
+
+<Steps>
+
+1. Fill in the **Rule name** and at least one **Post types** chip.
+2. Set the schedule and check the **Rule summary** for warnings.
+3. Click **Create Rule** (or **Save Rule**).
+
+</Steps>
+
+After a save, a toast confirms "Rule created and scheduled." or "Rule saved and scheduled." A new rule then switches to edit mode: the address changes to the rule's own URL, and **Duplicate** and Delete buttons appear under the save button (**Export** appears the next time you open the rule).
+
+The save button stays disabled while:
+
+- The schedule preview or the form reports a problem (see the list of [warnings](/docs/rules/preview-and-testing/#warnings)). The most common ones are "Give this rule a name before saving." and "Select at least one post type — otherwise no posts can be picked."
+- Nothing has changed on an existing rule. Hovering the button then says "Change a setting to enable saving."
+
+Saving plans the rule's schedule again, counting from the moment you save. A rule that is turned off is saved without a schedule.
+
+<Aside type="tip">
+A rule opened from a template or an AI draft has never been saved, so its button is enabled as soon as the form is valid.
+</Aside>
+
+## Duplicate, export and delete
+
+When you edit an existing rule, the buttons under the save button let you:
+
+- **Duplicate**: create a disabled copy named "*Rule name* (copy)" and open it. On the free edition at its limit, this opens the upsell screen.
+- **Export**: download the rule as a JSON file. See [Import and export](/docs/rules/import-export/).
+- Delete (trash icon): delete the rule after confirming "Delete this rule? Its schedule is removed with it."
+
+## Related
+
+- [Rules overview](/docs/rules/overview/)
+- [Quick start](/docs/getting-started/quick-start/)
+- [Build a rule with AI](/docs/ai/build-rule-with-ai/)

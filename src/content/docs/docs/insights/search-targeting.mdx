@@ -1,0 +1,118 @@
+---
+title: Search Console targeting
+description: Let a rule pick posts that are losing Google clicks or ranking just off page one.
+sidebar:
+  order: 5
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Instead of picking posts by age alone, a rule can pick the posts that need help in Google: posts that are getting fewer clicks than before, or posts that rank just below the first page of results. Republishing them can help win back visitors.
+</Aside>
+
+A rule can target two kinds of posts:
+
+- **Declining clicks**: posts that are **losing clicks** from Google, so you can win them back.
+- **Striking distance**: posts ranking just off page one, where a refresh can push them up.
+
+A **click** is a visit from a Google search result. A post's **position** is where it usually ranks in Google (1 is the top). **Impressions** count how often it was shown in results.
+
+## What you need first
+
+- RevivePress Premium.
+- [Google Search Console](/docs/insights/search-console/) connected, with a property chosen and the first sync done. This feature uses that data.
+
+## Set it up in a rule
+
+<Steps>
+
+1. Connect Search Console under **RevivePress → Search & SEO** and wait for the first sync.
+2. Open a rule in the rule builder (see [Create a rule](/docs/rules/create-a-rule/)).
+3. In the **Post selection** card, find the **Search Console targeting** group.
+4. Choose a mode in **Target posts by** and adjust its options.
+5. Save the rule.
+
+</Steps>
+
+The **Search Console** row at the top of the group shows a **Connected** or **Not connected** pill. While Search Console is not connected (or no property is chosen), the controls are disabled and a **Connect Search Console** button links to the connection screen. Any saved targeting stays in the rule and takes effect once data is available.
+
+## Modes
+
+### Declining clicks
+
+Picks posts whose Google clicks in the last 28 days fell compared with the 28 days before. Posts with the biggest click loss come first.
+
+For example, with **Minimum click drop** at 30 %, a post that went from 100 clicks to 60 clicks (a 40 % drop) is picked, but one that went from 100 to 80 (a 20 % drop) is not.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Minimum click drop** | Only posts whose clicks fell by at least this percentage are picked (1–100). | 30 % |
+
+A post also needs at least 5 clicks in the previous 28 days. This filters out noise such as a post going from 1 click to 0.
+
+### Striking distance
+
+Picks posts whose average position over the last 28 days is within a range and that had enough impressions. Posts with the most impressions come first.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Average position** | The best and worst average position (1–100). 8 to 20 is the end of page one and page two. If you enter them the wrong way round, they are swapped. | 8 to 20 |
+| **Minimum impressions** | Impressions a post needs in the last 28 days, so rarely shown posts are left out (0–1,000,000). | 50 |
+
+### Off
+
+The rule ignores Search Console data. This is the default.
+
+## How it combines with the rest of the rule
+
+- The 28-day windows end on the latest synced day, not today, because Google's final data lags 2–3 days.
+- The rule's other filters still apply: post types, statuses, taxonomies, age limits, excluded posts and so on. Search Console only narrows the posts further.
+- When targeting is on, the Search Console order replaces the rule's own order (oldest first, random and so on).
+- At most 2,000 matching posts are considered per run.
+- Posts the rule already excludes are removed from the Search Console list as well.
+
+## Skip top-ranking posts
+
+Turn on **Skip top-ranking posts** to keep pages that already rank well out of the rule, so their date and content are never touched. A post is skipped when its average position over the last 28 days is at or better than **Top-ranking means** (1 to 20, default 3) and it had at least 10 impressions. This works in every mode, including **Off**, so you can use it on its own. When Search Console data is unavailable, nothing is skipped.
+
+## When data is missing
+
+Search Console data counts as unavailable when Search Console is disconnected, no property is chosen, or the latest synced data is more than 60 days old. The **When data is missing** option decides what the rule does then:
+
+| Choice | What happens |
+| --- | --- |
+| **Use normal ordering** (default) | The rule picks posts as if targeting were off. |
+| **Pick nothing** | The rule picks no posts until the data is back. |
+
+Either way, a real run (not a preview) adds a **Search Console** event to [Event Logs](/docs/tools/event-logs/) explaining that targeting was skipped or that no posts were picked.
+
+If data is available but no post matches (for example, no post lost 30 % of its clicks), the run picks nothing. Lower the thresholds or check the [live preview](/docs/rules/preview-and-testing/) to see which posts qualify.
+
+<Aside type="tip" title="Good combinations">
+Striking distance works well with [AI refresh](/docs/ai/ai-refresh/) turned on in the same rule, so the content improves as it is republished. Declining clicks works well with a low **Posts per run** so a handful of posts are refreshed each time.
+</Aside>
+
+## Free edition
+
+In the free edition the group is shown locked. Search Console targeting values are reset to **Off** when a rule is saved or imported.
+
+## Technical details
+
+In exported rules (see [Import and export](/docs/rules/import-export/)) and in the [abilities](/docs/ai/abilities/), these options are stored under the `search` key:
+
+| Key | Values | Default |
+| --- | --- | --- |
+| `mode` | `off`, `declining`, `striking` | `off` |
+| `drop` | 1–100 (percent) | `30` |
+| `min_position` | 1–100 | `8` |
+| `max_position` | 1–100 | `20` |
+| `min_impressions` | 0–1000000 | `50` |
+| `fallback` | `true` (use normal ordering) or `false` (pick nothing) | `true` |
+
+Developers can change the 2,000-post limit and the 5-click minimum with the `revivepress/seo/candidate_limit` and `revivepress/seo/declining_min_clicks` filters. See [Hooks](/docs/developers/hooks/#search--seo).

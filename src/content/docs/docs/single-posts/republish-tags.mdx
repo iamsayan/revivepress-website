@@ -1,0 +1,77 @@
+---
+title: Republish Tags
+description: Group posts with private Republish Tags, then use those tags in a rule's Taxonomies & terms filter to control which posts the rule picks.
+sidebar:
+  order: 4
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Republish Tags are private labels you put on posts, such as "Evergreen" or "Do not revive". Visitors never see them. You then tell a rule to republish only the posts with a label, or to skip them.
+</Aside>
+
+Republish Tags are a private tagging system for RevivePress. You tag posts with your own labels, such as "Evergreen" or "Seasonal". Then you tell a rule to include or exclude posts with those tags. Your public categories and tags stay untouched.
+
+Republish Tags are hidden from visitors. They have no archive pages, no URLs and no tag cloud, and they do not appear in navigation menus.
+
+## How it works
+
+- Republish Tags work like WordPress categories and tags (a *taxonomy*, or way of grouping posts). They are available on every public post type, such as posts and pages.
+- Tags are flat (no parent and child tags).
+- You assign them in the post editor, like categories.
+- A rule's **Taxonomies & terms** filter lists them in their own group, so you can include or exclude tagged posts.
+
+## Manage your tags
+
+Go to **RevivePress → Republish Tags**. By default, only administrators see this menu item. (Technically, it needs the RevivePress manage capability, `manage_options` by default.)
+
+The screen works like the WordPress **Posts → Tags** screen, with a RevivePress header:
+
+- **Add New Republish Tag** on the left creates a tag. Enter a name. A slug (the short web-friendly version of the name) and a description are optional.
+- The list on the right shows your tags and how many posts use each. Move your mouse over a tag to edit or delete it.
+- The search box at the top (it says **Tag name…**) finds tags by name. While a search is active, a **Results for "…"** label appears next to the title. Click its close icon to clear the search.
+- **All Rules** takes you to the rule list.
+
+<Screenshot src="/screenshots/republish-tags.png" caption="RevivePress → Republish Tags: the Add New Republish Tag form on the left, two tags in the list on the right, and the Tag name… search box and All Rules button at the top" />
+
+## Tag your posts
+
+<Steps>
+
+1. Open a post in the editor.
+2. Find the **Republish Tags** box. In the classic editor it is a checklist in the sidebar. In the block editor it is a panel in the post settings sidebar.
+3. Select the tags for this post.
+4. Save or update the post.
+
+</Steps>
+
+On the Posts screen, a **Republish Tags** column shows each post's tags.
+
+## Use tags in a rule
+
+<Steps>
+
+1. Open a rule in the rule builder. See [Create a rule](/docs/rules/create-a-rule/).
+2. In the **Post selection** card, find **Taxonomies & terms**.
+3. Choose **Include** to pick only posts with the selected terms, or **Exclude** to skip them.
+4. In the list, open the **Republish Tags** group and select your tags. The group name also lists the post types the tags cover.
+5. Save the rule.
+
+</Steps>
+
+Leave **Taxonomies & terms** empty to ignore terms. The list shows tags even when no post uses them yet. See [Post selection](/docs/rules/post-selection/) for how this filter combines with the others.
+
+<Aside type="tip" title="Example">
+Create a tag "Do not revive", add it to posts that should never republish, and set **Taxonomies & terms** to **Exclude** with that tag in each rule. To stop one post from republishing everywhere, you can also set its metabox mode to **Off**. See [Post metabox](/docs/single-posts/post-metabox/#schedule-modes).
+</Aside>
+
+## Removing tags
+
+Deleting a tag removes it from all posts. If a rule still uses that tag, the rule keeps the stored selection until you change and save it.
