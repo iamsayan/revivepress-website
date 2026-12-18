@@ -18,6 +18,7 @@ The Settings screen holds the site-wide options of RevivePress:
 - editor tools,
 - email alerts,
 - social networks,
+- the newsletter digest,
 - logging and maintenance tools.
 
 Republish schedules and post filters are not here. They live in [rules](/docs/rules/overview/) and in the [post metabox](/docs/single-posts/post-metabox/) (the RevivePress box in the post editor).
@@ -45,9 +46,9 @@ Some rows appear only when the option they depend on is on. For example, the ban
 | --- | --- | --- |
 | [Display & Ordering](/docs/settings/display-and-ordering/) | The "Originally posted on" banner and the archive sort order | Free, some options Premium |
 | [Editor & Actions](/docs/settings/editor-and-actions/) | The post editor metabox and one-click actions | Premium |
-| [Notifications](/docs/settings/notifications/) | Email alerts after a republish | Premium |
 | [Social Sharing](/docs/settings/social-sharing/) | Link tracking, networks, image cards, re-share queue | Premium |
-| [System & Diagnostics](/docs/settings/system-and-diagnostics/) | Event logging, translation sync, uninstall data | Free, some options Premium |
+| [Emails & Reports](/docs/settings/emails-and-reports/) | Republish alerts, the weekly report, the monthly client report and the "From the archive" newsletter digest | Premium |
+| [System & Diagnostics](/docs/settings/system-and-diagnostics/) | Event logging, view counting (Data & tracking), translation sync, uninstall data | Free, some options Premium |
 | [Tools & Database](/docs/settings/tools-and-database/) | Maintenance actions: repair tables, rebuild schedules, reset | Free |
 
 ### Premium options in the free edition
@@ -78,7 +79,7 @@ The Settings screen has no Save button on each card. Instead, a bar slides in at
 If a save fails, the bar stays visible and an error message explains why, so you can try again. If you try to leave the screen with unsaved changes, your browser asks you to confirm first.
 
 <Aside type="note" title="Buttons that act right away">
-Some buttons are not part of the save bar and act as soon as you select them: **Connect Account** on the Social Sharing tab, **Run Now** in the re-share queue, and every button on the Tools & Database tab. The queue's **Run Now** uses the saved settings, so save first.
+Some buttons are not part of the save bar and act as soon as you select them: **Connect Account** on the Social Sharing tab, **Run Now** in the re-share queue, **Send the report now**, **Preview / Download PDF**, **Send now**, **Preview** and **Create a draft now** on the Emails & Reports tab, and every button on the Tools & Database tab. The queue's **Run Now** uses the saved settings, so save first.
 </Aside>
 
 ### How switches save
@@ -97,4 +98,4 @@ For example, if you turn off **Enable email notifications**, your recipients and
 ## Technical details
 
 - Access needs the plugin's manage capability. By default that is `manage_options`.
-- You can link straight to a tab by adding its name to the address as a hash, for example `admin.php?page=revivepress-settings#social`. The tab names are `display`, `editor`, `notifications`, `social`, `system` and `tools`. When you switch tabs, the address bar updates the same way, so reloading the page keeps you on the same tab.
+- You can link straight to a tab by adding its name to the address as a hash, for example `admin.php?page=revivepress-settings#social`. The tab names are `display`, `editor`, `social`, `emails`, `system` and `tools`. The old names `notifications` and `newsletter` (from before 2.1.1) still work and open `emails`. When you switch tabs, the address bar updates the same way, so reloading the page keeps you on the same tab.

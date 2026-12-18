@@ -80,7 +80,7 @@ RevivePress keeps the URL, content and comments of the post, so links to it keep
 
 - **Random delay (Jitter)** spreads republish times so updates do not all land at the same minute.
 - With Premium, [IndexNow](/docs/getting-started/glossary/#indexnow) tells Bing, Yandex and other engines about the republished address. RevivePress also adds `lastmod` (last changed) dates to the WordPress [sitemaps](/docs/getting-started/glossary/#sitemap). See [IndexNow](/docs/insights/indexnow/).
-- With Premium, **Search Console targeting** picks posts whose search clicks are falling or that rank just off page one. See [Search targeting](/docs/insights/search-targeting/).
+- With Premium, **Search Console targeting** picks posts whose search clicks are falling, that rank just off page one, or whose busy season is about to start. See [Search targeting](/docs/insights/search-targeting/).
 - With Premium, the [Results](/docs/insights/results/) dashboard shows the traffic before and after each republish, so you can check the effect on your own site.
 
 Republish content that is still accurate and useful. With Premium, AI refresh and AI Content Refresh Pro can update outdated facts, titles and meta descriptions as part of the republish. See [AI refresh](/docs/ai/ai-refresh/).
@@ -123,11 +123,14 @@ Yes. After a republish, the free edition flushes the object cache and the full p
 
 ### Does RevivePress work with WPML and Polylang?
 
-Yes, with Premium. Turn on **Synchronize translated posts (WPML / Polylang)** in **Settings → System & Diagnostics** (the option appears when WPML or Polylang is active). Then:
+Yes. Turn on **Republish translations together (WPML / Polylang)** in **Settings → System & Diagnostics** (the option appears when WPML or Polylang is active). Then:
 
-- when a rule picks a post, its translations are republished together with it;
-- per-post schedule settings saved in the editor are written to every translation;
-- with Polylang, the RevivePress settings of a post are copied to new translations (except the original publish date and the Rewrite & Republish links).
+- when RevivePress republishes a post, its published translations get the same new date in the same run;
+- rules pick only one post of each translation group, so no language is republished twice;
+- undoing the republish puts the translations back too;
+- with Premium, the rule's AI refresh updates each translation in its own language;
+- with Premium, per-post schedule settings saved in the editor are written to every translation;
+- with Premium and Polylang, the RevivePress settings of a post are copied to new translations (except the original publish date and the Rewrite & Republish links).
 
 See [System and diagnostics](/docs/settings/system-and-diagnostics/).
 

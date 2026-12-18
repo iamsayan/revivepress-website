@@ -77,12 +77,12 @@ Common causes of an expired token: you changed your password on the network, rem
 
 | Message or symptom | Cause and fix |
 | --- | --- |
-| "… needs an image: set a featured image on this post." / "Post Thumbnail missing!" | Pinterest and Instagram need an image. Set a featured image, or set **Share image** to **Featured image, card when missing**. See [Image cards](/docs/social/image-cards/). |
+| "… needs an image: set a featured image on this post." / "Post Thumbnail missing!" | Pinterest and Instagram need an image. Set a featured image, or set **Image** to **Featured image, or a generated card if there is none**. See [Image cards](/docs/social/image-cards/). |
 | "… downloads the image from your site, but … is not reachable from the internet (a local, development or private address)." / "Localhost not allowed!" | Networks such as Pinterest, Instagram, Threads, Tumblr and Discord download the image from your site. They cannot reach a site that runs only on your computer or on a private test server. Share from the live site, or serve your media from a public CDN (a service that hosts your images on the internet). |
 | "… accepts … images only, but the featured image is …" | The network does not accept that file type (Instagram needs JPEG). Use a different featured image, or a generated card. |
 | Instagram skips the post | The featured image must be a JPEG between portrait 4:5 and landscape 1.91:1, and your site must be publicly reachable. |
 | "the image card could not be generated: …" | See [Troubleshooting cards](/docs/social/image-cards/#troubleshooting-cards). |
-| Facebook shows an old or wrong image | Facebook reads `og:image` from the page. Turn on **Facebook Open Graph tags**, or fix the tags your SEO plugin outputs. |
+| Facebook shows an old or wrong image | Facebook reads `og:image` from the page. Turn on **Open Graph tags** in **RevivePress → Search & SEO**, or fix the tags your SEO plugin outputs. |
 
 RevivePress looks at your site address to decide whether it is reachable. Addresses without a dot (`localhost`), test endings such as `.test`, `.local` or `.localhost`, and private IP addresses count as not reachable.
 
@@ -108,7 +108,7 @@ See [AI captions](/docs/social/ai-captions/) and [AI overview](/docs/ai/overview
 
 Networks limit how often an app or account may post. This is called a rate limit.
 
-- **Mastodon, Bluesky, Telegram and Discord**: "… rate limit reached. The share will be retried automatically in N seconds." means RevivePress retries once on its own. "… rate limit reached (retry after N seconds). The post was not shared." means the wait was longer than an hour, or the retry was limited again.
+- **Mastodon, Bluesky, Telegram, Discord and Google Business Profile**: "… rate limit reached. The share will be retried automatically in N seconds." means RevivePress retries once on its own. "… rate limit reached (retry after N seconds). The post was not shared." means the wait was longer than an hour, or the retry was limited again.
 - **Facebook**: errors marked "(rate limited — the next run will try again)" are not retried for this republish.
 - **Threads and Instagram**: "… publishing limit reached (N of M posts in the last 24 hours)." Meta limits posts per 24 hours. The post can be shared again once the limit resets.
 - **LinkedIn and Tumblr**: a 429 or "Limit Exceeded" answer means the daily posting limit was reached. The next share tries again.

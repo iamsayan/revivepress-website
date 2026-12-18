@@ -31,7 +31,7 @@ Each time the rule fires is called a [run](/docs/getting-started/glossary/#run).
 
 1. Checks that the rule is still turned on and that its daily limit is not reached.
 2. Finds the posts that match the rule, in the rule's pick order, up to the number of posts per run.
-3. Lines up each picked post for republishing. If you set a [random delay (jitter)](/docs/rules/republish-actions/#random-delay-jitter), each post gets its own time inside that delay.
+3. Lines up each picked post for republishing. If you set a [random delay (jitter)](/docs/rules/schedule/#random-delay-jitter), each post gets its own time inside that delay.
 4. Records the run. For a repeating schedule, it also sets up the next run.
 
 </Steps>

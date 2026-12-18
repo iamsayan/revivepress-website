@@ -77,17 +77,16 @@ Next, select the account in your rules under **Social sharing → Accounts used 
 A post with your template text, with the link and hashtags made clickable. Below it is a link card showing the title, a summary and the featured image as a small picture (thumbnail).
 
 - **Text limit:** 300 characters. Longer text is trimmed at a word boundary. Only the `%post_content%` part is shortened, so the link and hashtags stay in place.
-- **Thumbnail:** the featured image, up to 1 MB. Turn it off with **Link card image** for a text-only card.
+- **Thumbnail:** the picture the **Image** option chooses, up to 1 MB. Choose **No image: link card without a picture** for a card without one.
 
 ## Bluesky settings
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Link card image** | **Yes — Featured Image Thumbnail** uses the featured image (up to 1 MB) as the card thumbnail. **No — Text-only Link Card** leaves it out. | Yes |
+| **Image** | Thumbnail of the link card (up to 1 MB): **No image: link card without a picture**, **Featured image**, **Featured image, or a generated card if there is none**, or **Always a generated card**. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
 | **Post template** | The text of the post. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Target post types** | Post types eligible for Bluesky sharing. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **Bluesky campaign parameters** | Tracking labels added to Bluesky links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
@@ -108,6 +107,6 @@ When Bluesky rate-limits a share (asks RevivePress to slow down) and asks to wai
 | --- | --- |
 | "Invalid identifier or password" | Check the handle spelling, or create a new App Password. |
 | "A sign-in code is required" | The main password was used. Use an App Password instead. |
-| The card has no image | No size of the featured image is under 1 MB, or **Link card image** is off. RevivePress uses a smaller image size when one fits. |
+| The card has no image | No size of the featured image is under 1 MB, or **Image** is set to **No image: link card without a picture**. RevivePress uses a smaller image size when one fits. |
 
 For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

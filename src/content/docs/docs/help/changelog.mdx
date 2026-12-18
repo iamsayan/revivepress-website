@@ -15,7 +15,7 @@ What changed in each RevivePress release. The 2.x releases are listed in detail;
 
 ## 2.1.1
 
-Adds a Content Health screen, a way to undo a republish, and AI usage tracking.
+Adds Content Health, a way to undo a republish, a "From the archive" block, WP-CLI commands and translation sync to the free version. Premium adds Google Business Profile, title A/B tests, seasonal and losing-traffic targeting, the best time to republish, a newsletter digest, client reports and fresh featured images.
 
 ### New in the free version
 
@@ -24,10 +24,23 @@ Adds a Content Health screen, a way to undo a republish, and AI usage tracking.
 - **Overlap** tab in Content Health: finds posts with the same focus keyphrase or near-identical titles.
 - Content health in the post editor: the Status panel shows whether the post is Fresh, Aging, Stale or Very stale.
 - **Skip unchanged posts** rule option: republish a post again only after it was edited. See [Post selection](/docs/rules/post-selection/#more-filters).
-- **Usage & Costs** in RevivePress → AI: tokens and estimated cost by feature and model, plus a monthly token limit. See [Usage & Costs](/docs/ai/provider-and-model/#usage--costs).
+- **"From the archive" block** and the `[revivepress_archive]` shortcode: list recently republished posts anywhere on your site. See ["From the archive" block](/docs/tools/archive-block/).
+- **WP-CLI commands** (`wp revivepress`): list, preview, run, enable, disable, export and import rules, list schedules, check content health, undo a republish and repair schedules. See [WP-CLI](/docs/developers/wp-cli/).
+- **Translation sync** for WPML and Polylang: when a post is republished, its translations are re-dated with it, and undo undoes them too. See [Republish translations together](/docs/settings/system-and-diagnostics/#republish-translations-together-wpml--polylang).
+- **Usage & Costs** in RevivePress → AI Tools: tokens, images and estimated cost by feature and model, with the monthly token limit and the hourly request limit in one place. See [Usage & Costs](/docs/ai/provider-and-model/#usage--costs).
+- Filters to add tabs, columns and notices to Content Health. See [Hooks](/docs/developers/hooks/).
 
 ### New in Premium
 
+- **Google Business Profile**, the 12th social network: republished posts are shared as updates with a **Learn more** button. See [Google Business Profile](/docs/social-networks/google-business-profile/).
+- **Title A/B test**: after an AI refresh, the old and new titles take turns for 14, 21 or 28 days, and the one with the better click-through rate in Search Console (or more views a day without it) is kept. See [Test the new title](/docs/ai/ai-refresh/#test-the-new-title).
+- **Fresh featured image** on AI refresh: generate a new image with your AI provider, or pick the best match from the media library. Undo puts the old image back. See [Fresh featured image](/docs/ai/ai-refresh/#fresh-featured-image).
+- **Seasonal peak** targeting: picks posts shortly before the season in which they get most of their clicks. See [Seasonal peak](/docs/insights/search-targeting/#seasonal-peak).
+- **Best time to republish**: the rule builder and Results show the days and hours your readers arrive, once there is enough data. See [Best time to republish](/docs/rules/schedule/#best-time-to-republish-premium).
+- **Low traffic** and **Losing traffic** tabs in Content Health. Low traffic suggests whether to update, merge, noindex or remove each old post with few views. See [Low traffic](/docs/tools/content-health/#low-traffic-premium).
+- **Newsletter digest** (Settings → Emails & Reports): a weekly or monthly digest of republished posts through Mailchimp, Kit, Brevo or email, as a draft or sent automatically. See [Newsletter digest](/docs/tools/newsletter-digest/).
+- **Monthly client report**: a branded report of republishes, traffic and shares by email, with a print page you can save as PDF. See [Client reports](/docs/insights/client-reports/).
+- `wp revivepress republish` for single posts, and a per-language AI refresh for synced translations.
 - Undoing a republish also undoes the AI refresh made with it.
 - **Republish** on the stale posts of Content Health.
 - Undone republishes appear in the [Event Logs](/docs/tools/event-logs/) as **Republish Undone**.
@@ -35,6 +48,23 @@ Adds a Content Health screen, a way to undo a republish, and AI usage tracking.
 - **Check facts on the web**: outdated facts are checked against current sources, with the source shown.
 - **Skip top-ranking posts**: Search Console targeting can keep posts that rank near the top out of a rule.
 - The weekly email has a **Content health** section.
+
+### Changed
+
+- **Declining clicks** targeting is now **Losing traffic**. It compares the last 28 days with the same weeks a year ago, falls back to impressions, and skips posts with too few clicks to judge. The first Search Console sync now fetches 16 months of history. See [Losing traffic](/docs/insights/search-targeting/#losing-traffic).
+- The **RevivePress → AI** menu is now **RevivePress → AI Tools**.
+- The AI request limit moved from the AI Provider tab to **Usage & Costs**, next to the monthly token limit.
+- **Republish translations together** now re-dates the translations of a republished post instead of republishing each translation separately.
+- **Run now** refuses to start while the same rule is already running, so a rule can no longer run twice at once.
+- All email settings are now on one Settings tab, **Emails & Reports**: republish alerts (the old **Notifications** tab), the weekly report and the monthly client report (moved from **Results**) and the newsletter digest (the old **Newsletter** tab). Every recipient field uses the same address chips. Your saved settings are kept. See [Emails & Reports](/docs/settings/emails-and-reports/).
+- View counting (**Count views**, **Keep data for**) moved from **Results** to the **Data & tracking** card in **Settings → System & Diagnostics**. Results, Content Health and the best-times box link to it. See [Data & tracking](/docs/settings/system-and-diagnostics/#data--tracking-premium).
+- **Open Graph tags** moved from the Facebook panel of **Settings → Social** to the **IndexNow, sitemaps & sharing tags** card in **Search & SEO**, which also says when an SEO plugin already adds them. Your saved choice is kept. See [Open Graph tags](/docs/insights/indexnow/#open-graph-tags).
+- Each social network has one **Image** option (no image, featured image, featured image or a generated card, or always a card) instead of **Share image** plus a switch such as **Attach featured image**, **Link card image** or **Send as photo**. Every site keeps sharing the same images. See [The Image option](/docs/settings/social-sharing/#the-image-option).
+- An empty **Allowed user roles** list in **Settings → Editor & Actions** now means everyone who can publish posts, like the AI box, where it means everyone who can edit the post. Lists that were empty were saved as **Administrator**, so nobody gains or loses access. See [What an empty role list means](/docs/settings/editor-and-actions/#what-an-empty-role-list-means).
+
+### Fixed
+
+- "Refresh suggestions" and its confirmation ran together in the LinkBoost panel of the Content Calendar.
 
 ## 2.1.0
 

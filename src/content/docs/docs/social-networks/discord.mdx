@@ -69,7 +69,7 @@ Each webhook posts to one channel. Repeat with another webhook to post to more c
 
 ## What gets posted
 
-A message in the channel with your template text. With **Rich embed** on, an embed under the message shows the title, a summary and the featured image.
+A message in the channel with your template text. With **Rich embed** on, an embed under the message shows the title, a summary and the picture the **Image** option chooses.
 
 - **Text limit:** 2,000 characters for the message text. When it is too long, RevivePress shortens only the `%post_content%` part.
 - **Mentions:** mentions such as `@everyone` in the text never notify anyone.
@@ -79,11 +79,11 @@ A message in the channel with your template text. With **Rich embed** on, an emb
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Rich embed** | **Yes — Message with Embed** adds an embed with the title, summary and featured image. **No — Message Only** sends the text alone. | Yes |
+| **Rich embed** | **Yes — Message with Embed** adds an embed with the title, summary and image. **No — Message Only** sends the text alone. | Yes |
+| **Image** | Picture in the embed: **Featured image**, **Featured image, or a generated card if there is none** or **Always a generated card**. Shown only with **Yes — Message with Embed**. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
 | **Message template** | The text of the message. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Target post types** | Post types eligible for Discord sharing. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **Discord campaign parameters** | Tracking labels added to Discord links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
@@ -103,6 +103,6 @@ To reconnect, copy the new webhook URL and click **Connect Account** again.
 | "Unknown Webhook" (404) | The webhook was deleted or its URL regenerated. Copy the new URL and reconnect. |
 | "This is not a Discord webhook URL" | Copy the URL with **Copy Webhook URL**. A channel or invite link does not work. |
 | "You are being rate limited" (429) | Discord asked RevivePress to slow down. RevivePress waits and retries once automatically, when Discord asks to wait an hour or less. |
-| The embed has no image | Your site is not reachable from the internet, or the post has no featured image. |
+| The embed has no image | Your site is not reachable from the internet, or the post has no featured image (choose **Featured image, or a generated card if there is none** to use a card instead). |
 
 For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

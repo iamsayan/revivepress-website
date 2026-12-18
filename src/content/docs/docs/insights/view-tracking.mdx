@@ -20,16 +20,24 @@ The counter skips bots and your own editors. It also works on sites that use pag
 
 ## Settings
 
-The settings are in the **View counting** card near the bottom of **RevivePress → Results**. When you change a field, a save bar appears; click **Save Changes**.
+The settings are in the **Data & tracking** card: go to **RevivePress → Settings**, select the **System & Diagnostics** tab, and find the card below **Event logging & audit trail**. When you change a field, a save bar appears; click **Save Changes**. (Before 2.1.1 this card was called **View counting** and sat at the bottom of **RevivePress → Results**.)
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Count views** | Turns view counting on or off. When it is off, no new views are recorded and the Results screen shows a warning. Existing data is kept. | On |
-| **Keep data for** | How many days of daily counts to keep. Older counts are deleted by a daily cleanup task. Allowed range: 30 to 3650 days. | 400 days |
+| **Count views** | Turns view counting on or off. When it is off, no new views are recorded, and the Results screen, the Content Health **Low traffic** tab and the rule builder's **Best time to republish** box link to this card. Existing data is kept. | On |
+| **Keep data for** | How many days of daily and hourly counts to keep. Older counts are deleted by a daily cleanup task. Allowed range: 30 to 3650 days. While it is shorter than 455 days, the help text says so: the Content Health **Low traffic** tab looks back that far (its 90-day window plus the year before). | 400 days |
 
 For example, with **Keep data for** at 400 days, a view from 14 months ago is still kept, but one from 2 years ago is deleted.
 
-The [weekly report](/docs/insights/weekly-report/) has its own card, **Weekly email report**, just below.
+The counted views are used in several places. A line under the fields links to them:
+
+- the [Results](/docs/insights/results/) screen;
+- the [**Low traffic** tab of Content Health](/docs/tools/content-health/#low-traffic-premium), which compares the last 90 days with the year before them;
+- the **When your readers arrive** card, which suggests [the best times to republish](/docs/rules/schedule/#best-time-to-republish-premium).
+
+Keep 455 days or more if you want **Low traffic** to see a post's full year of history. The default of 400 days leaves out about two months of it.
+
+The [weekly report](/docs/insights/weekly-report/) is set on the **Emails & Reports** tab of Settings.
 
 <Aside type="caution" title="Shorter retention deletes data">
 Lowering **Keep data for** deletes every daily count older than the new limit at the next daily cleanup. Republishes older than the retention period lose their before/after comparison.
@@ -41,7 +49,7 @@ Lowering **Keep data for** deletes every daily count older than the new limit at
 
 1. A visitor opens a single post, page or other single item.
 2. RevivePress adds a small script to that page. The script sends one message to your site with three values: the post ID, the **host name** of the site the visitor came from (never the full address), and the `utm_source` value of the page address, if any.
-3. Your site checks the message and adds 1 to that post's count for today and the detected source.
+3. Your site checks the message and adds 1 to that post's count for today and the detected source. It also adds 1 to the site-wide count for the current hour, which powers [When your readers arrive](/docs/insights/results/#when-your-readers-arrive).
 
 </Steps>
 
@@ -66,7 +74,7 @@ The script is added only when all of these are true:
 
 ### What is stored
 
-One row per day, post and source, holding only the view count. Nothing that identifies a visitor is read or stored: no IP address, no cookie, no user ID and no user agent (the user agent is only checked once for the bot test). Days are your site's local days.
+One row per day, post and source, holding only the view count. A second, site-wide table keeps one count per day and hour (no post, no source), so RevivePress can see when readers arrive. Nothing that identifies a visitor is read or stored: no IP address, no cookie, no user ID and no user agent (the user agent is only checked once for the bot test). Days are your site's local days.
 
 ## How a visit is attributed
 
@@ -89,4 +97,4 @@ The script sends views to the public REST API route `revivepress/v1/insights/vie
 
 - The script is loaded as a deferred script.
 - The counter can be adjusted with filters, for example `revivepress/insights/counting_enabled`, `revivepress/insights/is_countable`, `revivepress/insights/is_bot`, `revivepress/insights/rate_limit` and `revivepress/insights/channel`. See [Hooks](/docs/developers/hooks/#insights).
-- The data lives in the `{prefix}rvp_stats` table. See [Data reference](/docs/developers/data-reference/).
+- The data lives in the `{prefix}rvp_stats` table (daily counts per post) and the `{prefix}rvp_stats_hours` table (site-wide counts per hour). See [Data reference](/docs/developers/data-reference/).

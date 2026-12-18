@@ -32,7 +32,9 @@ A message confirms it, and the post leaves the **Recently republished** tab.
 - **The publish date** goes back to the date before the republish. The post stays published.
 - **The address**: if your permalinks contain the date, the post's address goes back to the old one too.
 - **The original publish date note**: if this was the post's first republish, the post no longer counts as republished, so the "Originally posted on" note disappears.
-- **AI changes** (Premium): if the republish also refreshed the post with AI, the new title, excerpt, "Updated on" note, updated facts and meta description go back too. A part you edited since stays as you left it. See [AI refresh on republish](/docs/ai/ai-refresh/).
+- **Translations**: if [Republish translations together](/docs/settings/system-and-diagnostics/#republish-translations-together-wpml--polylang) re-dated the post's translations with it, they go back to their earlier dates too (with their AI changes, Premium). A translation whose date changed since, or that was republished again on its own, is left alone. The confirmation lists the translations that go back.
+- **AI changes** (Premium): if the republish also refreshed the post with AI, the new title, excerpt, "Updated on" note, updated facts, meta description and featured image go back too. A part you edited since stays as you left it. A generated featured image stays in your media library. See [AI refresh on republish](/docs/ai/ai-refresh/).
+- **Title test** (Premium): if the republish started a [title test](/docs/ai/ai-refresh/#test-the-new-title), the test stops and the original title comes back, whichever title is live at the time. The confirmation says "The running title test stops."
 
 Undoing a republish does not delete the social posts it shared. Remove those on each network.
 
@@ -51,3 +53,5 @@ To put back the original dates of every republished post at once, use **De-Sched
 ## Who can undo
 
 Users who can edit the post and open the RevivePress screens: administrators by default. (Technically, `edit_post` on the post plus the RevivePress manage capability, `manage_options` by default.)
+
+On the command line, `wp revivepress undo <post-id>` does the same. See [WP-CLI commands](/docs/developers/wp-cli/).

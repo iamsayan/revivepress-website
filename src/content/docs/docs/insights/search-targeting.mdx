@@ -1,8 +1,8 @@
 ---
 title: Search Console targeting
-description: Let a rule pick posts that are losing Google clicks or ranking just off page one.
+description: Let a rule pick posts that are losing Google traffic, ranking just off page one, or about to enter their busy season.
 sidebar:
-  order: 5
+  order: 6
   badge:
     text: Premium
     variant: tip
@@ -13,13 +13,14 @@ import { Aside, Badge, Steps } from '@astrojs/starlight/components';
 <Badge text="Premium" variant="tip" />
 
 <Aside type="tip" title="In short">
-Instead of picking posts by age alone, a rule can pick the posts that need help in Google: posts that are getting fewer clicks than before, or posts that rank just below the first page of results. Republishing them can help win back visitors.
+Instead of picking posts by age alone, a rule can pick the posts that need help in Google: posts that are getting fewer clicks than before, posts that rank just below the first page of results, or seasonal posts shortly before their busy time of year. Republishing them can help win back visitors.
 </Aside>
 
-A rule can target two kinds of posts:
+A rule can target three kinds of posts:
 
-- **Declining clicks**: posts that are **losing clicks** from Google, so you can win them back.
+- **Losing traffic**: posts that are **losing clicks** from Google, so you can win them back.
 - **Striking distance**: posts ranking just off page one, where a refresh can push them up.
+- **Seasonal peak**: posts that get most of their clicks in one season (a holiday guide, a tax guide), picked a few weeks before that season starts.
 
 A **click** is a visit from a Google search result. A post's **position** is where it usually ranks in Google (1 is the top). **Impressions** count how often it was shown in results.
 
@@ -27,6 +28,7 @@ A **click** is a visit from a Google search result. A post's **position** is whe
 
 - RevivePress Premium.
 - [Google Search Console](/docs/insights/search-console/) connected, with a property chosen and the first sync done. This feature uses that data.
+- For **Losing traffic**: at least 8 weeks of Search Console data. For **Seasonal peak**: a year of data. The first sync fetches up to 16 months of history (everything Google keeps), so most sites have enough right away.
 
 ## Set it up in a rule
 
@@ -44,17 +46,26 @@ The **Search Console** row at the top of the group shows a **Connected** or **No
 
 ## Modes
 
-### Declining clicks
+### Losing traffic
 
-Picks posts whose Google clicks in the last 28 days fell compared with the 28 days before. Posts with the biggest click loss come first.
+Picks posts whose Google clicks in the last 28 days fell. Posts with the biggest drop come first. The same posts are listed in the **Losing traffic** tab of [Content Health](/docs/tools/content-health/).
 
-For example, with **Minimum click drop** at 30 %, a post that went from 100 clicks to 60 clicks (a 40 % drop) is picked, but one that went from 100 to 80 (a 20 % drop) is not.
+What the last 28 days are compared with:
+
+- **The same weeks a year earlier**, when the post had enough traffic then. This keeps seasonal ups and downs from counting as a loss: a ski guide that is quiet in summer is not "losing traffic" if it was just as quiet last summer.
+- **The 28 days before**, when there is no year-old data for the post.
+
+For example, with **Minimum drop** at 30 %, a post that went from 100 clicks to 60 clicks (a 40 % drop) is picked, but one that went from 100 to 80 (a 20 % drop) is not.
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Minimum click drop** | Only posts whose clicks fell by at least this percentage are picked (1–100). | 30 % |
+| **Minimum drop** | Only posts whose traffic fell by at least this percentage are picked (1–100). | 30 % |
 
-A post also needs at least 5 clicks in the previous 28 days. This filters out noise such as a post going from 1 click to 0.
+Small posts are left out so noise (a post going from 2 clicks to 0) does not count:
+
+- A post needs at least 20 clicks in the earlier period for its clicks to be compared.
+- A post with fewer clicks is judged by its **impressions** instead, if it had at least 300 in the earlier period.
+- Posts below both are never picked by this mode.
 
 ### Striking distance
 
@@ -65,15 +76,39 @@ Picks posts whose average position over the last 28 days is within a range and t
 | **Average position** | The best and worst average position (1–100). 8 to 20 is the end of page one and page two. If you enter them the wrong way round, they are swapped. | 8 to 20 |
 | **Minimum impressions** | Impressions a post needs in the last 28 days, so rarely shown posts are left out (0–1,000,000). | 50 |
 
+### Seasonal peak
+
+Picks posts with a yearly busy season shortly before that season starts, so search engines see the fresh date in time. Posts whose season starts soonest come first.
+
+RevivePress looks at each post's clicks over the last 12 months. A post is seasonal when:
+
+- one month has at least twice its average monthly clicks,
+- that month had clicks on at least 10 different days (one viral day is not a season),
+- it had at least 120 clicks in the year, and
+- its traffic is not simply growing or fading over the year.
+
+The season starts with that busiest month, or up to two busy months before it. For example, a gift guide busiest in December, with a busy November too, has a season that starts on November 1.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Republish ahead by** | How many days before the season starts the post can be picked (1–90). A post also stays eligible for the first week of its season, in case a run was missed. | 21 days |
+
+<Aside type="note" title="Avoid picking the same post every run">
+A seasonal post is republished once per season. After a republish it is not picked again for the lead time plus 7 days (at least 30 days), so a post republished at the start of its window is not picked again a few days later.
+</Aside>
+
+The [Content Health](/docs/tools/content-health/) screen shows **Seasonal: peaks in** and the month next to seasonal posts.
+
 ### Off
 
 The rule ignores Search Console data. This is the default.
 
 ## How it combines with the rest of the rule
 
-- The 28-day windows end on the latest synced day, not today, because Google's final data lags 2–3 days.
+- The 28-day windows end on the latest synced day, not today, because Google's final data lags 2–3 days. Search Console dates follow Pacific Time.
+- Losing traffic and seasonal peaks are worked out once a day, after the daily sync, and saved. They are never calculated while visitors browse your site.
 - The rule's other filters still apply: post types, statuses, taxonomies, age limits, excluded posts and so on. Search Console only narrows the posts further.
-- When targeting is on, the Search Console order replaces the rule's own order (oldest first, random and so on).
+- When targeting is on, the target's own order replaces the rule's **Pick order** (oldest first, random and so on).
 - At most 2,000 matching posts are considered per run.
 - Posts the rule already excludes are removed from the Search Console list as well.
 
@@ -83,7 +118,7 @@ Turn on **Skip top-ranking posts** to keep pages that already rank well out of t
 
 ## When data is missing
 
-Search Console data counts as unavailable when Search Console is disconnected, no property is chosen, or the latest synced data is more than 60 days old. The **When data is missing** option decides what the rule does then:
+Search Console data counts as unavailable when Search Console is disconnected, no property is chosen, or the latest synced data is more than 60 days old. For **Losing traffic** it also counts as unavailable with less than 8 weeks of data, and for **Seasonal peak** with less than a year. The **When data is missing** option decides what the rule does then:
 
 | Choice | What happens |
 | --- | --- |
@@ -95,7 +130,7 @@ Either way, a real run (not a preview) adds a **Search Console** event to [Event
 If data is available but no post matches (for example, no post lost 30 % of its clicks), the run picks nothing. Lower the thresholds or check the [live preview](/docs/rules/preview-and-testing/) to see which posts qualify.
 
 <Aside type="tip" title="Good combinations">
-Striking distance works well with [AI refresh](/docs/ai/ai-refresh/) turned on in the same rule, so the content improves as it is republished. Declining clicks works well with a low **Posts per run** so a handful of posts are refreshed each time.
+Striking distance works well with [AI refresh](/docs/ai/ai-refresh/) turned on in the same rule, so the content improves as it is republished. Losing traffic works well with a low **Posts per run** so a handful of posts are refreshed each time.
 </Aside>
 
 ## Free edition
@@ -108,11 +143,14 @@ In exported rules (see [Import and export](/docs/rules/import-export/)) and in t
 
 | Key | Values | Default |
 | --- | --- | --- |
-| `mode` | `off`, `declining`, `striking` | `off` |
+| `mode` | `off`, `declining` (Losing traffic), `striking`, `seasonal` | `off` |
 | `drop` | 1–100 (percent) | `30` |
+| `lead_days` | 1–90 (days, seasonal) | `21` |
 | `min_position` | 1–100 | `8` |
 | `max_position` | 1–100 | `20` |
 | `min_impressions` | 0–1000000 | `50` |
 | `fallback` | `true` (use normal ordering) or `false` (pick nothing) | `true` |
+| `protect_top` | `true` or `false` | `false` |
+| `protect_position` | 1–20 | `3` |
 
-Developers can change the 2,000-post limit and the 5-click minimum with the `revivepress/seo/candidate_limit` and `revivepress/seo/declining_min_clicks` filters. See [Hooks](/docs/developers/hooks/#search--seo).
+Developers can change the 2,000-post limit with `revivepress/seo/candidate_limit`, the losing-traffic thresholds (20 clicks, 300 impressions, the year-ago comparison, the 30 % that Content Health shows) with `revivepress/seo/decline_args` (the 20-click minimum also with `revivepress/seo/declining_min_clicks`), and the seasonal thresholds with `revivepress/seo/seasonal_args`. The results are stored in the `rvp_seo_signals` option. See [Hooks](/docs/developers/hooks/#search--seo).

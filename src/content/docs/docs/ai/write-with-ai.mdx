@@ -16,7 +16,7 @@ Write with AI adds a small box to the post editor. It suggests five fresh titles
 
 - WordPress 7.0 or later with an AI provider connected under **Settings → Connectors**. An AI provider is the company that runs the AI, such as Anthropic, Google or OpenAI. See [AI overview](/docs/ai/overview/).
 - **Show Write with AI in the editor** turned on (it is on by default).
-- The post type must be in **Show on these post types**, and your role in **Who can use it** (both under **RevivePress → AI → In the Editor**, card **AI box in the editor**). You also need permission to edit the post.
+- The post type must be in **Show on these post types**, and your role in **Who can use it** (both under **RevivePress → AI Tools → In the Editor**, card **AI box in the editor**). You also need permission to edit the post.
 
 If no provider is connected, administrators see "Connect an AI provider in Settings → Connectors." in place of the buttons. Other users see nothing. Password-protected posts show "AI writing is not available for password-protected posts."
 
@@ -69,30 +69,30 @@ In Premium, the **Social sharing** panel of the RevivePress box also gets a **Wr
 
 ## Settings
 
-Go to **RevivePress → AI** and select **In the Editor**.
+Go to **RevivePress → AI Tools** and select **In the Editor**.
 
-<Screenshot src="/screenshots/ai-writer.png" caption="RevivePress → AI → In the Editor: the AI box in the editor card (Show on these post types, Who can use it), the Write with AI card with its switch, and the AI refresh in republish rules card" />
+<Screenshot src="/screenshots/ai-writer.png" caption="RevivePress → AI Tools → In the Editor (Premium): the AI box in the editor card (Show on these post types, Who can use it, and the link to Settings → Editor & Actions) and the Write with AI card with its switch" />
 
 The **AI box in the editor** card decides where the AI tools appear and who sees them. It covers **Write with AI** and, in Premium, **Refresh with AI**, in both editors (the box in the classic editor and the sidebar panels in the block editor):
 
 | Option | What it does | Default |
 | --- | --- | --- |
 | **Show on these post types** | Edit screens that show the AI tools. The free edition lists Posts and Pages. | Posts, Pages |
-| **Who can use it** | Only users with these roles see the AI tools. Leave it empty to allow every role that can edit the post; the card then says "No roles chosen: everyone who can edit the post sees the AI tools." | Empty (every role) |
+| **Who can use it** | Only users with these roles see the AI tools. Leave it empty for everyone who can edit the post; the card then says "No roles chosen: everyone who can edit the post sees the AI tools." | Empty (everyone who can edit the post) |
 
-These settings are separate from the **RevivePress** scheduling box, which keeps its own post types and roles under [Settings → Editor & Actions](/docs/settings/editor-and-actions/).
+These settings are separate from the **RevivePress** scheduling box and the quick actions, which keep their own post types and roles under [Settings → Editor & Actions](/docs/settings/editor-and-actions/). A line under **Who can use it** links there. An empty role list means "no role limit" in all three places; see [What an empty role list means](/docs/settings/editor-and-actions/#what-an-empty-role-list-means).
 
 The **Write with AI** card has one switch:
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Show Write with AI in the editor** | Title ideas and an update note in the AI box. Nothing changes until you pick one. | On |
+| **Show Write with AI in the editor** | Title ideas and an update note in the AI box (in the block editor, the **Write with AI** panel in the sidebar). In Premium it also controls the AI caption writer in the **Social sharing** section of the **RevivePress** box. Turning it off hides all of them. Nothing changes until you pick a suggestion. | On |
 
 Click **Save Changes** in the save bar after a change. If you change the switch on a WordPress without the AI client, your choice is kept and applies after you update WordPress.
 
-Write with AI counts against the **AI requests per hour** limit, which is on the **AI Provider** section. See [Provider and model](/docs/ai/provider-and-model/#ai-requests-per-hour).
+Write with AI counts against the **AI requests per hour** limit, which is in **RevivePress → AI Tools → Usage & Costs**. See [Provider and model](/docs/ai/provider-and-model/#ai-requests-per-hour).
 
-The same section shows the **AI refresh in republish rules** card, which lists what [AI refresh on republish](/docs/ai/ai-refresh/) can do. In Premium it has a **Turn it on in a rule** button; in the free edition, **Upgrade to Premium**.
+In the free edition, the same section shows the **AI refresh in republish rules** card, which lists what [AI refresh on republish](/docs/ai/ai-refresh/) can do, with an **Upgrade to Premium** button. In Premium the card is at the top of the **Review Queue** section, where changes from rules are reviewed, with a **Turn it on in a rule** button.
 
 <Aside type="note" title="Same helpers for AI apps">
 The title and update note helpers are also available to AI apps as the **suggest-titles** and **suggest-update-note** abilities. See [Abilities](/docs/ai/abilities/).

@@ -82,7 +82,7 @@ RevivePress never shows the access token again after saving. Next, select the ac
 A status on the connected account with your template text and the post link.
 
 - **Link preview:** by default, your Mastodon server builds the preview card from the page's Open Graph tags (hidden lines in your page that name the title and image).
-- **Featured image:** with **Attach featured image** set to **Yes — Attach Featured Image**, the image is uploaded with its alt text instead. Mastodon then shows the image rather than a card. The image must fit your server's upload size limit.
+- **Image:** when the **Image** option is set to a picture, the image is uploaded with its alt text instead. Mastodon then shows the image rather than a card. The image must fit your server's upload size limit.
 - **Visibility:** follows the **Visibility** setting (public, unlisted or followers only).
 - **Text limit:** usually 500 characters. RevivePress reads your server's own limit when you connect and trims the text to it. Only the `%post_content%` part is shortened.
 
@@ -91,11 +91,10 @@ A status on the connected account with your template text and the post link.
 | Option | What it does | Default |
 | --- | --- | --- |
 | **Visibility** | Who can see the statuses: **Public**, **Unlisted (quiet public)** or **Followers only**. | Public |
-| **Attach featured image** | **No — Link Preview Card** lets your server show its own card. **Yes — Attach Featured Image** uploads the image. | No |
+| **Image** | **No image: your instance shows its link preview card** lets your server show its own card. **Featured image**, **Featured image, or a generated card if there is none** and **Always a generated card** upload that picture. See [Image cards](/docs/social/image-cards/). | No image |
 | **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
 | **Status template** | The text of the status. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Target post types** | Post types eligible for Mastodon sharing. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **Mastodon campaign parameters** | Tracking labels added to Mastodon links only. See [Click tracking](/docs/social/click-tracking/). | Empty |

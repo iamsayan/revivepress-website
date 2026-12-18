@@ -24,7 +24,7 @@ export const PAGES: Record<string, Card> = {
 	index: {
 		kicker: 'WordPress plugin',
 		title: 'Your old posts deserve a second sunrise.',
-		text: 'Republish your best older posts on a schedule, refresh them with AI and share them to 11 networks.',
+		text: 'Republish your best older posts on a schedule, refresh them with AI and share them to 12 networks.',
 	},
 	features: { kicker: 'Features', title: 'Everything RevivePress does', text: 'Rules, Content Health, AI refresh, social sharing, results and SEO.' },
 	pricing: { kicker: 'Pricing', title: 'Start free. Upgrade when you need more.', text: 'Plans for one site, a few, or a whole agency. 7-day free trial.' },

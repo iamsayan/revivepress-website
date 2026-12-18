@@ -1,0 +1,95 @@
+---
+title: From the archive block
+description: Show your recently republished posts on your site with the From the archive block or the revivepress_archive shortcode, so readers notice refreshed content.
+sidebar:
+  order: 1
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+The **From the archive** block lists the posts RevivePress republished most recently, with the date each one was first published. Put it in a sidebar, at the end of your posts or on your home page so readers spot older posts you brought back. It is in the free version.
+</Aside>
+
+## What it shows
+
+The list shows your published posts that RevivePress has [republished](/docs/getting-started/glossary/#republish), newest republish first. For each post you can show:
+
+- the title, linked to the post,
+- **Updated**: the date the republish gave the post,
+- **First published**: the date the post first went live,
+- the featured image,
+- a short excerpt.
+
+When no post has been republished yet, visitors see nothing at all. In the editor, the block shows a short note instead, so you know it is there.
+
+The list leaves out password-protected posts, and the post the reader is already on.
+
+## Add the block
+
+You need the block editor (the default WordPress editor) or a block theme's Site Editor.
+
+<Steps>
+
+1. Open the post, page or template where you want the list. For a sidebar, go to **Appearance → Widgets** (or **Appearance → Editor** with a block theme).
+2. Click the **+** button and search for **From the archive**.
+3. Click the block to add it. A live preview of your list appears.
+4. Change the options in the block settings on the right (see below), then save.
+
+</Steps>
+
+## Block options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Number of posts** | How many posts to list, from 1 to 12. | 5 |
+| **Layout** | **List** (one post per line) or **Grid** (cards side by side that wrap on small screens). | List |
+| **Post types** | Which kinds of content to include, for example Posts or Pages. Only public post types are offered. | Posts |
+| **Updated date** | Show the date the republish gave the post. | On |
+| **First published date** | Show the date the post first went live. | On |
+| **Featured image** | Show the post's featured image. Its alt text is the one set in the Media Library. | Off |
+| **Excerpt** | Show the post's excerpt, or the first 20 words of the post when it has none. | Off |
+
+The block also supports **Wide** and **Full** width alignment when your theme allows them.
+
+With Premium, a post where you turned on **Hide original publish info** in the post's RevivePress box shows no **First published** date in the list either.
+
+## Use the shortcode on classic sites
+
+If your site uses the classic editor or classic widgets, add the shortcode instead. A shortcode is a short code in square brackets that WordPress replaces with content. It shows the same list:
+
+```text
+[revivepress_archive count="5"]
+```
+
+All options are optional:
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `count` | 1 to 12 | `5` |
+| `post_type` | One or more post types, separated by commas, for example `post,page` | `post` |
+| `show_updated` | `yes` or `no` | `yes` |
+| `show_original` | `yes` or `no` | `yes` |
+| `show_thumbnail` | `yes` or `no` | `no` |
+| `show_excerpt` | `yes` or `no` | `no` |
+| `layout` | `list` or `grid` | `list` |
+| `class` | Extra CSS class names for the list | none |
+
+For example, a grid of six posts with their featured images:
+
+```text
+[revivepress_archive count="6" layout="grid" show_thumbnail="yes"]
+```
+
+## Looks and speed
+
+The list uses your theme's fonts and colors. Its small stylesheet loads only on pages that show the list.
+
+RevivePress keeps the list for 15 minutes so it does not search your posts on every page view. A new republish, or an [undo](/docs/single-posts/undo-a-republish/), refreshes it right away. If your site uses a page cache, the page itself updates when that cache expires.
+
+## Technical details
+
+- Block name: `revivepress/archive`. It is a dynamic block, rendered by PHP on each page view. It needs WordPress 5.3 or later.
+- A post counts as republished when it has the `_wpar_original_pub_date` post meta (set on its first republish, removed when that first republish is undone) and its publish date is later than that original date.
+- The post IDs are cached in the transient `rvp_archive_block`, per query and per language (WPML, Polylang and the site locale), cleared on `revivepress/republished` and `revivepress/restored`.
+- Filters: `revivepress/archive_block_query_args`, `revivepress/archive_block_html`, `revivepress/archive_block_cache_ttl`, `revivepress/archive_block_excerpt_words` and `revivepress/archive_block_image_size`. See [Hooks](/docs/developers/hooks/#front-end).

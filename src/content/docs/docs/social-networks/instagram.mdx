@@ -102,7 +102,7 @@ Accounts with a role on your app (you and your testers) can connect right away. 
 
 A feed post with one image and your caption.
 
-- **Image:** the featured image, or a generated card (1080×1080 JPEG) if **Share image** is set to use one. See [Image cards](/docs/social/image-cards/). The image must be a JPEG with a shape between portrait 4:5 and landscape 1.91:1. Its alt text (text description) is sent too.
+- **Image:** the featured image, or a generated card (1080×1080 JPEG) if **Image** is set to use one. See [Image cards](/docs/social/image-cards/). The image must be a JPEG with a shape between portrait 4:5 and landscape 1.91:1. Its alt text (text description) is sent too.
 - **Caption:** up to 2,200 characters and 30 hashtags. When the caption is too long, RevivePress shortens only the `%post_content%` part. Hashtags past the 30th are dropped.
 - **Links:** links in Instagram captions are not clickable. The default template adds "Read more:" and the post address as plain text.
 
@@ -114,10 +114,10 @@ Instagram processes each post before it is published. If that takes longer than 
 
 | Option | What it does | Default |
 | --- | --- | --- |
+| **Image** | **Featured image**, **Featured image, or a generated card if there is none** or **Always a generated card**. Instagram posts need an image, so there is no "No image" choice. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
 | **Caption template** | The caption. Tags: `%post_title%`, `%post_excerpt%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_excerpt% Read more: %post_url% %hashtags%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. | Featured image |
 | **Target post types** | Post types eligible for Instagram sharing. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **Instagram campaign parameters** | Tracking labels added to the link shown in Instagram captions. See [Click tracking](/docs/social/click-tracking/). | Empty |
@@ -138,7 +138,7 @@ Instagram limits how many posts an account can publish in 24 hours. When the lim
 
 | Problem | What to do |
 | --- | --- |
-| "Instagram needs an image: set a featured image on this post." | Add a featured image, or set **Share image** to use a generated card. |
+| "Instagram needs an image: set a featured image on this post." | Add a featured image, or set **Image** to use a generated card. |
 | "Instagram accepts JPEG/JPG images only…" | Use a JPEG featured image, or a generated card. |
 | "Instagram rejects the featured image's shape…" | Use an image between portrait 4:5 and landscape 1.91:1. |
 | "…is not reachable from the internet…" | Share from the live site, or serve media from a public CDN. |

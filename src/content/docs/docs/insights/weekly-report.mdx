@@ -16,13 +16,17 @@ import { Aside, Badge, Steps } from '@astrojs/starlight/components';
 Get a short email once a week that sums up the last seven days: how many posts were republished, how many social shares went out, how many views your posts got, and your top posts. It's a way to keep an eye on RevivePress without logging in.
 </Aside>
 
+<Aside type="note" title="Reporting to clients?">
+The weekly report is for you. To send a branded monthly summary to a client, with your agency name, logo and colors, use the [monthly client report](/docs/insights/client-reports/).
+</Aside>
+
 ## Turn it on
 
 <Steps>
 
-1. Go to **RevivePress → Results** and scroll to the **Weekly email report** card at the bottom.
-2. Turn on **Send the weekly report**. **Send to** and **Send on** appear once it is on.
-3. In **Send to**, enter the email addresses that should get the report. Leave it empty to use the site admin email.
+1. Go to **RevivePress → Settings** and select the **Emails & Reports** tab. The **Weekly report** card is the second card.
+2. Turn on **Send the weekly report**. **Send on** appears once it is on.
+3. In **Send to**, type each email address that should get the report and press Enter. Leave it empty to use the site admin email.
 4. In **Send on**, choose the day of the week.
 5. Click **Save Changes** in the save bar.
 
@@ -35,10 +39,12 @@ The report goes out at 08:00 in your site's time zone on the chosen day. For exa
 | Option | What it does | Default |
 | --- | --- | --- |
 | **Send the weekly report** | Sends the report every week. | Off |
-| **Send to** | Email addresses separated by commas (spaces, semicolons and new lines also work). Leave empty to use the site admin email from **Settings → General**. | Empty (admin email) |
-| **Send on** | The day of the week the report is sent. | Monday |
+| **Send to** | The addresses that get the report. Type an address and press Enter (a comma or space also adds it); only well-formed addresses are accepted. Leave empty to use the site admin email from **Settings → General**. | Empty (admin email) |
+| **Send on** | The day of the week the report is sent. Once the report is on, the help text also shows when the next report goes out. | Monday |
 
-If any address in **Send to** is not a valid email address, nothing is saved and the screen shows **Settings were not saved. One or more report recipients are not valid email addresses.**
+If an address is still not valid when you save, nothing is saved and the screen shows **Settings were not saved. One or more weekly report recipients are not valid email addresses.**
+
+The report's views come from [view tracking](/docs/insights/view-tracking/). If view counting is off, the card says so and links to **System & Diagnostics → Data & tracking**, where you turn it on.
 
 ## What the report contains
 
@@ -63,9 +69,9 @@ If a week had no republishes, no shares and no views (in both that week and the 
 
 ## Send a report now
 
-Click **Send the report now** at the bottom of the **Weekly email report** card to send the last seven days right away. It goes to the **saved** recipients, even when the weekly report is off and even when the week was quiet. Save any changes to **Send to** first.
+Click **Send the report now** at the bottom of the **Weekly report** card to send the last seven days right away. It goes to the **saved** recipients, even when the weekly report is off and even when the week was quiet. Save any changes to **Send to** first.
 
-After sending, the screen shows either **The report was sent. Check the inbox of the report recipients.** or **The report could not be sent. Check the recipients and that this site can send email.**
+After sending, you are back on the **Emails & Reports** tab and the screen shows either **The weekly report was sent. Check the inbox of the report recipients.** or **The weekly report could not be sent. Check the recipients and that this site can send email.**
 
 <Aside type="tip" title="Emails not arriving?">
 RevivePress sends the report with WordPress' own mail function. If reports do not arrive, test that your site can send email at all. Many hosts need an SMTP plugin (a plugin that sends mail through a proper mail service) for reliable delivery.

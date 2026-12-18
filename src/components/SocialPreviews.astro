@@ -1,6 +1,6 @@
 ---
 /**
- * One republished post, as it goes out to each of the 11 networks: a
+ * One republished post, as it goes out to each of the 12 networks: a
  * caption written for that network (AI captions), the image card made from
  * the post, and the link. Pick a network to see its version. The blog,
  * account and captions are fictional; the cards are simple generic layouts,
@@ -29,6 +29,7 @@ const copy: Record<string, { shape: Shape; caption: string; tags?: string }> = {
 	bluesky: { shape: 'link', caption: 'Pocket cameras for travel, tested again for 2026. Two old picks out, one surprise in.' },
 	telegram: { shape: 'chat', caption: 'Fresh for 2026: our pocket camera guide, re-tested on three trips.' },
 	discord: { shape: 'chat', caption: 'The travel camera guide just got its 2026 update.' },
+	google_business: { shape: 'link', caption: 'Our pocket camera guide is updated for 2026, re-tested on three trips. Ask us about any model in store.' },
 };
 const nets = NETWORKS.map((n) => ({ ...n, ...copy[n.id] }));
 ---

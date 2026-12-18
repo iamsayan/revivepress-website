@@ -86,7 +86,7 @@ Details: [Republish actions](/docs/rules/republish-actions/).
 
 | Card | Free | Premium |
 | --- | --- | --- |
-| **AI refresh & selection** (new title, "Updated on" note, excerpt, facts, meta description, review mode, evergreen selection) | No | Yes |
+| **AI refresh & selection** (new title with an optional A/B title test, "Updated on" note, excerpt, facts, meta description, fresh featured image, review mode, evergreen selection) | No | Yes |
 | **Social sharing** (accounts each rule shares to) | No | Yes |
 
 Details: [AI options in rules](/docs/rules/ai-options/), [Social options in rules](/docs/rules/social-options/).
@@ -111,10 +111,12 @@ Details: [Post metabox](/docs/single-posts/post-metabox/), [Republish now](/docs
 | **Display & Ordering**: **Target post types**, **Banner date & time format** | Posts only, WordPress date and time format | Yes |
 | **Display & Ordering**: **Frontend archive sorting order** | No | Yes |
 | **Editor & Actions** tab | No | Yes |
-| **Notifications** tab (email alerts) | No | Yes |
 | **Social Sharing** tab | No | Yes |
+| **Emails & Reports** tab (republish alerts, weekly report, monthly client report, newsletter digest) | No | Yes |
 | **System & Diagnostics**: **Enable event logging**, log retention | No | Yes |
-| **System & Diagnostics**: **Synchronize translated posts (WPML / Polylang)** | No | Yes |
+| **System & Diagnostics**: **Data & tracking** (view counting) | No | Yes |
+| **System & Diagnostics**: **Republish translations together (WPML / Polylang)**: same new date, one pick per translation group, undo | Yes | Yes |
+| **Republish translations together**: AI refresh of each translation in its own language, metabox settings saved to every translation | No | Yes |
 | **System & Diagnostics**: **Erase all plugin data on uninstall** | Yes | Yes |
 | **Tools & Database**: **Re-generate Republish Schedules** | No | Yes |
 | **Tools & Database**: all other tools | Yes | Yes |
@@ -123,13 +125,13 @@ Details: [Settings overview](/docs/settings/overview/).
 
 ## Social sharing
 
-All social features are Premium: sharing to Facebook Pages, X (Twitter), LinkedIn, Pinterest, Tumblr, Threads, Instagram, Mastodon, Bluesky, Telegram and Discord; message templates; AI captions; image cards; the evergreen re-share queue; and click tracking. See [Social overview](/docs/social/overview/).
+All social features are Premium: sharing to Facebook Pages, X (Twitter), LinkedIn, Pinterest, Tumblr, Threads, Instagram, Mastodon, Bluesky, Telegram, Discord and Google Business Profile; message templates; AI captions; image cards; the evergreen re-share queue; and click tracking. See [Social overview](/docs/social/overview/).
 
 ## AI
 
 | Feature | Free | Premium |
 | --- | --- | --- |
-| **RevivePress → AI** screen and provider choice | Yes | Yes |
+| **RevivePress → AI Tools** screen and provider choice | Yes | Yes |
 | **Build with AI** (draft a rule from a description) | Yes | Yes |
 | **Write with AI** in the editor (titles and "Updated on" notes) | Yes | Yes |
 | Social caption suggestions in the editor | No | Yes |
@@ -137,6 +139,7 @@ All social features are Premium: sharing to Facebook Pages, X (Twitter), LinkedI
 | Abilities that schedule or republish a single post, list social accounts or suggest social captions | No | Yes |
 | AI Assistant | No | Yes |
 | AI refresh on republish, AI evergreen selection | No | Yes |
+| Title A/B tests after an AI title (keeps the title with the better click-through rate, or more views without Search Console) | No | Yes |
 | AI Content Refresh Pro and the review queue | No | Yes |
 
 All AI features need a recent WordPress and a connected [AI provider](/docs/getting-started/glossary/#ai-provider). See [AI overview](/docs/ai/overview/) and [Abilities](/docs/ai/abilities/).
@@ -147,17 +150,23 @@ All AI features need a recent WordPress and a connected [AI provider](/docs/gett
 | --- | --- | --- |
 | **Results** dashboard | Preview with sample data | Yes |
 | View tracking and weekly email report | No | Yes |
+| [**Monthly client report**](/docs/insights/client-reports/) (branded email and print-ready PDF for agencies) | No | Yes |
+| [**Best time to republish**](/docs/rules/schedule/#best-time-to-republish-premium) (busiest weekdays and hours learned from your readers, **Use these times** in the rule builder) | No | Yes |
 | Google Search Console connection | No | Yes |
 | IndexNow and sitemap `lastmod` | No | Yes |
 | **Content Health** (stale posts by age, exclude from republishing) | Yes | Yes, plus **Republish** from the list |
+| [**From the archive** block](/docs/tools/archive-block/) and `[revivepress_archive]` shortcode (recently republished posts on your site) | Yes | Yes |
 | **Undo republish** | Yes | Yes, AI changes go back too |
 | **Overlap** tab (posts competing for the same search) | Yes | Yes |
 | Content health in the post editor | Yes | Yes |
 | **Skip unchanged posts** rule option | Yes | Yes |
 | AI **Usage & Costs** and monthly token limit | Yes | Yes |
 | **Skip top-ranking posts** (Search Console) | No | Yes |
+| **Losing traffic** tab in Content Health and **Seasonal peak** rule targeting (Search Console) | No | Yes |
+| **Low traffic** tab in Content Health (old posts nobody reads, with an update, merge or noindex suggestion) | No | Yes |
 | AI **Refresh level** and **Check facts on the web** | No | Yes |
 | **Content health** in the weekly email | No | Yes |
+| [**Newsletter digest**](/docs/tools/newsletter-digest/) ("From the archive" email of republished posts via Mailchimp, Kit, Brevo or email) | No | Yes |
 | **Content Calendar** | No | Yes |
 | WooCommerce mode | No | Yes |
 | LinkBoost internal link suggestions | No | Yes |
@@ -175,4 +184,6 @@ These features work in the background. Words like [cache](/docs/getting-started/
 | `%rvp_*%` permalink tags that keep date-based URLs stable | Yes | Yes |
 | Cache purge after a republish | Whole site cache of supported caching plugins | Only the republished post |
 | **Scheduled Tasks** screen | Yes | Yes |
+| [WP-CLI](/docs/developers/wp-cli/): `wp revivepress rule`, `schedule list`, `health`, `undo` and `reconcile` | Yes | Yes |
+| WP-CLI `wp revivepress republish` (republish or clone posts now) | No | Yes |
 | Support | WordPress.org forums | Priority email support |

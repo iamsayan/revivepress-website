@@ -1,0 +1,160 @@
+---
+title: WP-CLI commands
+description: Manage Republish Rules, the republish schedule, Content Health and undo from the command line with wp revivepress.
+sidebar:
+  order: 5
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="In short">
+If you manage your site from a terminal with WP-CLI, `wp revivepress` lists and runs your rules, shows upcoming republishes and Content Health, and undoes a republish. It is handy for scripts, cron jobs and sites with many posts.
+</Aside>
+
+[WP-CLI](https://wp-cli.org/) is the command-line tool for WordPress. RevivePress adds the `wp revivepress` command when WP-CLI runs. It is never loaded on normal page views.
+
+Run `wp help revivepress` (or `wp help revivepress rule`, and so on) for the full help of every command.
+
+## Before you start
+
+- Commands run without a logged-in user. The plugin's role and capability settings do not apply; whoever can run WP-CLI on the server can use them.
+- Dates are printed in ISO 8601 in the site's time zone, for example `2026-12-19T05:00:00+05:30`.
+- List commands accept `--format=table|json|csv|yaml` and `--fields=…`. Most also accept `--format=ids` and `--format=count`.
+- Commands that change something ask for confirmation. Add `--yes` to skip the question in scripts.
+- A command that fails exits with code `1`, so scripts can check it.
+
+## Commands
+
+| Command | What it does | Changes data |
+| --- | --- | --- |
+| `wp revivepress rule list` | Lists rules with their schedule, next run, last run and number of runs. `--enabled` lists only enabled rules. | No |
+| `wp revivepress rule get <id>` | Shows one rule and its full settings. | No |
+| `wp revivepress rule preview <id>` | Shows the posts the rule would pick if it ran now. Works for paused rules too. `--count=<n>` sets how many posts to list. | No |
+| `wp revivepress rule run <id>` | Runs an enabled rule now. `--dry-run` only lists the posts it would pick. | Yes |
+| `wp revivepress rule enable <id>...` | Enables rules and arms their schedule. | Yes |
+| `wp revivepress rule disable <id>...` | Pauses rules and cancels their next run. | Yes |
+| `wp revivepress rule export [<id>...]` | Exports rules as rule files. | No (writes files) |
+| `wp revivepress rule import <file>...` | Creates a new, paused rule from each rule file. | Yes |
+| `wp revivepress schedule list` | Lists upcoming republishes and rule runs, soonest first. | No |
+| `wp revivepress health` | Shows Content Health counts, or the stale posts with `--list`. | No |
+| `wp revivepress republish <post-id>...` (Premium) | Republishes or clones posts now. `--dry-run` checks them without changing anything. | Yes |
+| `wp revivepress undo <post-id>...` | Undoes the last republish of posts. `--dry-run` shows what would be restored. | Yes |
+| `wp revivepress reconcile` | Runs one maintenance pass of the scheduling engine now. | Repairs only |
+
+## Rules
+
+### List and inspect
+
+```bash
+wp revivepress rule list
+wp revivepress rule list --format=json --fields=id,name,enabled,next_run
+wp revivepress rule get 3 --format=json
+```
+
+`rule list` fields: `id`, `name`, `enabled`, `schedule`, `selection`, `next_run`, `last_run`, `runs`, `post_types`.
+
+### Preview and run
+
+```bash
+# Which posts would rule 3 pick right now? Changes nothing.
+wp revivepress rule preview 3 --count=10
+
+# Run rule 3 now.
+wp revivepress rule run 3 --dry-run
+wp revivepress rule run 3 --yes
+```
+
+`rule run` runs the rule the same way as a scheduled run, and as the `run-rule-now` [ability](/docs/ai/abilities/): the rule picks its posts with the same limits (**Posts per run** and, with Premium, the **Daily limit**) and queues them for republishing at once. If the rule has a randomness window, the posts are spread over it. The background queue then republishes them, usually within a minute. A recurring schedule keeps its next regular run, and the run counts as one run of the rule. The rule must be enabled. While a run of the rule is still in progress (a scheduled run or another `rule run`), the command fails with a message and changes nothing; try again a few minutes later. See [Preview and testing](/docs/rules/preview-and-testing/).
+
+The preview and `--dry-run` do not apply the **Daily limit**; a real run does.
+
+### Enable and pause
+
+```bash
+wp revivepress rule enable 3 4
+wp revivepress rule disable 3
+```
+
+These do the same as the switch on the rules list. Pausing a rule cancels its next run. Posts the rule had already queued keep their pending republish.
+
+### Export and import
+
+```bash
+# One rule to the screen or to a file.
+wp revivepress rule export 3 > evergreen.json
+wp revivepress rule export 3 --file=evergreen.json
+
+# Every rule, one file per rule, into an existing folder.
+wp revivepress rule export --dir=./rules
+
+# Import one or more files (use - to read from STDIN).
+wp revivepress rule import evergreen.json
+```
+
+The files are the same as **Export** and **Import** on the Republish Rules screen: rule settings only, never accounts, credentials or schedule state. Each import creates a new rule that starts paused, so nothing runs before you check it. The free edition allows one rule, so an import fails when a rule already exists. See [Import and export](/docs/rules/import-export/).
+
+## Schedule
+
+```bash
+wp revivepress schedule list
+wp revivepress schedule list --type=post --rule=3
+wp revivepress schedule list --state=failed --format=json
+```
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `--type` | `post`, `rule` or `all`. | `all` |
+| `--state` | Comma-separated states: `active`, `queued`, `running`, `idle`, `paused`, `failed`. | `active,queued,running` |
+| `--rule` | Only posts queued by this rule, and the rule's own row. | All |
+| `--limit` | Most rows shown per type, soonest first. `--rule` is applied before the limit. | `100` |
+
+Fields: `type`, `id`, `title`, `state`, `run_at`, `source`, `attempt`, `runs`, `last_run`. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+
+## Content Health
+
+```bash
+wp revivepress health
+wp revivepress health --stale-after=1y --format=json
+wp revivepress health --list --band=old --limit=50
+```
+
+Without `--list`, the command prints the same counts as the [Content Health](/docs/tools/content-health/) screen: posts in each age band (**Aging**, **Stale**, **Very stale**), posts that turned stale in the last 7 days, posts with a republish that can be undone, and posts excluded from republishing.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `--stale-after` | "Not updated for" age: `3m`, `6m` or `1y` (or `90`, `180`, `365` days). | `6m` |
+| `--post-type` | Only one post type. | Every post type RevivePress handles |
+| `--list` | List the stale posts, oldest update first. | Off |
+| `--band` | With `--list`: `aging`, `stale` or `old` (Very stale). | All bands |
+| `--limit` | With `--list`: maximum posts. | `20` |
+
+## Republish now <Badge text="Premium" variant="tip" />
+
+```bash
+wp revivepress republish 123 --dry-run
+wp revivepress republish 123 456 --yes
+wp revivepress republish 123 --action=clone
+```
+
+This does the same as the one-click **Republish** and **Clone** links. `--action=republish` (the default) gives the post a fresh publish date. `--action=clone` publishes a new copy. A pending republish of the post is replaced, and the usual follow-up actions run: social sharing, notifications and cache purge. The one-click settings (roles, post types and allowed actions on the **Editor & Actions** tab) do not apply on the command line. See [Republish now](/docs/single-posts/republish-now/).
+
+<Aside type="caution" title="Changes publish dates">
+Republishing moves posts to the top of your blog and feeds. Try `--dry-run` first.
+</Aside>
+
+## Undo a republish
+
+```bash
+wp revivepress undo 123 --dry-run
+wp revivepress undo 123 456 --yes
+```
+
+This puts the publish date back to what it was before the last republish, like **Undo republish** in the posts list. It works only while the post still has the date that republish gave it, and only the last republish can be undone. With Premium, the AI changes made during that republish are undone too. See [Undo a republish](/docs/single-posts/undo-a-republish/).
+
+## Reconcile
+
+```bash
+wp revivepress reconcile
+```
+
+Runs one pass of the engine's maintenance task now. The same pass runs in the background every few minutes. It recovers runs that crashed, catches up overdue schedules, recreates lost background tasks and removes finished rows. It is safe to run at any time. It fails with a message while another pass is running, or while the data migration from RevivePress 1.x is still in progress.

@@ -109,10 +109,10 @@ A post on the Threads profile that connected. The **Post type format** setting c
 | --- | --- |
 | **Text with Link Preview** (default) | Your template text with a link preview of the post. |
 | **Text Only** | Your template text only. |
-| **Text with Featured Image** | Your template text with the featured image (JPEG or PNG). |
+| **Text with Image** | Your template text with the picture the **Image** option chooses (JPEG or PNG). |
 
 - **Text limit:** 500 characters, counted the way Threads counts them. An emoji counts as several characters. When the text is too long, RevivePress shortens only the `%post_content%` part, so the link and hashtags stay in place.
-- **No usable image:** when **Text with Featured Image** is selected but the post has no usable image, the post is shared as text. The Event Logs say why.
+- **No usable image:** when **Text with Image** is selected but the post has no usable image, the post is shared as text. The Event Logs say why.
 - **Processing time:** Threads processes each post before it is published. If that takes longer than a moment, RevivePress checks again once a minute for up to five minutes. Posts still processing after that are not published, and the Event Logs say so.
 
 ## Threads settings
@@ -120,10 +120,10 @@ A post on the Threads profile that connected. The **Post type format** setting c
 | Option | What it does | Default |
 | --- | --- | --- |
 | **Post type format** | How the post appears on your Threads profile (see the table above). | Text with Link Preview |
+| **Image** | Picture of a **Text with Image** post: **Featured image**, **Featured image, or a generated card if there is none** or **Always a generated card**. Shown only with that format. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
 | **Thread template** | The text of the post. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Target post types** | Post types eligible for Threads sharing. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **Threads campaign parameters** | Tracking labels added to Threads links only. See [Click tracking](/docs/social/click-tracking/). | Empty |

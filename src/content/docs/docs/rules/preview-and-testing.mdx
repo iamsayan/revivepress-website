@@ -30,7 +30,7 @@ It shows:
 - **Upcoming runs**, under the summary lines: the next five run times, in your site time zone and date format. When the schedule produces no runs it shows **No upcoming runs**.
 - **Warnings**, if anything in the form needs fixing.
 
-The preview is worked out again each time you change a schedule field. It uses the same calculation as the real schedule, so the times you see are the times the rule will fire. A [random delay](/docs/rules/republish-actions/#random-delay-jitter) can still move each post's republish a little after the run time.
+The preview is worked out again each time you change a schedule field. It uses the same calculation as the real schedule, so the times you see are the times the rule will fire. A [random delay](/docs/rules/schedule/#random-delay-jitter) can still move each post's republish a little after the run time.
 
 <Aside type="note">
 The preview lists when the rule **fires**. On each run, the [daily limit](/docs/rules/post-selection/#daily-limit-premium) or a lack of eligible posts can mean that nothing is republished.
@@ -74,7 +74,7 @@ A safe way to see a rule work end to end:
 
 <Steps>
 
-1. Create the rule with a narrow selection: one post type. If you want to control which post it picks, add the ID of a test post under **Force include posts**.
+1. Create the rule with a narrow selection: one post type. If you want to control which post it picks, add the ID of a test post under **Force include posts**. It still takes its turn in the **Pick order**, so with one post per run, also narrow the other filters (for example a test tag) so it comes first.
 2. Set a **Recurring** schedule that starts a few minutes from now (Premium users can also use **One-time** → **After interval**).
 3. Leave **Random delay (Jitter)** on **None — exact time** so the republish happens right at the run time.
 4. Save the rule with the **Enabled** switch on, and check **Next:** on its card.

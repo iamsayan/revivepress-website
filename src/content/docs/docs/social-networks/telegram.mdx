@@ -79,8 +79,8 @@ To post to more channels, connect each one as its own account. Next, select the 
 
 ## What gets posted
 
-- **Send as photo on** (default): when the post has a featured image (up to 10 MB), the image is sent with your text as its caption.
-- **Otherwise:** a text message with a large link preview of the post.
+- **With a picture** (default): when the **Image** option gives the post a picture (up to 10 MB), the image is sent with your text as its caption.
+- **Otherwise:** a text message with a large link preview of the post. That is also what **No image: text message with a link preview** sends.
 
 If the photo cannot be sent, the message goes out without it and the Event Logs say why.
 
@@ -90,11 +90,10 @@ If the photo cannot be sent, the message goes out without it and the Event Logs 
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Send as photo** | **Yes — Photo with Caption** sends the featured image with the text as its caption (1,024 characters). **No — Text with Link Preview** sends a text message. | Yes |
+| **Image** | **Featured image**, **Featured image, or a generated card if there is none** and **Always a generated card** send that picture with the text as its caption (1,024 characters). **No image: text message with a link preview** sends a text message. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
 | **Message template** | The text of the message. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title%`, a blank line, `%post_url%`, then `%hashtags%` on its own line |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Target post types** | Post types eligible for Telegram sharing. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **Telegram campaign parameters** | Tracking labels added to Telegram links only. See [Click tracking](/docs/social/click-tracking/). | Empty |

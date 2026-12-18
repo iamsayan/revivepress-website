@@ -20,7 +20,7 @@ The **Post selection** card decides three things for each [run](/docs/getting-st
 
 It is the second card in the rule builder, below **Schedule**. Its description reads "Which posts are eligible each time the rule fires, and how many it picks."
 
-<Screenshot src="/screenshots/rule-selection.png" caption="The Post selection card: Posts and Published selected, Oldest first, a minimum age of 30 days, 1 post per run, More filters closed, and Search Console targeting not connected" />
+<Screenshot src="/screenshots/rule-selection.png" caption="The Post selection card: Posts and Published selected, Oldest first, a minimum age of 30 days, 3 posts per run, no daily limit, More filters closed, and Search Console targeting not connected" />
 
 ## How posts are picked
 
@@ -52,7 +52,7 @@ Just before a post is republished, RevivePress checks it again. If it was exclud
 | **Author filter** (Premium) | Include or exclude posts by author. | Empty (all authors) |
 | **Pick order** | Which eligible posts are picked first. | **Oldest first** |
 | **Post age window** | Minimum and maximum age of a post. | Empty (no limit) |
-| **Posts per run** (Premium) | How many posts each run picks. | 1 |
+| **Posts per run** (Premium) | How many posts each run picks, or 0 for every eligible post. | 1 |
 | **Daily limit** (Premium) | Most posts the rule may pick per day. | Empty (unlimited) |
 | **More filters** | Exclude published before (Premium), Force include posts, Force exclude posts, Featured image required (Premium), Skip sticky posts (Premium). | Off / empty |
 
@@ -98,7 +98,7 @@ With Premium, you can tag posts with [Republish Tags](/docs/single-posts/republi
 
 ## Pick order
 
-"Which eligible posts are picked first on every run."
+"Which eligible posts are picked first on every run. While Search Console targeting below has a target, that target's order is used instead."
 
 | Choice | Picks first |
 | --- | --- |
@@ -114,6 +114,8 @@ With Premium, you can tag posts with [Republish Tags](/docs/single-posts/republi
 
 A rule created another way (for example imported, or by the AI) can use an order that is not in this list. The list then shows it as "Custom — *order*, newest first" or "oldest first", and saving keeps it.
 
+When [Search Console targeting](/docs/insights/search-targeting/) is set to **Losing traffic**, **Striking distance** or **Seasonal peak**, that target decides the order (for example, biggest drop first) and **Pick order** is not used. With Search Console connected, the builder then shows "Not used right now: Search Console targeting picks posts in its own order." under **Pick order**. If the target has no data and **When data is missing** is set to **Use normal ordering**, **Pick order** applies again.
+
 ## Post age window
 
 "Only posts older than min age and younger than max age are eligible. Leave empty for no limit."
@@ -127,20 +129,23 @@ Age is measured from the post's current publish date, which changes each time it
 
 ## Posts per run (Premium)
 
-"Maximum number of eligible posts picked and republished on each execution." Enter 1 to 50 ("posts per run (up to 50)"). Rules that are imported or drafted with AI are held to the same limit. For example, with 3, a daily rule brings back three posts each day.
+"How many eligible posts each run picks and republishes, from 1 to 50. 0 picks every eligible post (up to 500 a run). The Daily limit below can lower it." The field reads "posts per run (0 = all eligible)". For example, with 3, a daily rule brings back three posts each day.
+
+- **0** means every eligible post. A run then picks up to 500 posts, and the Rule summary shows "all eligible per run". Rules moved over from the old Global Republish settings with no per-run limit show 0 here, and saving keeps it.
+- Rules that are imported or drafted with AI are held to the same range.
 
 On the free edition every run picks one post.
 
 ## Daily limit (Premium)
 
-"Maximum posts this rule may republish per day. Leave empty for no limit."
+"Most posts this rule may republish per day, counted from midnight. Once it is reached, the rest of that day's runs pick nothing. Leave empty for no limit."
 
 The limit counts the posts this rule has picked since midnight in your site time zone. Once it is reached:
 
 - Later runs that day pick nothing. The schedule carries on, and the run is not counted as a run.
 - A run that would go over the limit picks only the posts that are left, even if **Posts per run** is higher.
 
-The count starts again at midnight. A post that runs later because of the [random delay](/docs/rules/republish-actions/#random-delay-jitter) counts on the day it was picked.
+The count starts again at midnight. A post that runs later because of the [random delay](/docs/rules/schedule/#random-delay-jitter) counts on the day it was picked.
 
 Use the daily limit with a frequent schedule. For example, a rule that runs every hour with 2 posts per run and a daily limit of 6 republishes 6 posts in its first three runs of the day, then stops until midnight.
 
@@ -150,8 +155,8 @@ These options sit in a collapsed **More filters** section. It opens on its own w
 
 | Option | What it does |
 | --- | --- |
-| **Exclude published before** (Premium) | "Posts published before this date are never picked (dd/mm/yyyy)." Enter the date as `dd/mm/yyyy`, for example `31/12/2019`. If you also set a maximum age, the stricter of the two applies. |
-| **Force include posts** | "Comma-separated post IDs that are always eligible, regardless of the filters above." For example `12, 45, 102`. |
+| **Exclude published before** (Premium) | "Posts published before this date are never picked (dd/mm/yyyy). If the Post age window also sets a maximum age, the stricter of the two applies." Enter the date as `dd/mm/yyyy`, for example `31/12/2019`. |
+| **Force include posts** | Post IDs that stay eligible even when they do not match the other filters (terms, authors, age and so on), for example `12, 45, 102`. They must still be one of the rule's post types and statuses. **Force exclude posts**, a post's own opt-out and posts already waiting to republish still win, and they take their turn in the **Pick order**, so they are not always picked on the next run. |
 | **Force exclude posts** | "Comma-separated post IDs that this rule must never pick." For example `7, 88`. |
 | **Featured image required** (Premium) | "Only posts with a featured image will be eligible for republishing." |
 | **Skip sticky posts** (Premium) | "Protect sticky posts from being picked or republished by this rule." |
@@ -180,19 +185,20 @@ See [WooCommerce](/docs/tools/woocommerce/) for details.
 
 ## Search Console targeting (Premium)
 
-The **Search Console targeting** group picks posts by their Google Search performance: "losing clicks, or ranking just off page one." It needs a connected Google Search Console property. Until then it shows **Not connected** with a **Connect Search Console** button.
+The **Search Console targeting** group picks posts by their Google Search performance: losing clicks, ranking just off page one, or about to enter their busy season. It needs a connected Google Search Console property. Until then it shows **Not connected** with a **Connect Search Console** button.
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Target posts by** | **Off**, **Declining clicks** or **Striking distance**. | **Off** |
-| **Minimum click drop** | With **Declining clicks**: only posts whose clicks fell by at least this percentage (1 to 100), and that had 5 or more clicks before. | 30 % |
+| **Target posts by** | **Off**, **Losing traffic**, **Striking distance** or **Seasonal peak**. | **Off** |
+| **Minimum drop** | With **Losing traffic**: only posts whose clicks in the last 28 days fell by at least this percentage (1 to 100) against the same weeks a year earlier, or the 28 days before. Posts need 20 or more clicks before; posts with fewer are judged by impressions (300 or more before). | 30 % |
+| **Republish ahead by** | With **Seasonal peak**: how many days before a post's busy season starts it can be picked (1 to 90). | 21 days |
 | **Average position** | With **Striking distance**: the range of average positions (1 to 100). | 8 to 20 |
 | **Minimum impressions** | With **Striking distance**: impressions a post needs in the last 28 days. | 50 |
 | **Skip top-ranking posts** | Never pick posts that already rank near the top of Google, so a working page is not touched. Works in every mode, including **Off**. | Off |
 | **Top-ranking means** | With **Skip top-ranking posts**: an average position at or better than this (1 to 20) over the last 28 days. | 3 |
 | **When data is missing** | **Use normal ordering** or **Pick nothing** when Search Console data is unavailable. | **Use normal ordering** |
 
-The rule's other filters still apply. See [Search targeting](/docs/insights/search-targeting/) and [Search Console](/docs/insights/search-console/).
+The rule's other filters still apply, but a target's own order replaces **Pick order** (see [Pick order](#pick-order)). Hidden options keep their values: switching **Target posts by** to **Off** and back does not reset **Minimum drop** or the other numbers. See [Search targeting](/docs/insights/search-targeting/) and [Search Console](/docs/insights/search-console/).
 
 ## Related
 

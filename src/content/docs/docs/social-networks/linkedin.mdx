@@ -94,11 +94,11 @@ The **Post type format** setting controls the post:
 
 | Option | What is posted |
 | --- | --- |
-| **Post as Status with Featured Image** (default) | Your template text with the featured image attached. |
-| **Post as Link Preview** | Your template text with an article card: the post title, a description and the featured image as thumbnail. |
+| **Post as Status with Image** (default) | Your template text with the picture the **Image** option chooses attached. |
+| **Post as Link Preview** | Your template text with an article card: the post title, a description and the image as thumbnail. |
 | **Post as Status Message** | Your template text only. |
 
-- Posts without a featured image use the link preview automatically.
+- Posts without an image use the link preview automatically.
 - If the image cannot be uploaded, the post is shared as a link preview and the Event Logs say why.
 - LinkedIn does not read your page's Open Graph tags for the article card. RevivePress sends the title, description and image itself.
 - The text is limited to 3,000 characters. When it is too long, RevivePress shortens only the `%post_content%` part. See [Share templates](/docs/social/share-templates/).
@@ -107,11 +107,11 @@ The **Post type format** setting controls the post:
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Post type format** | How the update appears in your LinkedIn feed (see the table above). | Post as Status with Featured Image |
+| **Post type format** | How the update appears in your LinkedIn feed (see the table above). | Post as Status with Image |
+| **Image** | Picture of an image post, or the thumbnail of the link preview: **Featured image**, **Featured image, or a generated card if there is none** or **Always a generated card**. Hidden for **Post as Status Message**. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
 | **Update template** | The text of the update. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Target post types** | Post types eligible for LinkedIn sharing. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **LinkedIn campaign parameters** | Tracking labels added to LinkedIn links only. See [Click tracking](/docs/social/click-tracking/). | Empty |

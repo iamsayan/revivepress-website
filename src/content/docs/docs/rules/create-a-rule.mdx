@@ -9,7 +9,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 import Screenshot from '~/components/docs/Screenshot.astro';
 
 <Aside type="tip" title="In short">
-Click **Add Rule**, pick how you want to start (a blank rule, a ready-made template, or a sentence that AI turns into a rule), check the settings, and click **Create Rule**. Nothing runs until the rule is saved and turned on.
+Click **Add Rule**, pick how you want to start (a blank rule, a ready-made template, or a sentence that AI turns into a rule), check the settings, and click **Create Rule**. Nothing runs until you click **Create Rule**. A new rule starts with its switch on, so it runs from then on; turn the switch off first to create it paused.
 </Aside>
 
 You create [rules](/docs/getting-started/glossary/#rule) on the **Republish Rules** screen. A short start screen lets you begin from a blank rule, a ready-made template or a description in your own words. Every path ends in the same rule builder. There you check each setting before anything is saved.
@@ -47,7 +47,7 @@ For the full flow, see [Build a rule with AI](/docs/ai/build-rule-with-ai/).
 
 ### Templates
 
-A template is a ready-made rule that opens in the builder for you to check. The builder shows "Started from the “*Template name*” template. Adjust anything you like, then save. Nothing runs until the rule is saved and enabled." Every template:
+A template is a ready-made rule that opens in the builder for you to check. The builder shows "Started from the “*Template name*” template. Adjust anything you like, then click Create Rule. Nothing runs before that, and a rule created with the switch at the top turned off stays paused." Every template:
 
 - picks from **Posts**,
 - uses a **Recurring** schedule that repeats every day, starting today,
@@ -74,7 +74,7 @@ The builder has two columns. The left column holds the settings cards. The right
 
 - **Back** arrow and **All Rules** button: return to the rule list.
 - Title: the rule name, or **New Rule** for an unsaved rule.
-- **Enabled** / **Disabled** switch: whether the rule runs. The switch is saved with the rule.
+- **Enabled** / **Disabled** switch: whether the rule runs. The switch is saved with the rule. It is on for a new rule, so the rule runs as soon as you click **Create Rule**; the line under the title says "Nothing runs until you click Create Rule; turn the switch off first to create it paused."
 - **Add Rule**: starts another rule (shows a lock at the free-edition limit).
 
 ### Settings cards

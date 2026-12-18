@@ -45,9 +45,10 @@ The tag buttons show the most common tags for that network, but every tag on thi
 | Bluesky | **Post template** | `%post_title% %post_url% %hashtags%` |
 | Telegram | **Message template** | `%post_title%`, a blank line, `%post_url%`, then `%hashtags%` on the next line |
 | Discord | **Message template** | `%post_title% %post_url%` |
+| Google Business Profile | **Update template** | `%post_title%`, a blank line, then `%post_content%` |
 
 <Aside type="note">
-The default appears in the field until you change it. It is stored the first time you save the settings. For Threads, Instagram, Mastodon, Bluesky, Telegram and Discord, an empty template falls back to the default above.
+The default appears in the field until you change it. It is stored the first time you save the settings. For Threads, Instagram, Mastodon, Bluesky, Telegram, Discord and Google Business Profile, an empty template falls back to the default above.
 </Aside>
 
 The **Content source** option next to the template decides what `%post_content%` and `%post_content_N%` contain: the full post content or **Post Excerpt** (the short summary of the post).
@@ -142,8 +143,9 @@ Codes such as `&amp;` are turned into the real characters (`&`) before counting,
 | Bluesky | 300 characters | Characters |
 | Telegram | 1,024 as a photo caption, 4,096 as a text message | An emoji counts as 2 |
 | Discord | 2,000 characters | Characters |
+| Google Business Profile | 1,500 characters | Characters |
 
-Telegram uses the 1,024 limit when **Send as photo** is on and the post has an image, and 4,096 otherwise.
+A Telegram photo caption is limited to 1,024 characters and a text message to 4,096. AI captions are written for 1,024 unless **Image** is set to **No image: text message with a link preview**.
 
 ## Per-account templates
 
