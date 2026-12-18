@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import sitemap from '@astrojs/sitemap';
 
 /**
  * One docs sidebar group per folder in src/content/docs/docs. Pages inside
@@ -28,6 +29,14 @@ export default defineConfig({
 		'/docs/settings/newsletter/': '/docs/settings/emails-and-reports/',
 	},
 	integrations: [
+		// /sitemap-index.xml (linked from robots.txt and every page's head).
+		// Covers the marketing pages and the docs; redirects are left out
+		// by the integration itself. Starlight uses this one instead of
+		// adding its own.
+		sitemap({
+			// The customer portal sign-in has nothing for search results.
+			filter: (page) => !new URL(page).pathname.startsWith('/account/'),
+		}),
 		starlight({
 			title: 'RevivePress Docs',
 			description:
@@ -44,7 +53,10 @@ export default defineConfig({
 				Footer: './src/components/docs/Footer.astro',
 				MobileMenuFooter: './src/components/docs/MobileMenuFooter.astro',
 			},
-			head: [{ tag: 'meta', attrs: { name: 'theme-color', content: '#04061a' } }],
+			head: [
+				{ tag: 'meta', attrs: { name: 'theme-color', content: '#04061a' } },
+				{ tag: 'link', attrs: { rel: 'sitemap', href: '/sitemap-index.xml' } },
+			],
 			// Each docs page's share image (src/pages/og/).
 			routeMiddleware: './src/routeData.ts',
 			sidebar: [

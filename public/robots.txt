@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wprevivepress.com/sitemap-index.xml
