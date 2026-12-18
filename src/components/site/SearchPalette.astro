@@ -106,6 +106,7 @@ const quick = [
 			if (!found || mine !== seq) return;
 			const data = await Promise.all(found.results.slice(0, 8).map((r) => r.data()));
 			if (mine !== seq) return;
+			document.dispatchEvent(new CustomEvent('rp:search', { detail: { term: q, count: data.length } }));
 			status.textContent = data.length ? `${data.length} result${data.length === 1 ? '' : 's'}` : `Nothing found for “${q}”. Try another word, or browse the docs.`;
 			list.innerHTML = data
 				.map(

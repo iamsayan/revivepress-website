@@ -5,8 +5,22 @@
 import Default from '@astrojs/starlight/components/Footer.astro';
 import { ANALYTICS, LINKS, TRADEMARKS } from '../../data/site';
 import Consent from '../analytics/Consent.astro';
+import Events from '../analytics/Events.astro';
 ---
 
+{ANALYTICS.measurementId && (
+	<div class="rp-helpful" data-helpful>
+		<p class="rp-helpful__ask">
+			<span>Was this page helpful?</span>
+			<button type="button" data-helpful-answer="yes">Yes</button>
+			<button type="button" data-helpful-answer="no">No</button>
+		</p>
+		<p class="rp-helpful__thanks" data-helpful-thanks hidden>
+			Thanks for telling us.
+			<span data-helpful-more hidden> If something was missing or wrong, <a href={LINKS.support}>submit a ticket</a> and we'll fix the page.</span>
+		</p>
+	</div>
+)}
 <Default />
 <p class="rp-foot">
 	<a href="/">RevivePress</a>
@@ -19,6 +33,23 @@ import Consent from '../analytics/Consent.astro';
 </p>
 <p class="rp-legal">{TRADEMARKS}</p>
 <Consent />
+<Events />
+
+<script>
+	// "Was this page helpful?": one answer per page view, sent as docs_feedback.
+	document.querySelectorAll<HTMLElement>('[data-helpful]').forEach((box) => {
+		box.addEventListener('click', (event) => {
+			const button = (event.target as Element).closest<HTMLButtonElement>('[data-helpful-answer]');
+			if (!button) return;
+			const answer = button.dataset.helpfulAnswer!;
+			const w = window as any;
+			if (typeof w.gtag === 'function') w.gtag('event', 'docs_feedback', { helpful: answer, page_path: location.pathname });
+			box.querySelector<HTMLElement>('.rp-helpful__ask')!.hidden = true;
+			box.querySelector<HTMLElement>('[data-helpful-thanks]')!.hidden = false;
+			box.querySelector<HTMLElement>('[data-helpful-more]')!.hidden = answer !== 'no';
+		});
+	});
+</script>
 
 <style>
 	.rp-legal {
@@ -36,6 +67,42 @@ import Consent from '../analytics/Consent.astro';
 		padding-top: 1.25rem;
 		border-top: 1px solid var(--sl-color-hairline);
 		font-size: var(--sl-text-sm);
+	}
+
+	.rp-helpful {
+		margin: 2.5rem 0 1.5rem;
+		padding: 0.9rem 1.1rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.6rem;
+		font-size: var(--sl-text-sm);
+	}
+
+	.rp-helpful p {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+		margin: 0;
+	}
+
+	.rp-helpful p[hidden],
+	.rp-helpful span[hidden] {
+		display: none;
+	}
+
+	.rp-helpful button {
+		padding: 0.25rem 0.9rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		background: none;
+		color: var(--sl-color-white);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.rp-helpful button:hover,
+	.rp-helpful button:focus-visible {
+		border-color: var(--sl-color-accent);
 	}
 
 	.rp-foot a {

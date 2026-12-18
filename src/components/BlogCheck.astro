@@ -109,6 +109,18 @@ import { LINKS } from '../data/site';
 			result.hidden = false;
 		};
 
+		// For analytics/Events.astro: how the check went and, roughly, how much
+		// of the blog is behind. Never the blog's address or posts.
+		const report = (r: Result | string) => {
+			let detail: Record<string, string> = { result: typeof r === 'string' ? r : 'shown' };
+			if (typeof r !== 'string') {
+				const behind = r.bands.aging + r.bands.stale + r.bands.old;
+				const share = r.total ? Math.round((behind / r.total) * 100) : -1;
+				detail = share < 0 ? { result: 'no_posts' } : { result: 'shown', staleShare: share < 25 ? '0-24%' : share < 50 ? '25-49%' : share < 75 ? '50-74%' : '75-100%' };
+			}
+			document.dispatchEvent(new CustomEvent('rp:blog-check', { detail }));
+		};
+
 		form.addEventListener('submit', async (e) => {
 			e.preventDefault();
 			const url = input.value.trim();
@@ -135,12 +147,15 @@ import { LINKS } from '../data/site';
 				if (!data.ok) {
 					status.textContent = data.message || 'That did not work. Check the address and try again.';
 					result.hidden = true;
+					report(String(data.code || 'error'));
 					return;
 				}
 				status.textContent = '';
 				show(data as Result);
+				report(data as Result);
 			} catch {
 				status.textContent = 'We could not run the check. Check your connection and try again.';
+				report('network_error');
 			} finally {
 				button.disabled = false;
 				root.classList.remove('is-busy');

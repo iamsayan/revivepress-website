@@ -1,0 +1,139 @@
+---
+/**
+ * Google Analytics events beyond page views, on every page and in the docs
+ * (next to analytics/Consent.astro). Everything goes through gtag, so the
+ * visitor's consent choice applies, and nothing is sent while no
+ * Measurement ID is set (data/site.ts).
+ *
+ * Events (parameters in brackets; register them as custom dimensions in GA4
+ * to see them in reports, see ANALYTICS.md):
+ *
+ * - get_free [link_location, link_text]: a link to the free plugin on
+ *   WordPress.org. The site's main conversion.
+ * - cta_click [cta_text, cta_location, link_url]: any button-style link
+ *   (.btn) or element with data-track, except the get_free links.
+ * - pricing_cycle [billing_cycle]: Annual / Lifetime on the pricing page.
+ *   (begin_checkout and begin_trial come from components/Checkout.astro.)
+ * - faq_open [question, faq_location]: an FAQ or other <details> opened.
+ * - tab_select [tab_text, tab_location]: a tab picked (social previews).
+ * - widget_use [widget]: first use of an interactive demo
+ *   ([data-track-widget]) on a page.
+ * - blog_check [check_result, stale_share]: the "Check my blog" tool ran
+ *   (BlogCheck.astro dispatches rp:blog-check). Never the blog's address.
+ * - search_no_results [search_term]: a search with nothing found (site
+ *   palette through rp:search, docs search in Consent.astro).
+ * - docs_feedback [helpful, page_path]: "Was this page helpful?" in the docs.
+ * - page_not_found [page_path, page_referrer]: from pages/404.astro.
+ */
+import { ANALYTICS } from '../../data/site';
+
+const id = ANALYTICS.measurementId.trim();
+---
+
+{id && <div hidden data-events></div>}
+
+<script>
+	const w = window as any;
+	const on = () => !!document.querySelector('[data-events]') && typeof w.gtag === 'function';
+	const send = (name: string, params: Record<string, unknown>) => {
+		if (on()) w.gtag('event', name, params);
+	};
+	w.rpTrack = send;
+
+	const clean = (text: string | null | undefined, max = 100) => (text || '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+	/** Which part of the page an element is in: data-track-section, a section's id, or the landmark. */
+	const where = (el: Element) => {
+		const box = el.closest('[data-track-section], header, footer, nav, aside, section, .sl-markdown-content, main');
+		if (!box) return 'page';
+		if (box.matches('.sl-markdown-content')) return 'docs-content';
+		const heading = box.matches('section') ? box.querySelector('h1, h2, h3')?.textContent : '';
+		return (
+			box.getAttribute('data-track-section') ||
+			box.id ||
+			(box.getAttribute('aria-labelledby') || '').replace(/-title$/, '') ||
+			// An unnamed section: its heading, as a slug ("choose-a-plan").
+			clean(heading, 40).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
+			box.tagName.toLowerCase()
+		);
+	};
+
+	const label = (el: Element) => clean(el.getAttribute('data-track-label') || el.getAttribute('aria-label') || el.textContent);
+
+	/** Host and path only: no query strings (they can carry checkout or campaign data). */
+	const target = (a: HTMLAnchorElement) => {
+		try {
+			const u = new URL(a.href, location.href);
+			return u.host === location.host ? u.pathname : `${u.host}${u.pathname}`;
+		} catch {
+			return '';
+		}
+	};
+
+	document.addEventListener('click', (event) => {
+		const el = (event.target as Element).closest<HTMLElement>('a, button, [data-track]');
+		if (!el) return;
+
+		if (el.matches('a[href*="wordpress.org/plugins/wp-auto-republish"]')) {
+			send('get_free', { link_location: where(el), link_text: label(el) });
+			return;
+		}
+
+		if (el.matches('[role="tab"]')) {
+			send('tab_select', { tab_text: label(el), tab_location: where(el) });
+			return;
+		}
+
+		if (el.matches('.btn, [data-track]')) {
+			send('cta_click', {
+				cta_text: label(el),
+				cta_location: where(el),
+				link_url: el instanceof HTMLAnchorElement ? target(el) : undefined,
+			});
+		}
+	});
+
+	// <details> toggles don't bubble: listen while capturing.
+	document.addEventListener(
+		'toggle',
+		(event) => {
+			const details = event.target as HTMLDetailsElement;
+			if (!(details instanceof HTMLDetailsElement) || !details.open) return;
+			send('faq_open', { question: clean(details.querySelector('summary')?.textContent), faq_location: where(details) });
+		},
+		true,
+	);
+
+	document.addEventListener('change', (event) => {
+		const input = event.target as HTMLInputElement;
+		if (input.matches?.('input[name="cycle"][data-cycle]') && input.checked) {
+			send('pricing_cycle', { billing_cycle: input.value });
+		}
+
+		const widget = input.closest?.<HTMLElement>('[data-track-widget]');
+		if (widget && !widget.dataset.tracked) {
+			widget.dataset.tracked = '1';
+			send('widget_use', { widget: widget.dataset.trackWidget });
+		}
+	});
+
+	// Demos driven by buttons rather than inputs.
+	document.addEventListener('click', (event) => {
+		const widget = (event.target as Element).closest?.<HTMLElement>('[data-track-widget]');
+		if (widget && !widget.dataset.tracked && (event.target as Element).closest('button')) {
+			widget.dataset.tracked = '1';
+			send('widget_use', { widget: widget.dataset.trackWidget });
+		}
+	});
+
+	document.addEventListener('rp:blog-check', (event) => {
+		const d = (event as CustomEvent).detail || {};
+		send('blog_check', { check_result: d.result, stale_share: d.staleShare });
+	});
+
+	document.addEventListener('rp:search', (event) => {
+		const d = (event as CustomEvent).detail || {};
+		const term = clean(String(d.term || '').toLowerCase(), 80);
+		if (term.length >= 3 && d.count === 0) send('search_no_results', { search_term: term });
+	});
+</script>

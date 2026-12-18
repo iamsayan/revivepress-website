@@ -120,6 +120,12 @@ const id = ANALYTICS.measurementId.trim();
 			if (term.length < 3 || term === last) return;
 			last = term;
 			w.gtag('event', 'search', { search_term: term });
+
+			// Docs search (Pagefind UI): report searches that found nothing.
+			if (input.matches('.pagefind-ui__search-input')) {
+				const message = input.closest('.pagefind-ui')?.querySelector('.pagefind-ui__message')?.textContent || '';
+				if (/^No results/i.test(message.trim())) document.dispatchEvent(new CustomEvent('rp:search', { detail: { term, count: 0 } }));
+			}
 		}, 1500);
 	});
 </script>

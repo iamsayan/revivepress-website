@@ -12,10 +12,23 @@
  */
 const GA_MEASUREMENT_ID = 'G-6714WNB4MZ';
 
+/**
+ * Cloudflare Web Analytics: the site's beacon token (Cloudflare dashboard >
+ * Web Analytics > the site > "Manage site" > JS snippet, the "token" value).
+ * It is public: it ends up in every page. Cookieless, so it needs no consent
+ * and counts every visitor, also those who decline Google Analytics. While
+ * empty, nothing loads. PUBLIC_CF_BEACON in the build environment wins.
+ *
+ * Use this or the dashboard's "automatic setup", not both: each would count
+ * every visit.
+ */
+const CF_BEACON_TOKEN = '170584b2eb934e4397b263dea6e44e42';
+
 export const ANALYTICS = {
 	measurementId: (import.meta.env.PUBLIC_GA_ID as string | undefined) || GA_MEASUREMENT_ID,
 	/** Where gtag.js is loaded from. PUBLIC_GTAG_SRC is only for local tests. */
 	src: (import.meta.env.PUBLIC_GTAG_SRC as string | undefined) || 'https://www.googletagmanager.com/gtag/js',
+	cloudflareToken: ((import.meta.env.PUBLIC_CF_BEACON as string | undefined) || CF_BEACON_TOKEN).trim(),
 };
 
 export const LINKS = {

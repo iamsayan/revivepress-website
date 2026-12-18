@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { LINKS } from '../data/site';
+import { ANALYTICS, LINKS } from '../data/site';
 
 /** Change this date whenever the policy changes. */
 const updated = '18 December 2026';
@@ -58,7 +58,8 @@ const sections = [
 		<ul>
 			<li>the pages you view, the page that sent you here, and how long you stay;</li>
 			<li>your approximate location (country and city), device type, browser and screen size;</li>
-			<li>what you search for on this site, and whether you start or complete a purchase.</li>
+			<li>what you search for on this site, and whether you start or complete a purchase;</li>
+			<li>which buttons and links you click, which questions you open, your answer to "Was this page helpful?" in the docs, and the rough result of "Check my blog" (how many posts are behind, as a range; never the blog's address).</li>
 		</ul>
 		<p>
 			Google Analytics does not log or store IP addresses, and we do not use it for advertising or to identify you. Google
@@ -71,6 +72,14 @@ const sections = [
 			the cookie banner. Elsewhere they are on unless you turn them off. Either way, you can change your mind at any time with{" "}
 			<button class="policy__link" type="button" data-cookie-settings>Cookie settings</button> (also at the foot of every page).
 		</p>
+
+		{ANALYTICS.cloudflareToken && (
+			<p>
+				We also count page views with Cloudflare Web Analytics. It sets no cookies, stores nothing in your browser and does not
+				identify you: it records the page, the page that sent you here, your country, device type and browser, and how fast the
+				page loaded.
+			</p>
+		)}
 
 		<h2 id="cookies-and-storage">Cookies and storage</h2>
 		<div class="policy__table">
@@ -117,7 +126,7 @@ const sections = [
 		<h2 id="who-else-handles-your-data">Who else handles your data</h2>
 		<p>We do not sell your data or share it for advertising. These services handle it for us, for the reasons above:</p>
 		<ul>
-			<li><strong>Cloudflare</strong> hosts this website and sees your IP address to deliver pages and block attacks.</li>
+			<li><strong>Cloudflare</strong> hosts this website and sees your IP address to deliver pages and block attacks{ANALYTICS.cloudflareToken ? ', and provides Cloudflare Web Analytics' : ''}.</li>
 			<li><strong>Google</strong> provides Google Analytics.</li>
 			<li><strong>Freemius</strong> handles checkout, licenses, the customer portal and affiliate payouts.</li>
 			<li><strong>Our help desk and email providers</strong> store support tickets and emails.</li>

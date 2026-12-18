@@ -37,6 +37,20 @@ const places = [
 	</section>
 </Base>
 
+<script>
+	// Broken links: the missing path and where the visitor came from (the
+	// referring page's host and path only).
+	const w = window as any;
+	if (typeof w.gtag === 'function') {
+		let from = '';
+		try {
+			const r = new URL(document.referrer);
+			from = `${r.host}${r.pathname}`;
+		} catch {}
+		w.gtag('event', 'page_not_found', { page_path: location.pathname, page_referrer: from || '(direct)' });
+	}
+</script>
+
 <style>
 	.lost__code {
 		margin-bottom: 1rem;
