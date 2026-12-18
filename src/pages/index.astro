@@ -12,6 +12,7 @@ import BlogCheck from '../components/BlogCheck.astro';
 import { NETWORKS } from '../data/networks';
 import { LINKS, PLANS } from '../data/site';
 import { SITES, WPORG } from '../data/wporg';
+import { RELEASE } from '../data/release';
 import { SHOWN_REVIEWS } from '../data/reviews';
 import Stars from '../components/Stars.astro';
 
@@ -70,10 +71,12 @@ const fmtMonth = (iso: string) =>
 		<div class="sky" aria-hidden="true"></div>
 
 		<div class="wrap hero__copy">
-			<a class="pill pill--brand hero__news rise" href={LINKS.changelog}>
-				<span class="hero__dot" aria-hidden="true"></span>
-				New in 2.1.1: Content Health, Undo and AI usage
-			</a>
+			{RELEASE && (
+				<a class="pill pill--brand hero__news rise" href={RELEASE.href}>
+					<span class="hero__dot" aria-hidden="true"></span>
+					New in {RELEASE.version}: {RELEASE.summary.replace(/\.$/, '')}
+				</a>
+			)}
 			<h1 id="hero-title" class="rise" style="--d:80ms">Your old posts deserve a second sunrise.</h1>
 			<p class="lede rise" style="--d:160ms">RevivePress puts your best older WordPress posts back on the front page, on a schedule you set. It refreshes them with your own AI, shares them to 12 networks and shows the readers they bring back.</p>
 			<div class="actions rise" style="--d:240ms">
@@ -558,8 +561,23 @@ const fmtMonth = (iso: string) =>
 
 	.hero__news {
 		gap: 0.55rem;
+		max-width: 100%;
 		margin-bottom: 1.75rem;
 		text-decoration: none;
+		/* The text follows each release, so it may need two lines on a phone. */
+		white-space: normal;
+		text-wrap: balance;
+	}
+
+	.hero__dot {
+		flex: none;
+	}
+
+	@media (max-width: 30rem) {
+		.hero__news {
+			border-radius: 0.9rem;
+			padding-block: 0.35rem;
+		}
 	}
 
 	.hero__news:hover {
