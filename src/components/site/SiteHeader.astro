@@ -1,7 +1,9 @@
 ---
 /**
- * The header of every page, docs included. In the docs, Starlight's search
- * and theme switch go in the `tools` slot (see components/docs/Header.astro).
+ * The one header of wprevivepress.com: the same floating glass bar on every
+ * page and in the docs. Pages leave the `search` slot empty and get a search
+ * button that opens the docs with search open; the docs put Starlight's own
+ * search there (see components/docs/Header.astro).
  */
 import { LINKS } from '../../data/site';
 import { NAV, isCurrent } from '../../data/nav';
@@ -9,24 +11,21 @@ import { NAV, isCurrent } from '../../data/nav';
 interface Props {
 	/** Current path, for aria-current. */
 	path: string;
+	/** Show the "Docs" tag next to the brand. */
+	docs?: boolean;
 }
 
-const { path } = Astro.props;
+const { path, docs = false } = Astro.props;
+const hasSearch = Astro.slots.has('search');
 ---
 
 <header class="site-head" data-head>
-	<div class="wrap site-head__row">
+	<div class="site-head__bar">
 		<a class="brand" href="/">
 			<img src="/logo.png" alt="" width="30" height="30" />
-			RevivePress
+			<span class="brand__name">RevivePress</span>
+			{docs && <span class="brand__docs">Docs</span>}
 		</a>
-
-		<slot name="tools" />
-
-		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
-			<span class="sr-only">Menu</span>
-			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-		</button>
 
 		<nav class="nav" id="site-nav" aria-label="Main">
 			<div class="nav__links">
@@ -37,21 +36,44 @@ const { path } = Astro.props;
 				))}
 			</div>
 			<div class="nav__end">
-				<a href={LINKS.accountPage} aria-current={isCurrent(path, LINKS.accountPage) ? 'page' : undefined}>My Account</a>
+				<a href={LINKS.accountPage} aria-current={isCurrent(path, LINKS.accountPage) ? 'page' : undefined}>My account</a>
 				<a class="btn btn--primary btn--sm" href={LINKS.free}>Get it free</a>
 			</div>
 		</nav>
+
+		<div class="site-head__search">
+			{hasSearch ? (
+				<slot name="search" />
+			) : (
+				<a class="head-search" href="/docs/#search" aria-label="Search the docs">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+					<span>Search docs</span>
+				</a>
+			)}
+		</div>
+
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+			<span class="sr-only">Menu</span>
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg>
+		</button>
 	</div>
 </header>
 
 <script>
-	// Mobile menu, and the header's hairline once the page scrolls.
+	// Mobile menu, and a firmer bar once the page scrolls.
 	const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
 	const nav = document.getElementById('site-nav');
 	toggle?.addEventListener('click', () => {
 		const open = toggle.getAttribute('aria-expanded') !== 'true';
 		toggle.setAttribute('aria-expanded', String(open));
 		nav?.classList.toggle('is-open', open);
+	});
+	document.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape' && nav?.classList.contains('is-open')) {
+			nav.classList.remove('is-open');
+			toggle?.setAttribute('aria-expanded', 'false');
+			toggle?.focus();
+		}
 	});
 
 	const head = document.querySelector('[data-head]');

@@ -11,11 +11,11 @@ import { LINKS, PORTAL } from '../data/site';
 		</div>
 	</section>
 
-	<section class="account" aria-label="Customer portal">
+	<section class="account hero-follow" aria-label="Customer portal">
 		<div class="wrap">
 			<!-- Freemius' portal is a page on users.freemius.com in an iframe; it
 			     is inserted after this anchor. data-state follows the sign-in. -->
-			<div class="account__card" data-portal data-state="loading" data-store={PORTAL.storeId} data-product={PORTAL.productId} data-key={PORTAL.publicKey} data-page={PORTAL.pageUrl}>
+			<div class="account__card theme-light" data-portal data-state="loading" data-store={PORTAL.storeId} data-product={PORTAL.productId} data-key={PORTAL.publicKey} data-page={PORTAL.pageUrl}>
 				<div id="fs_dashboard_anchor" hidden></div>
 
 				<div class="account__wait" data-portal-wait>
@@ -124,16 +124,13 @@ import { LINKS, PORTAL } from '../data/site';
 </script>
 
 <style>
-	.account-hero {
-		padding-bottom: clamp(2rem, 4vw, 3rem);
-	}
-
-	/* The portal sits in a white card, aligned with the heading. Signed out
+	/* The portal is light (Freemius draws it), so its card keeps the light theme. It sits in a white card, centred under the heading. Signed out
 	   it is a narrow sign-in form; signed in it gets the room of a
 	   dashboard and scrolls inside the frame. */
 	.account__card {
 		position: relative;
 		max-width: 100%;
+		margin-inline: auto;
 		overflow: hidden;
 		border: 1px solid var(--line);
 		border-radius: var(--r-lg);

@@ -5,17 +5,25 @@
 
 /* Dark mode (Starlight's default root). */
 :root {
-	--sl-color-accent-low: #0e2a5c;
-	--sl-color-accent: #3b82f6;
-	--sl-color-accent-high: #c7dbff;
-	--sl-color-white: #ffffff;
-	--sl-color-gray-1: #eef1f4;
-	--sl-color-gray-2: #c6ccd3;
-	--sl-color-gray-3: #9aa3ad;
-	--sl-color-gray-4: #5e6873;
-	--sl-color-gray-5: #3a424b;
-	--sl-color-gray-6: #1f252c;
-	--sl-color-black: #14181d;
+	/* The website's night palette (styles/shell.css), so the docs and the
+	   website are one site. */
+	--sl-color-accent-low: #14205a;
+	--sl-color-accent: #2f6dff;
+	--sl-color-accent-high: #b8d0ff;
+	--sl-color-white: #f4f6ff;
+	--sl-color-gray-1: #dde2f5;
+	--sl-color-gray-2: #b8bfdc;
+	--sl-color-gray-3: #8088ad;
+	--sl-color-gray-4: #4c5480;
+	--sl-color-gray-5: #232a55;
+	--sl-color-gray-6: #0f1438;
+	--sl-color-black: #04061a;
+	--sl-color-bg-nav: transparent;
+	--sl-color-bg-sidebar: #04061a;
+	--sl-color-hairline: rgba(255, 255, 255, 0.08);
+	--sl-color-hairline-light: rgba(255, 255, 255, 0.12);
+	--sl-color-hairline-shade: transparent;
+	--sl-nav-height: 4.75rem;
 
 	/* Outfit, self-hosted from @fontsource-variable/outfit (no Google Fonts
 	   request); the system stack is the fallback while it loads. */
@@ -23,8 +31,8 @@
 	--sl-content-width: 48rem;
 
 	/* Brand blue for "tip" asides, Premium badges and accents. */
-	--rp-brand: #3b82f6;
-	--rp-brand-text: #9ec2ff;
+	--rp-brand: #2f6dff;
+	--rp-brand-text: #8db4ff;
 	--rp-brand-soft: rgb(59 130 246 / 0.16);
 	--rp-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
 }
@@ -606,4 +614,188 @@
 
 .card .body > :first-child {
 	margin-top: 0;
+}
+
+/* Primary buttons in the brand blue in both themes, like the website. */
+.sl-link-button.primary {
+	background: #2f6dff;
+	border-color: #2f6dff;
+	color: #fff;
+}
+
+.sl-link-button.primary:hover {
+	background: #3f86ff;
+	border-color: #3f86ff;
+	color: #fff;
+}
+
+:root[data-theme='light'] .sl-link-button.primary {
+	background: #005ae0;
+	border-color: #005ae0;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* The website's header inside Starlight's top bar                    */
+/* ------------------------------------------------------------------ */
+
+/* Starlight's bar becomes a transparent strip; the site's floating glass bar
+   (styles/shell.css) sits in it, exactly as on the website. */
+.header {
+	padding: 0 !important;
+	border-bottom: 0 !important;
+	background: transparent !important;
+}
+
+.header .site-head {
+	position: static;
+	height: 100%;
+	padding-top: 10px;
+}
+
+/* A soft fade under the bar, so text scrolling under it stays out of the way. */
+.header::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 -12px;
+	z-index: -1;
+	background: linear-gradient(180deg, #04061a 55%, rgba(4, 6, 26, 0));
+	pointer-events: none;
+}
+
+/* Starlight's search button, drawn like the site's search field. */
+.docs-search site-search > button[data-open-modal] {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	width: 15rem;
+	max-width: 100%;
+	height: 38px;
+	padding: 0 0.6rem 0 0.8rem;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.04);
+	color: #8088ad;
+	font-size: 0.9rem;
+}
+
+.docs-search site-search > button[data-open-modal]:hover {
+	border-color: rgba(255, 255, 255, 0.15);
+	color: #b8bfdc;
+}
+
+/* Starlight draws the shortcut as one <kbd> holding two (⌘ and K): one
+   small outlined key cap around both, none on the inner ones. */
+.docs-search site-search > button[data-open-modal] > kbd {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.15rem;
+	margin-left: auto;
+	padding: 0.05rem 0.4rem;
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 6px;
+	background: transparent;
+	color: #8088ad;
+	font-size: 0.75rem;
+}
+
+.docs-search site-search > button[data-open-modal] > kbd kbd {
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+}
+
+/* Starlight's sidebar button (phones) as a round glass button beside the bar. */
+.sl-menu-button {
+	top: calc(10px + (60px - var(--sl-menu-button-size)) / 2) !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	border-radius: 999px !important;
+	background: rgba(8, 11, 36, 0.8) !important;
+	color: #f4f6ff !important;
+	box-shadow: none !important;
+	backdrop-filter: blur(18px);
+}
+
+/* On phones the docs use Starlight's menu (sidebar plus the site's links at
+   its foot), so the bar's own menu button and link list stay hidden. */
+@media (max-width: 49.99em) {
+	.header .nav-toggle,
+	.header .nav {
+		display: none !important;
+	}
+
+	.header .site-head {
+		padding-inline: 0.75rem calc(0.75rem + var(--sl-menu-button-size) + 0.5rem);
+	}
+
+	.header .site-head__bar .site-head__search {
+		margin-left: auto;
+	}
+
+	.docs-search site-search > button[data-open-modal] {
+		width: 38px;
+		padding: 0;
+		justify-content: center;
+	}
+}
+
+/* Between phone and wide desktop, the bar's menu button opens the site's links. */
+@media (min-width: 50em) and (max-width: 920px) {
+	.docs-search site-search > button[data-open-modal] {
+		width: 38px;
+		padding: 0;
+		justify-content: center;
+	}
+}
+
+@media (max-width: 1080px) {
+	.docs-search site-search > button[data-open-modal] > span,
+	.docs-search site-search > button[data-open-modal] kbd {
+		display: none;
+	}
+
+	.docs-search site-search > button[data-open-modal] {
+		width: 38px;
+		padding: 0;
+		justify-content: center;
+	}
+}
+
+/* The docs' landing hero under the same sky as the website's heroes. The
+   glow reaches past the column, so its panel clips it (overflow alone does
+   not stop phones from widening the page). */
+.content-panel:has(.hero) {
+	contain: paint;
+}
+
+.hero {
+	position: relative;
+	isolation: isolate;
+}
+
+.hero::before {
+	content: '';
+	position: absolute;
+	inset: -6rem -40vw -4rem;
+	z-index: -1;
+	background:
+		radial-gradient(35% 50% at 70% 45%, rgba(47, 109, 255, 0.28), transparent 70%),
+		linear-gradient(rgba(141, 180, 255, 0.06) 1px, transparent 1px) 0 0 / 64px 64px,
+		linear-gradient(90deg, rgba(141, 180, 255, 0.06) 1px, transparent 1px) 0 0 / 64px 64px;
+	mask-image: radial-gradient(50% 60% at 55% 45%, #000 20%, transparent 75%);
+	-webkit-mask-image: radial-gradient(50% 60% at 55% 45%, #000 20%, transparent 75%);
+	pointer-events: none;
+}
+
+.hero img {
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 18px;
+	box-shadow: 0 40px 100px -40px rgba(47, 109, 255, 0.55), 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+.sl-link-button {
+	border-radius: 999px !important;
 }

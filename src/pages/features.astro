@@ -182,7 +182,11 @@ const allPremium = (area: Area) => area.items.every((item) => item.premium);
 				<a class="btn btn--primary" href={LINKS.free}>Get the free plugin</a>
 				<a class="btn btn--ghost" href="/free-vs-premium/">Compare free and Premium</a>
 			</div>
+		</div>
+	</section>
 
+	<section class="hero-follow">
+		<div class="wrap">
 			<nav aria-label="Feature areas">
 				<ul class="toc">
 					{areas.map((area) => (
@@ -375,7 +379,7 @@ const allPremium = (area: Area) => area.items.every((item) => item.premium);
 		padding: 0.5rem 0.65rem;
 		border: 1px solid var(--line);
 		border-radius: 10px;
-		background: #fff;
+		background: var(--surface);
 		font-size: 0.925rem;
 		font-weight: 520;
 	}

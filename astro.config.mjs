@@ -34,9 +34,11 @@ export default defineConfig({
 			disable404Route: true,
 			components: {
 				Header: './src/components/docs/Header.astro',
+				ThemeProvider: './src/components/docs/ThemeProvider.astro',
 				Footer: './src/components/docs/Footer.astro',
+				MobileMenuFooter: './src/components/docs/MobileMenuFooter.astro',
 			},
-			head: [{ tag: 'meta', attrs: { name: 'theme-color', content: '#005ae0' } }],
+			head: [{ tag: 'meta', attrs: { name: 'theme-color', content: '#04061a' } }],
 			sidebar: [
 				group('Getting started', 'getting-started'),
 				group('Republish rules', 'rules'),

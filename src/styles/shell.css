@@ -1,0 +1,462 @@
+/*
+ * The shared shell of wprevivepress.com: design tokens, buttons and the one
+ * header. Loaded by the website (through global.css) and by the docs
+ * (components/docs/Header.astro), so both are the same site. Only classes
+ * here, no element rules, so it cannot restyle Starlight's articles.
+ */
+
+:root {
+	color-scheme: dark;
+
+	/* Night */
+	--paper: #04061a;
+	--paper-2: #070a24;
+	--paper-3: rgba(255, 255, 255, 0.07);
+	--surface: #0b0f2e;
+	--surface-2: #10153a;
+	--line: rgba(255, 255, 255, 0.08);
+	--line-2: rgba(255, 255, 255, 0.15);
+
+	/* Ink */
+	--ink: #f4f6ff;
+	--ink-2: #b8bfdc;
+	--ink-3: #8088ad;
+
+	/* Brand blue (actions) and dawn (light, Premium) */
+	--brand: #2f6dff;
+	--brand-ink: #4d84ff;
+	--brand-text: #8db4ff;
+	--brand-wash: rgba(77, 132, 255, 0.14);
+	--glow: rgba(47, 109, 255, 0.5);
+	--dawn: #ffbe7a;
+	--dawn-2: #ff8f5a;
+	--dawn-wash: rgba(255, 190, 122, 0.12);
+
+	/* Stage (inside product demos) */
+	--stage: #0a0e2c;
+	--stage-2: #131a46;
+	--stage-line: rgba(255, 255, 255, 0.09);
+	--stage-ink: #eef1ff;
+	--stage-ink-2: #a3abcf;
+
+	/* Freshness scale, as in the plugin's Content Health */
+	--fresh: #43d39a;
+	--aging: #f5c04a;
+	--stale: #ff9156;
+	--old: #ff6457;
+
+	/* Type */
+	--font: 'Outfit Variable', 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--step--1: 0.875rem;
+	--step-0: 1.0625rem;
+	--step-1: 1.25rem;
+	--step-2: clamp(1.45rem, 1.2rem + 0.9vw, 1.85rem);
+	--step-3: clamp(2.2rem, 1.4rem + 3vw, 3.75rem);
+	--step-4: clamp(3rem, 1.4rem + 6.4vw, 6.4rem);
+
+	/* Space and shape */
+	--wrap: 1200px;
+	--gutter: clamp(1.25rem, 4vw, 2.5rem);
+	--section: clamp(5rem, 10vw, 9rem);
+	--r-sm: 10px;
+	--r: 16px;
+	--r-lg: 24px;
+	--shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 40px -24px rgba(0, 0, 0, 0.8);
+	--shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 50px 100px -40px rgba(0, 0, 0, 0.9);
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+	/* Names the demo components (HeroFeed, RulePlayground) use. */
+	--blue: var(--brand);
+	--blue-deep: var(--brand-ink);
+	--blue-soft: var(--brand-wash);
+	--mist: var(--paper-2);
+	--night: var(--stage);
+	--on-dark: #aab3d6;
+	--green: var(--fresh);
+	--green-soft: rgba(67, 211, 154, 0.14);
+	--mint: #43d39a;
+	--cyan: #6fd8ff;
+	--sky: #4d84ff;
+	--radius-m: 14px;
+	--radius-l: 18px;
+	--radius-xl: 24px;
+	--shadow-screen: var(--shadow-lg);
+	--ease-out: var(--ease);
+}
+
+/* Light, for things that are light in the real product. */
+.theme-light {
+	color-scheme: light;
+	--paper: #fbfcfe;
+	--paper-2: #f2f5fa;
+	--paper-3: #e9eef6;
+	--surface: #ffffff;
+	--surface-2: #f6f8fc;
+	--line: #dce3ed;
+	--line-2: #c9d3e1;
+	--ink: #0a1a33;
+	--ink-2: #364660;
+	--ink-3: #5e6c83;
+	--brand: #005ae0;
+	--brand-ink: #0046b0;
+	--brand-text: #005ae0;
+	--brand-wash: #e7effd;
+	--fresh: #0b7a4b;
+	--aging: #9a6500;
+	--stale: #c2410c;
+	--old: #b42318;
+	--green: #0b7a4b;
+	--green-soft: #e3f5ec;
+	--mist: #f2f5fa;
+	--shadow: 0 1px 2px rgba(10, 26, 51, 0.06), 0 8px 24px -12px rgba(10, 26, 51, 0.18);
+	--shadow-screen: 0 2px 4px rgba(10, 26, 51, 0.05), 0 30px 60px -30px rgba(10, 26, 51, 0.35);
+	color: var(--ink);
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.sr-only:focus {
+	position: fixed;
+	top: 12px;
+	left: 12px;
+	z-index: 100;
+	width: auto;
+	height: auto;
+	clip: auto;
+	padding: 10px 16px;
+	background: var(--brand);
+	color: #fff;
+	border-radius: var(--r-sm);
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                            */
+/* ------------------------------------------------------------------ */
+
+.btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 48px;
+	padding: 0 1.4rem;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	font: inherit;
+	font-size: 1rem;
+	font-weight: 560;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease);
+}
+
+.btn:active {
+	transform: translateY(1px);
+}
+
+.btn--primary {
+	background: linear-gradient(180deg, #4b82ff, var(--brand));
+	color: #fff;
+	box-shadow:
+		0 1px 0 rgba(255, 255, 255, 0.3) inset,
+		0 0 0 1px rgba(77, 132, 255, 0.6),
+		0 10px 30px -8px var(--glow);
+}
+
+.btn--primary:hover {
+	color: #fff;
+	box-shadow:
+		0 1px 0 rgba(255, 255, 255, 0.3) inset,
+		0 0 0 1px rgba(141, 180, 255, 0.8),
+		0 14px 40px -8px rgba(47, 109, 255, 0.75);
+}
+
+.btn--ghost {
+	background: rgba(255, 255, 255, 0.04);
+	color: var(--ink);
+	border-color: var(--line-2);
+	backdrop-filter: blur(8px);
+}
+
+.btn--ghost:hover {
+	background: rgba(255, 255, 255, 0.09);
+	border-color: rgba(255, 255, 255, 0.28);
+	color: var(--ink);
+}
+
+.btn--light {
+	background: #fff;
+	color: #04061a;
+	box-shadow: 0 10px 30px -10px rgba(255, 255, 255, 0.4);
+}
+
+.btn--light:hover {
+	background: #eef3ff;
+	color: #04061a;
+}
+
+.btn--line-light {
+	color: #fff;
+	border-color: rgba(255, 255, 255, 0.35);
+}
+
+.btn--line-light:hover {
+	color: #fff;
+	border-color: #fff;
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.btn--sm {
+	min-height: 38px;
+	padding: 0 1rem;
+	font-size: 0.9375rem;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header: one floating glass bar, the same on every page and the docs */
+/* ------------------------------------------------------------------ */
+
+.site-head {
+	position: sticky;
+	top: 0;
+	z-index: 50;
+	padding: 12px var(--gutter) 0;
+	pointer-events: none;
+}
+
+.site-head__bar {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	max-width: var(--wrap);
+	height: 60px;
+	margin-inline: auto;
+	padding: 0 0.6rem 0 1rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: rgba(8, 11, 36, 0.62);
+	backdrop-filter: saturate(1.6) blur(18px);
+	-webkit-backdrop-filter: saturate(1.6) blur(18px);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -30px rgba(0, 0, 0, 0.9);
+	pointer-events: auto;
+	transition: background-color 0.3s, border-color 0.3s;
+}
+
+.site-head.is-scrolled .site-head__bar {
+	background: rgba(8, 11, 36, 0.82);
+	border-color: var(--line-2);
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	flex: none;
+	color: var(--ink);
+	font-size: 1.1rem;
+	font-weight: 620;
+	letter-spacing: -0.025em;
+	text-decoration: none;
+}
+
+.brand:hover {
+	color: var(--ink);
+}
+
+.brand img {
+	width: 30px;
+	height: 30px;
+	border-radius: 9px;
+}
+
+.brand__docs {
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	background: var(--brand-wash);
+	color: var(--brand-text);
+	font-size: 0.8rem;
+	font-weight: 560;
+	letter-spacing: 0;
+}
+
+/* Search: a field-like button. In the docs it opens Starlight's search; on
+   other pages it opens the docs with search open. */
+.head-search {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	min-width: 0;
+	height: 38px;
+	padding: 0 0.6rem 0 0.8rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.04);
+	color: var(--ink-3);
+	font: inherit;
+	font-size: 0.9rem;
+	text-decoration: none;
+	cursor: pointer;
+	transition: border-color 0.2s, color 0.2s;
+}
+
+.head-search:hover {
+	border-color: var(--line-2);
+	color: var(--ink-2);
+}
+
+.head-search kbd {
+	margin-left: auto;
+	padding: 0.05rem 0.4rem;
+	border: 1px solid var(--line-2);
+	border-radius: 6px;
+	color: var(--ink-3);
+	font: inherit;
+	font-size: 0.75rem;
+}
+
+.nav {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	flex: 1;
+	min-width: 0;
+}
+
+.nav__links {
+	display: flex;
+	gap: 0.15rem;
+	margin-inline: auto;
+}
+
+.nav a:not(.btn) {
+	padding: 0.5rem 0.85rem;
+	border-radius: 999px;
+	color: var(--ink-2);
+	font-size: 0.95rem;
+	font-weight: 480;
+	text-decoration: none;
+	transition: color 0.2s, background-color 0.2s;
+}
+
+.nav a:not(.btn):hover {
+	color: var(--ink);
+	background: rgba(255, 255, 255, 0.06);
+}
+
+.nav a[aria-current='page'] {
+	color: var(--ink);
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.nav__end {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.nav-toggle {
+	display: none;
+	flex: none;
+	width: 42px;
+	height: 42px;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.04);
+	color: var(--ink);
+	cursor: pointer;
+}
+
+@media (max-width: 1080px) {
+	.head-search span {
+		display: none;
+	}
+
+	.head-search kbd {
+		display: none;
+	}
+
+	.head-search {
+		width: 38px;
+		justify-content: center;
+		padding: 0;
+	}
+}
+
+@media (max-width: 920px) {
+	.nav-toggle {
+		display: inline-flex;
+	}
+
+	.site-head__bar {
+		gap: 0.5rem;
+	}
+
+	.site-head__search {
+		margin-left: auto;
+	}
+
+	.nav {
+		display: none;
+		position: absolute;
+		top: calc(100% + 8px);
+		left: 0;
+		right: 0;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.25rem;
+		padding: 0.75rem;
+		border: 1px solid var(--line-2);
+		border-radius: var(--r-lg);
+		background: rgba(8, 11, 36, 0.96);
+		backdrop-filter: blur(18px);
+		box-shadow: var(--shadow-lg);
+	}
+
+	.nav.is-open {
+		display: flex;
+	}
+
+	.nav__links {
+		flex-direction: column;
+		margin: 0;
+	}
+
+	.nav a:not(.btn) {
+		padding: 0.75rem 1rem;
+		border-radius: 12px;
+	}
+
+	.nav__end {
+		flex-direction: column;
+		align-items: stretch;
+		padding-top: 0.5rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.nav__end .btn {
+		width: 100%;
+	}
+}
+

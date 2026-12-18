@@ -20,7 +20,11 @@ const places = [
 				<a class="btn btn--primary" href="/">Go to the home page</a>
 				<a class="btn btn--ghost" href={LINKS.docs}>Open the docs</a>
 			</div>
+		</div>
+	</section>
 
+	<section class="hero-follow">
+		<div class="wrap">
 			<ul class="lost__places" role="list">
 				{places.map((p) => (
 					<li>
@@ -43,7 +47,7 @@ const places = [
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		max-width: 56rem;
-		margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+		margin: clamp(3rem, 6vw, 4.5rem) auto 0;
 		padding: 0;
 		list-style: none;
 		border-top: 1px solid var(--line);

@@ -139,7 +139,11 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 		<div class="wrap">
 			<h1 id="fvp-title">Free or Premium?</h1>
 			<p class="lede">The free plugin republishes old posts with one rule, and that is enough for many blogs. Premium is the same plugin with everything unlocked.</p>
+		</div>
+	</section>
 
+	<section class="hero-follow">
+		<div class="wrap">
 			<div class="editions">
 				<article class="card edition" aria-labelledby="ed-free">
 					<header>
@@ -377,7 +381,8 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1.25rem;
 		max-width: 64rem;
-		margin-top: clamp(2.5rem, 5vw, 3.5rem);
+		/* Centred under the centred hero heading. */
+		margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
 	}
 
 	.edition {
@@ -461,7 +466,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 		padding: 0.9rem 1rem;
 		border: 1px solid var(--line);
 		border-radius: var(--r);
-		background: #fff;
+		background: var(--surface);
 		cursor: pointer;
 		transition: border-color 0.15s, box-shadow 0.15s;
 	}
@@ -483,7 +488,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 		margin-top: 0.15rem;
 		border: 2px solid var(--line-2);
 		border-radius: 6px;
-		background: #fff center / 0.85rem no-repeat;
+		background: var(--surface) center / 0.85rem no-repeat;
 		transition: background-color 0.15s, border-color 0.15s;
 	}
 
@@ -509,7 +514,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 	}
 
 	.need input:focus-visible + .need__box {
-		outline: 2px solid var(--brand);
+		outline: 2px solid var(--brand-text);
 		outline-offset: 3px;
 	}
 
@@ -605,7 +610,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 	}
 
 	.tabs button[aria-pressed='true'] {
-		background: var(--ink);
+		background: var(--brand);
 		color: #fff;
 	}
 
@@ -647,7 +652,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 		width: calc(1.45rem - 6px);
 		aspect-ratio: 1;
 		border-radius: 50%;
-		background: #fff;
+		background: var(--surface);
 		box-shadow: 0 1px 2px rgba(10, 26, 51, 0.25);
 		transition: transform 0.2s var(--ease);
 	}
@@ -661,7 +666,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 	}
 
 	.diff-switch input:focus-visible + .diff-switch__track {
-		outline: 2px solid var(--brand);
+		outline: 2px solid var(--brand-text);
 		outline-offset: 3px;
 	}
 
@@ -690,7 +695,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 	}
 
 	.compare .compare__premium {
-		background: rgba(231, 239, 253, 0.45);
+		background: rgba(61, 139, 255, 0.06);
 	}
 
 	.compare thead .compare__premium {
@@ -700,7 +705,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 
 	.compare__group th {
 		padding-top: 1.4rem;
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		font-size: 1.05rem;
 		font-weight: 620;
@@ -782,7 +787,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 			left: 0;
 			z-index: 1;
 			min-width: 13rem;
-			background: #fff;
+			background: var(--surface);
 			box-shadow: 1px 0 0 var(--line);
 		}
 

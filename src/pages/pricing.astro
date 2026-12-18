@@ -223,10 +223,6 @@ const faq: { q: string; a: string; link?: { href: string; text: string } }[] = [
 </script>
 
 <style>
-	.price-hero {
-		padding-bottom: clamp(2rem, 4vw, 3rem);
-	}
-
 	.price-hero h1 {
 		margin-top: 1.25rem;
 	}
@@ -239,7 +235,7 @@ const faq: { q: string; a: string; link?: { href: string; text: string } }[] = [
 		padding: 4px;
 		border: 1px solid var(--line-2);
 		border-radius: 12px;
-		background: #fff;
+		background: var(--surface);
 	}
 
 	.cycle label {
@@ -269,12 +265,12 @@ const faq: { q: string; a: string; link?: { href: string; text: string } }[] = [
 	}
 
 	.cycle input:checked + span {
-		background: var(--ink);
+		background: var(--brand);
 		color: #fff;
 	}
 
 	.cycle input:focus-visible + span {
-		outline: 2px solid var(--brand);
+		outline: 2px solid var(--brand-text);
 		outline-offset: 2px;
 	}
 
