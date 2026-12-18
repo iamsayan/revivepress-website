@@ -18,13 +18,13 @@ The card shows the post title over the darkened featured image, with your site n
 
 ## Turn on image cards for a network
 
-Each network has its own **Share image** option.
+Each network has its own **Image** option.
 
 <Steps>
 
 1. Go to **RevivePress → Settings** and open the **Social Sharing** tab.
 2. Under **Network integrations & feeds**, click the network's tab.
-3. Set **Share image** to one of the choices below.
+3. Set **Image** to one of the choices below.
 4. Click **Save Changes**.
 
 </Steps>
@@ -32,15 +32,15 @@ Each network has its own **Share image** option.
 | Choice | What is shared |
 | --- | --- |
 | **Featured image** (default) | The post's featured image. A post without one is shared without an image. |
-| **Generated card** | Always a generated card. |
-| **Featured image, card when missing** | The featured image when the post has one, otherwise a generated card. |
+| **Featured image, or a generated card if there is none** | The featured image when the post has one, otherwise a generated card. |
+| **Always a generated card** | Always a generated card. |
 
-Whether the network uses an image at all also depends on its own options, such as X's **Attach featured image** or Telegram's **Send as photo**. See [Social Sharing settings](/docs/settings/social-sharing/).
+X, Mastodon, Bluesky and Telegram also offer **No image: …**, which shares no picture. On LinkedIn, Threads, Tumblr and Discord, **Image** shows only for formats that carry a picture. See [Social Sharing settings](/docs/settings/social-sharing/#the-image-option).
 
-Pinterest and Instagram need an image. They skip a post that ends up with none, and log the reason. **Featured image, card when missing** avoids that.
+Pinterest and Instagram need an image. They skip a post that ends up with none, and log the reason. **Featured image, or a generated card if there is none** avoids that.
 
 <Aside type="caution" title="Facebook needs Open Graph tags">
-Facebook builds its link preview from the page's `og:image` tag (a hidden line in your page that names the preview image), not from an uploaded file. So for Facebook, a card is used only when **Facebook Open Graph tags** is on in the Facebook tab. With that option off (for example because an SEO plugin outputs these tags), Facebook uses whatever `og:image` the page already has.
+Facebook builds its link preview from the page's `og:image` tag (a hidden line in your page that names the preview image), not from an uploaded file. So for Facebook, a card is used only when **Open Graph tags** is on in **RevivePress → Search & SEO**. With that option off (for example because an SEO plugin outputs these tags), Facebook uses whatever `og:image` the page already has.
 </Aside>
 
 ## Choose the card style

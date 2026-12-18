@@ -40,6 +40,7 @@ Action. Fires after a post was successfully republished or duplicated, as the la
 | `$payload['source']` | string | What scheduled the run: `rule:N`, `single`, `manual`, and so on. `scheduled` for a Rewrite & Republish copy. |
 | `$payload['run_at_utc']` | int | The scheduled UTC timestamp, or `0`. |
 | `$payload['republished_at_local']` | string | The new local post date (`Y-m-d H:i:s`). |
+| `$payload['translation_of']` | int | Only set when the post is a translation republished together with another language (see [Translation sync](#translation-sync)): the ID of the post whose republish it followed. |
 
 A listener that republishes again inside this action does not trigger a second event in the same request.
 
@@ -56,6 +57,25 @@ add_action( 'revivepress/republished', function ( $payload ) {
 } );
 ```
 
+### Translation sync
+
+With **Republish translations together (WPML / Polylang)** on, each republish of an existing post re-dates the post's published translations through the same update strategy and fires `revivepress/republished` for each of them, with `translation_of` set. Rule selections keep one post per translation group (the filter on `revivepress/rule_selected_posts` runs at priority 4).
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/translation_sync/posts` | Filter | `array $translations` (post ID => locale, such as `fr_FR`), `int $post_id`, `string $provider` (`wpml` or `polylang`) | `array`. The other languages of `$post_id`. Remove an ID to keep that translation out of the sync and out of rule-selection grouping. Only published translations are re-dated. |
+| `revivepress/translation_sync/cooldown` | Filter | `int $seconds` (default `43200`, 12 hours) | `int`. A translation re-dated within this time is not republished again with another language, and rules do not pick a translation synced within it. A post's own pending one-time run (a rule pick, even one spread over the next day by randomness) always keeps its group out of other runs; a recurring per-post schedule only does when its next run falls within this time. |
+| `revivepress/translation_sync/ai_refresh` | Filter (Premium) | `bool $with_ai` (default `true`), `int $post_id` (translation), `int $source_id` | `bool`. Return `false` to republish translations without the rule's AI refresh. |
+
+```php
+// Keep German translations out of the sync.
+add_filter( 'revivepress/translation_sync/posts', function ( $translations ) {
+	return array_filter( $translations, function ( $locale ) {
+		return 0 !== strpos( (string) $locale, 'de_' );
+	} );
+} );
+```
+
 ### Other events
 
 | Hook | Type | Parameters | When |
@@ -64,9 +84,16 @@ add_action( 'revivepress/republished', function ( $payload ) {
 | `revivepress/schedule_finished` | Action | `string $object_type` (`post` or `rule`), `int $object_id`, `array $config` | A schedule series ended (no more occurrences). |
 | `revivepress/rule_deleted` | Action | `int $rule_id` | A rule was deleted. RevivePress disarms its schedule on this hook. |
 | `revivepress/global_unified` | Action | `int $rule_id` | The legacy 1.x Global Republish settings were converted into a rule. |
+| `revivepress/restored` | Action | `array $payload`: `post_id`, `record` (the undone `_rvp_restore` record) | The last republish of a post was undone with **Undo republish** (posts list, **Content Health** or WP-CLI). Premium undoes the AI refresh of the same republish on this hook. Since 2.1.1. |
 | `revivepress/log` | Action | `array $entry` | An event is written to the activity log. See below. |
 | `revivepress/linkboost/link_added` | Action (Premium) | `int $source_id`, `int $post_id` | LinkBoost added a link to a republished post in a source post. |
 | `revivepress/social/maintenance_complete` | Action (Premium) | `array $attention` | The daily social account health check finished. `$attention` lists accounts whose tokens are expiring or expired. |
+| `revivepress/ai_refresh/image_prompt` | Filter (Premium) | `string $prompt`, `WP_Post $post`, `string $style` (`photo`, `illustration` or `flat`) | `string`. The prompt sent to the image model for a generated featured image. The title and excerpt in it are fenced as data. |
+| `revivepress/ai_refresh/library_image` | Filter (Premium) | `int $pick` (attachment ID, `0` = none), `WP_Post $post`, `string[] $keywords` | `int`. The media library image picked as the post's new featured image. Return `0` to keep the current image. |
+| `revivepress/ai_refresh/undone` | Action (Premium) | `int $post_id`, `array $backup` | The last automatic AI refresh of a post was undone, from the editor or by **Undo republish**. `$backup` is the undone `_rvp_ai_refresh_backup` (`time`, `applied`, and one key per restored field such as `title`). A running title test stops on this hook when the undone refresh holds the title or ran within 5 minutes of the test's start. |
+| `revivepress/title_test/finished` | Action (Premium) | `int $post_id`, `array $test` | A title test ended: decided, ended early from the editor or stopped. `$test` is the stored test (see `_rvp_title_test`); `state` is `done` or `cancelled`, `winner` is `a`, `b` or empty, `reason` is `data`, `no_data`, `manual`, `undo`, `edited`, `replaced` or `refreshed` (a later AI refresh without a test wrote a new title). |
+| `revivepress/title_test/first_variant` | Filter (Premium) | `string $first` (`a` or `b`, random by default), `int $post_id` | `string`. Which title a new title test shows first. With `a`, the AI title stays live for a few minutes after the republish (so its shares and notifications use it), then the previous title takes over and the measured test starts. |
+| `revivepress/title_test/min_sample` | Filter (Premium) | `int $min` (default `100` for `search`, `30` for `views`), `string $source` (`search` or `views`) | `int`. Impressions (Search Console) or views (Insights) each title needs before a title test decides. |
 
 ### `revivepress/log`
 
@@ -106,7 +133,7 @@ These filters run every time a rule picks posts, in this order: `query_args_rule
 | `revivepress/rule_selection_query_args` | Filter | `array $args`, `int $rule_id`, `array $config`, `int $limit`, `array $context` | `array`. Raise `posts_per_page` above `$limit` to over-fetch candidates; it is never lowered below `$limit`. |
 | `revivepress/post_query_args` | Filter | `array $args` | `array`. Only when the rule has force-included post IDs: the final query that merges them with the pool. |
 | `revivepress/rule_selected_posts` | Filter | `int[] $ids` (ordered candidates), `int $rule_id`, `array $config`, `int $limit`, `array $context` | `int[]`. Return a subset in order; the first `$limit` IDs are used. |
-| `revivepress/filtered_post_ids` | Filter | `int[] $ids` | `int[]`. Final list. Premium uses it to add translations (WPML, Polylang). |
+| `revivepress/filtered_post_ids` | Filter | `int[] $ids` | `int[]`. Final list. RevivePress itself no longer adds translations here (since 2.1.1); see [Translation sync](#translation-sync). |
 | `revivepress/post_before_date_republish_rule` | Filter | `string $before` (local `Y-m-d H:i:s`), `int $now_utc` | `string`. Upper date bound from the rule's minimum age. |
 | `revivepress/post_after_date_republish_rule` | Filter | `string $after` (local `Y-m-d H:i:s`), `int $now_utc` | `string`. Lower date bound from the maximum age or "exclude before" date. |
 | `revivepress/executable_statuses` | Filter | `string[] $statuses`, `WP_Post $post` | `string[]`. Post statuses a post may have when its run executes. |
@@ -190,6 +217,19 @@ add_filter( 'revivepress/clone_meta_denylist', function ( $keys ) {
 | `revivepress/tasks_admin_hide_as_menu` | Filter | `bool $hide` (default `true`) | `bool`. Hide Action Scheduler's own **Tools → Scheduled Actions** item. |
 | `revivepress/hide_sticky_rating_notice` | Filter | `bool $hide` (default `false`) | `bool` |
 | `revivepress/deschedule_posts_args` | Filter | `array $args` | `array`. Query of the "deschedule posts" database tool. |
+| `revivepress/health/views` | Filter | `array $views` (view key => label with a `%s` placeholder for the count) | `array`. Extra tabs of **Content Health**, placed after **Stale**. Premium adds `traffic` (**Losing traffic**) and `low-traffic` (**Low traffic**). |
+| `revivepress/health/query_args` | Filter | `array $args` (WP_Query args; excluded posts already left out, `post__in` set to `array( 0 )`), `string $view` | `array`. Posts listed by an extra tab. |
+| `revivepress/health/columns` | Filter | `array $columns`, `string $view` | `array`. Columns of every tab but **Recently republished**. Premium adds `search` (**Search traffic**), and on the **Low traffic** tab `rvp_traffic` (**Traffic (90 days)**) and `rvp_suggestion` (**Suggested action**), which replace **Last updated**. |
+| `revivepress/health/column` | Filter | `string $html` (`''`), `WP_Post $post`, `string $column`, `string $view` | `string`. HTML of an added column. Escape what you return. |
+| `revivepress/health/empty_message` | Filter | `string $message`, `string $view` | `string`. Plain-text message of an empty tab. |
+| `revivepress/health/before_list` | Action | `string $view` | Fires above the list of a **Content Health** tab. |
+| `revivepress/health/row_actions` | Filter | `array $actions` (action key => link HTML), `WP_Post $post`, `string $view` (`stale`, `republished`, `excluded` or an extra tab) | `array`. Row actions of one **Content Health** row. Premium adds **Republish**. Escape what you add. Since 2.1.1. |
+| `revivepress/health/default_age` | Filter | `int $days` (default `180`) | `int`. The age ("not updated for" so many days) a **Content Health** visit starts with: `90`, `180` or `365`. Any other value falls back to 180. Since 2.1.1. |
+| `revivepress/health/editor_badge` | Filter | `bool $show` (default: the user can edit the post), `WP_Post $post` | `bool`. Whether the post editor shows the Content Health line for a published post. Since 2.1.1. |
+| `revivepress/health/overlap_stopwords` | Filter | `string[] $stop` (lowercase words such as `the`, `how`, `best`, `guide`) | `string[]`. Words ignored when titles are compared to find posts that cover the same search. Since 2.1.1. |
+| `revivepress/restore_preview` | Filter | `string[] $lines` (plain text), `int $post_id`, `array $record` (the `_rvp_restore` record) | `string[]`. Lines that tell the user what **Undo republish** restores. Premium adds the AI changes made during the same republish. Since 2.1.1. |
+| `revivepress/docs_url` | Filter | `string $url` (full URL without the fragment), `string $path` (docs path such as `rules/schedule/`), `string $source` (screen the link is on) | `string`. A documentation link printed by the plugin, for example to point it at your own help pages. Since 2.1.0. |
+| `revivepress/pruning/args` | Filter (Premium) | `array $args`: `min_age_days` (180), `window_days` (90), `max_views` (10), `max_impressions` (100), `some_impressions` (10), `position_min` (11), `position_max` (30), `low_ctr` (0.01), `history_views` (30), `thin_words` (300), `grace_days` (30), `min_data_days` (30), `max_rows` (200, at most 1000) | `array`. Thresholds of the **Low traffic** tab and its suggested actions. The list is worked out again when they change. |
 
 ## Front end
 
@@ -197,6 +237,11 @@ add_filter( 'revivepress/clone_meta_denylist', function ( $keys ) {
 | --- | --- | --- | --- |
 | `revivepress/published_date_priority` | Filter | `int $priority` (default 10) | `int`. Priority of the `the_content` filter that shows the original publish date. |
 | `revivepress/published_date_format` | Filter | `string $format` | `string`. Date format of that line. |
+| `revivepress/archive_block_query_args` | Filter | `array $args`, `array $attributes` | `array`. `WP_Query` arguments that find republished posts for the [From the archive block](/docs/tools/archive-block/). |
+| `revivepress/archive_block_html` | Filter | `string $html`, `WP_Post[] $posts`, `array $attributes` | `string`. Markup of the From the archive list. |
+| `revivepress/archive_block_cache_ttl` | Filter | `int $seconds` (default 900) | `int`. How long the list's post IDs are cached. |
+| `revivepress/archive_block_excerpt_words` | Filter | `int $words` (default 20) | `int`. Words in the list's excerpts. |
+| `revivepress/archive_block_image_size` | Filter | `string $size` (default `medium`) | `string`. Featured image size in the list. |
 
 ## Caches, notifications and third-party plugins
 
@@ -219,7 +264,7 @@ All social hooks are Premium.
 | --- | --- | --- | --- |
 | `revivepress/social/share_args_{provider}` | Filter | Provider request body, then the post (see below) | `array` |
 | `revivepress/social/share_image` | Filter | `array or null $image` (`url`, `mime`, `alt`, `card`, optional `path`, `width`, `height`), `int $post_id`, `string $provider`, `string $choice` | `array` or `null` for no image. |
-| `revivepress/social/image_choice` | Filter | `string $choice` (`featured`, `card` or `none`), `int $post_id`, `string $provider`, `string $mode` | `string` |
+| `revivepress/social/image_choice` | Filter | `string $choice` (`featured`, `card` or `none`), `int $post_id`, `string $provider`, `string $mode` (the network's **Image** option: `none`, `featured`, `featured_or_card` or `card`; `none` since 2.1.1, when X, Mastodon, Bluesky or Telegram is set to share no image) | `string` |
 | `revivepress/social/hashtags` | Filter | `string[] $terms`, `string $provider`, `int $post_id` | `string[]`. Hashtags built from taxonomy terms. |
 | `revivepress/social/click_tracking` | Filter | `array $tags` (parameter => value), `string $provider` | `array`. UTM parameters added to shared links. |
 | `revivepress/social/is_public_url` | Filter | `bool $public`, `string $url`, `string $host` | `bool`. Whether a URL can be fetched by the networks. |
@@ -247,6 +292,7 @@ Parameters of `revivepress/social/share_args_{provider}`:
 | `instagram`, `threads` | `array $params`, `WP_Post $post` |
 | `mastodon`, `bluesky`, `discord` | `array $body`, `WP_Post $post`, `string $account_id` |
 | `telegram` | `array $args`, `string $chat` |
+| `google_business` | `array $body` (the local post: `summary`, `callToAction`, `media` …), `WP_Post $post`, `array $location` (`id`, `name`, `account`) |
 
 ```php
 // Add a fixed hashtag to every Mastodon status.
@@ -278,6 +324,15 @@ All Insights hooks are Premium. See [View tracking](/docs/insights/view-tracking
 | `revivepress/insights/search_metrics` | Filter | `mixed $value` (null), `int $post_id`, `string $start`, `string $end` | `array` with `clicks`, `impressions`, `ctr`, `position`, or `null`. |
 | `revivepress/insights/report_recipients` | Filter | `string[] $emails` | `string[]`. Weekly report recipients. |
 | `revivepress/insights/report_skip_empty` | Filter | `bool $skip` (default `true`) | `bool`. Skip the scheduled weekly report for a week without activity. |
+| `revivepress/insights/client_report_recipients` | Filter | `string[] $emails` | `string[]`. Monthly client report recipients (at most 10 are used). |
+| `revivepress/insights/client_report_branding` | Filter | `array $branding` (`agency`, `logo` URL, `accent`, `on_accent`, `client`, `footer`, `hide_branding`) | `array`. The accent color is checked again afterwards; anything that is not a `#rrggbb` color falls back to `#005ae0`. |
+| `revivepress/insights/client_report_data` | Filter | `array $data`, `string $period` (`last_month`, `last30` or `Y-m`) | `array`. Report data before it is drawn. Set a section (`social`, `traffic`, `search`, `health`, `upcoming`) to `null` to leave it out. |
+| `revivepress/insights/client_report_skip_empty` | Filter | `bool $skip` (default `true`), `array $data` | `bool`. Skip the scheduled client report for a month without republishes, shares, AI refreshes, views or search data. |
+| `revivepress/insights/client_report_preview_output` | Filter | `bool $print` (default `true`), `string $html` | `bool`. Return `false` to stop the print view from being sent to the browser (used by tests). |
+| `revivepress/insights/best_times_weeks` | Filter | `int $weeks` (default 8) | `int`, 2 to 52. Whole weeks the Best time to republish analysis looks back. |
+| `revivepress/insights/best_times_min_days` | Filter | `int $days` (default 14) | `int`. Days of data needed before a suggestion is made. |
+| `revivepress/insights/best_times_min_views` | Filter | `int $views` (default 200) | `int`. Views needed before a suggestion is made. |
+| `revivepress/insights/best_times_min_lift` | Filter (Premium) | `float $lift` (default `1.3`) | `float`. Below this lift (the best window against the average hour) no best time is suggested, because readers arrive about evenly. |
 
 `revivepress/insights/post_views` is the one place every feature reads views from (Results, the Content Calendar, LinkBoost, the evergreen social queue). The built-in counter answers it; you can answer it from another analytics source by returning a value before it, at a priority below 10:
 
@@ -296,6 +351,29 @@ add_filter( 'revivepress/insights/post_views', function ( $value, $post_id, $sta
 }, 5, 4 );
 ```
 
+## Newsletter digest
+
+All newsletter digest hooks are Premium. See [Newsletter digest](/docs/tools/newsletter-digest/).
+
+| Hook | Type | Parameters | Return |
+| --- | --- | --- | --- |
+| `revivepress/digest/query_args` | Filter | `array $args`, `int $start`, `int $end` (UTC timestamps of the period) | `array`. `WP_Query` arguments that find the republished posts. |
+| `revivepress/digest/posts` | Filter | `WP_Post[] $posts`, `int $start`, `int $end` | `WP_Post[]`. The posts in the digest, newest republish first. An empty array skips the digest. |
+| `revivepress/digest/utm` | Filter | `array $params` (`utm_source`, `utm_medium`, `utm_campaign`), `WP_Post $post` | `array`. Query parameters added to each link. Return an empty array for plain links. |
+| `revivepress/digest/link` | Filter | `string $url`, `WP_Post $post` | `string`. The link of a post in the digest. |
+| `revivepress/digest/excerpt_words` | Filter | `int $words` (default 30) | `int`. Words in each excerpt; `0` hides excerpts. |
+| `revivepress/digest/email` | Filter | `array $email` (`subject`, `html`, `text`, `count`, `post_ids`), `WP_Post[] $posts` | `array`. The built email before it is sent. Escape anything you add. |
+| `revivepress/digest/recipients` | Filter | `string[] $emails` | `string[]`. Recipients when the destination is **Email (WordPress mail)**. |
+| `revivepress/digest/delivered` | Action | `array $result` (`status`, `id`, `url`), `array $email`, `string $provider` | Fires after a digest was sent, scheduled or created as a draft. |
+
+```php
+// Tag digest links with your own campaign name.
+add_filter( 'revivepress/digest/utm', function ( $params ) {
+	$params['utm_campaign'] = 'archive-weekly';
+	return $params;
+} );
+```
+
 ## Search & SEO
 
 All Search & SEO hooks are Premium. See [Search Console](/docs/insights/search-console/), [Search Console targeting](/docs/insights/search-targeting/) and [IndexNow](/docs/insights/indexnow/).
@@ -304,10 +382,14 @@ All Search & SEO hooks are Premium. See [Search Console](/docs/insights/search-c
 | --- | --- | --- | --- |
 | `revivepress/seo/url_to_post` | Filter | `int or null $post_id` (null), `string $url` | `int`. The post a Search Console page URL belongs to. Return `null` to use `url_to_postid()`. |
 | `revivepress/seo/candidate_limit` | Filter | `int $limit` (default 2000) | `int`. Most posts Search Console targeting chooses from. |
-| `revivepress/seo/declining_min_clicks` | Filter | `int $min` (default 5) | `int`. Clicks a post needs in the previous 28 days before a drop counts. |
+| `revivepress/seo/declining_min_clicks` | Filter | `int $min` (default 20 since 2.1.1, was 5) | `int`. Clicks a post needs in the earlier period before its clicks are compared for **Losing traffic**. The default of `min_clicks` in `revivepress/seo/decline_args`. |
+| `revivepress/seo/decline_args` | Filter | `array $args`: `drop` (30, the drop **Content Health** lists), `min_clicks` (20), `min_impressions` (300, used when a post has fewer clicks), `year` (`true`: compare with the same 28 days a year earlier when that period meets the baseline) | `array`. How **Losing traffic** is detected. |
+| `revivepress/seo/seasonal_args` | Filter | `array $args`: `min_clicks` (120 a year), `factor` (2.0, peak month against the monthly average), `min_days` (10 days with clicks in the peak month), `max_trend` (3.0, last six months against the six before, either way) | `array`. How a seasonal peak is detected. |
+| `revivepress/seo/seasonal_cooldown` | Filter | `int $days` (default the lead time plus 7, at least 30), `int $lead_days` | `int`. Days after a republish during which a seasonal post is not picked again by a **Seasonal peak** rule. |
 | `revivepress/seo/indexnow_on_publish` | Filter | `bool $submit`, `WP_Post $post` | `bool`. Whether a newly published post is submitted. Default: only posts RevivePress republished or created. |
 | `revivepress/seo/indexnow_url` | Filter | `string $url`, `WP_Post $post` | `string`. URL submitted; return `''` to skip the post. |
 | `revivepress/seo/non_public_reason` | Filter | `string $reason` (`''` when public) | `string`. Return `''` to allow IndexNow on a host RevivePress considers non-public. |
+| `revivepress/search/protect_min_impressions` | Filter | `int $min` (default `10`) | `int`. Impressions in the last 28 days a post needs before its position counts for the rule option **Skip top-ranking posts**. Since 2.1.1. |
 
 ```php
 // Submit every newly published post to IndexNow, not only republished ones.
@@ -318,15 +400,16 @@ add_filter( 'revivepress/seo/indexnow_on_publish', '__return_true' );
 
 | Hook | Type | Parameters | Return |
 | --- | --- | --- | --- |
-| `revivepress/ai/prompt_builder` | Filter | `WP_AI_Client_Prompt_Builder $builder`, `array $args` | The builder. Override the provider or model from code. Runs once for each provider tried, so with the fallback on a request can pass through it more than once. |
+| `revivepress/ai/prompt_builder` | Filter | `WP_AI_Client_Prompt_Builder $builder`, `array $args` | The builder. Override the provider or model from code. Runs once for each provider tried, so with the fallback on a request can pass through it more than once. A featured image request passes `array( 'feature' => 'image' )`. |
 | `revivepress/ai/provider_schema` | Filter | `array $out` (reduced schema), `array $schema` (original) | `array`. Schema sent for structured output. |
-| `revivepress/ai/hourly_limit` | Filter | `int $limit` | `int`. AI generations per user per hour. |
+| `revivepress/ai/hourly_limit` | Filter | `int $limit` (from **AI requests per hour**) | `int`. AI requests per user per hour; scheduled tasks share one count. A generated featured image counts as 3. |
+| `revivepress/ai/monthly_token_cap` | Filter | `int $cap` (from **Monthly token limit**) | `int`. Tokens sent and received per month, for every feature and user together. `0` means no limit. Since 2.1.1. |
 | `revivepress/ai/post_locale` | Filter | `string $locale`, `WP_Post $post` | `string`. Language AI writing answers in. |
 | `revivepress/ai/editor_enabled` | Filter | `bool $applies`, `WP_Post $post` | `bool`. Show the "Write with AI" helpers. |
-| `revivepress/ai/editor_post_types` | Filter | `string[] $types` | `string[]`. Post types that show the AI tools in the editor (from **Show on these post types** on RevivePress → AI). |
+| `revivepress/ai/editor_post_types` | Filter | `string[] $types` | `string[]`. Post types that show the AI tools in the editor (from **Show on these post types** on RevivePress → AI Tools). |
 | `revivepress/ai/editor_box/sections` | Filter | `array $sections`, `WP_Post $post` | `array`. Tabs of the RevivePress AI box (classic editor): tab ID => `label`, `icon` (a Dashicon name), `order`, `render` (callable given the post). Built-in: `write` (20), `refresh` (30, Premium). |
 | `revivepress/ai/ability_classes` | Filter | `string[] $classes` | `string[]`. Ability classes; each must extend `RevivePress\AI\Abilities\Ability`. |
-| `revivepress/ai/page_nav` | Filter | `array $nav` (sections keyed by panel ID) | `array`. Sections of the RevivePress → AI screen. |
+| `revivepress/ai/page_nav` | Filter | `array $nav` (sections keyed by panel ID) | `array`. Sections of the RevivePress → AI Tools screen. |
 | `revivepress/ai/page_panels` | Action | none | Print the panels added with `revivepress/ai/page_nav`. |
 | `revivepress/ai/assistant/system_prompt` | Filter (Premium) | `string $prompt`, `int $user_id` | `string` |
 | `revivepress/ai/evergreen_fetch_limit` | Filter (Premium) | `int $fetch`, `int $limit`, `int $rule_id` | `int`. Candidates fetched for AI evergreen selection. |
@@ -358,7 +441,7 @@ These hooks connect parts of RevivePress to each other or exist for automated te
 
 | Hook | Purpose |
 | --- | --- |
-| `revivepress/run_rule` | Runs a rule tick. |
+| `revivepress/run_rule` | Runs a rule tick. A filter that starts at `false`; the handler returns `true` when it handled the tick. When nothing handles it, `wp revivepress rule run` and the `run-rule-now` ability report that the rule did not run. |
 | `revivepress/rule_schedule_config`, `revivepress/rule_selection_config` | Resolve a rule's stored config for the engine. |
 | `revivepress/single_post_updated` | Asks the engine to arm or re-arm a post's own schedule after the metabox is saved. |
 | `revivepress/tools/{action}` | Handlers of the database tools on the Settings screen. |

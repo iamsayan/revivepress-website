@@ -104,16 +104,29 @@ The **Every republish** table has one row per republish in the period, newest fi
 
 | Column | What it shows |
 | --- | --- |
-| **Post** | The post, linked to its editor. |
+| **Post** | The post, linked to its editor. When the post has a running or finished [title test](/docs/ai/ai-refresh/#test-the-new-title), a line under it gives the status or result, for example "Title test: A (previous title) won, CTR 4.0% vs 2.0%." |
 | **Republished** | The date, and whether it was a **Republish** or a **Duplicate**. Open windows show **in progress**. |
 | **Before** / **After** | Views in the before and after windows. |
 | **Change** | The percentage change. **no views before** means the post had no views before, so no percentage can be calculated. |
 | **Sources after** | The top four sources of views in the after window. |
 | **Search clicks**, **Impressions**, **Avg. position** | Google Search data for the after window. These columns appear only when [Search Console](/docs/insights/search-console/) is connected and has data for at least one row. |
 
+## When your readers arrive
+
+The **When your readers arrive** card shows on which weekdays and at which hours your readers come, over the last 8 weeks, in your site time zone. Use it to pick the best time for a rule to republish.
+
+<Screenshot src="/screenshots/results-hours.png" caption="When your readers arrive, with sample views: the summary sentence, the three busiest two-hour windows and the weekday × hour grid with those windows starred" />
+
+- The first line sums it up, for example "Your readers arrive most on Tue–Thu, 9:00 am – 11:00 am (2.1× average)." The same suggestion appears in the rule builder, with a **Use these times** button. See [Best time to republish](/docs/rules/schedule/#best-time-to-republish-premium).
+- **Busiest two-hour windows** lists the three busiest two-hour stretches of the week. "2.1× average" means 2.1 times as many views as an average hour.
+- The grid has one row per weekday and one column per hour (0 to 23). Darker squares mean more views. The squares of the busiest windows also carry a ★, so you don't have to rely on color. Hover over a square to see its average views.
+- **Show the data as a table** lists every weekday with its views in two-hour blocks, and how it compares with the average day.
+
+Each square is the average number of views at that hour on that weekday. Today's views are not included until the day is over. The card needs at least 200 views over 14 days. Until then, it says how many views and days have been counted so far. The figures are worked out again once a day.
+
 ## Settings
 
-The **View counting** and **Weekly email report** cards at the bottom of the screen hold the settings. See [View tracking](/docs/insights/view-tracking/) and [Weekly report](/docs/insights/weekly-report/).
+The screen has no settings of its own. A line at the bottom links to where they are: view counting in **Settings → System & Diagnostics** (the **Data & tracking** card, see [View tracking](/docs/insights/view-tracking/)), and the email reports in **Settings → Emails & Reports** (see [Weekly report](/docs/insights/weekly-report/) and [Monthly client report](/docs/insights/client-reports/)). When counting is off, the warning at the top links to the **Data & tracking** card.
 
 ## Common questions
 

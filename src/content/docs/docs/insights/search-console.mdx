@@ -2,7 +2,7 @@
 title: Google Search Console
 description: Connect Google Search Console to see clicks, impressions and position per post, and to target posts in rules.
 sidebar:
-  order: 4
+  order: 5
   badge:
     text: Premium
     variant: tip
@@ -28,7 +28,8 @@ Connect your free Google Search Console account so RevivePress can see how each 
 When you connect it, RevivePress copies this data for each post once a day and uses it in two places:
 
 - The **Every republish** table on the [Results dashboard](/docs/insights/results/) shows search clicks, impressions and average position after each republish.
-- Rules can pick posts that are losing clicks or ranking just off page one. See [Search Console targeting](/docs/insights/search-targeting/).
+- Rules can pick posts that are losing clicks, ranking just off page one, or about to enter their busy season. See [Search Console targeting](/docs/insights/search-targeting/).
+- [Content Health](/docs/tools/content-health/) lists the posts that are losing search traffic and marks seasonal posts.
 
 ## What you need first
 
@@ -40,7 +41,7 @@ When you connect it, RevivePress copies this data for each post once a day and u
 
 Go to **RevivePress → Search & SEO**. The **Google Search Console** card holds the connection.
 
-<Screenshot src="/screenshots/search-seo.png" caption="RevivePress → Search & SEO, not connected yet: the Google Search Console card with Status, the OAuth client fields and Connect with Google, the setup guide, and below it the IndexNow & sitemaps card" />
+<Screenshot src="/screenshots/search-seo.png" caption="RevivePress → Search & SEO, not connected yet: the Google Search Console card with Status, the OAuth client fields and Connect with Google, the setup guide, and below it the IndexNow, sitemaps & sharing tags card" />
 
 ## Create the Google OAuth client
 
@@ -68,7 +69,7 @@ The client secret works like a password for your Google app. Paste it only into 
 1. In the **OAuth client** section of the card, paste the **Client ID** and **Client secret**.
 2. Click **Connect with Google**.
 3. Sign in with a Google account that has access to this site in Search Console, and approve read-only access.
-4. Google sends you back to **Search & SEO**. The notice says **Search Console connected. The first sync (last 90 days) starts in a minute.**
+4. Google sends you back to **Search & SEO**. The notice says **Search Console connected. The first sync (up to 16 months of history) starts in a minute.**
 
 </Steps>
 
@@ -85,7 +86,9 @@ A **property** is one site as Search Console knows it. After connecting, ReviveP
 To change it, pick another one in **Property** and click **Save**. Click **Refresh list** if you added a property in Search Console after connecting.
 
 <Aside type="caution" title="Changing the property deletes synced data">
-The synced data belongs to the old property, so switching to another property deletes it and starts a fresh 90-day sync.
+The synced data belongs to the old property, so switching to another property deletes it and starts a fresh sync of up to 16 months. RevivePress asks you to confirm before it saves the switch, and the hint under **Property** says so too.
+
+Choosing **— Choose a property —** only pauses syncing and keeps the data. Pick the same property again later and syncing continues where it stopped.
 </Aside>
 
 ## Daily sync
@@ -94,7 +97,7 @@ The synced data belongs to the old property, so switching to another property de
 
 | Behavior | Details |
 | --- | --- |
-| First sync | Loads the last 90 days. |
+| First sync | Loads up to 16 months of history (480 days, about all that Search Console keeps), once per property. Sites connected before RevivePress 2.1.1 load it once with their next daily sync. A large site can take a few runs a minute apart. |
 | Daily sync | Runs once a day and fetches the days since the last sync, re-reading the last 3 days. |
 | Data used | Google's **final** data per page and day. Google publishes it 2–3 days late, so the newest days are always a few days behind. |
 | Dates | Search Console dates are in Pacific Time, as Google reports them. |

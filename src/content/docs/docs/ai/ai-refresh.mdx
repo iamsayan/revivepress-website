@@ -1,6 +1,6 @@
 ---
 title: AI refresh on republish
-description: Let a rule give each post it republishes a fresh title, excerpt, "Updated on" note, updated facts and a new meta description.
+description: Let a rule give each post it republishes a fresh title, excerpt, "Updated on" note, updated facts, a new meta description and a new featured image.
 sidebar:
   order: 3
   badge:
@@ -28,14 +28,14 @@ A post that comes back to the top of your blog with a new title, an "Updated on"
 
 <Steps>
 
-1. Go to **RevivePress** and edit a rule, or create one. (You can also go to **RevivePress → AI → In the Editor** and click **Turn it on in a rule** in the **AI refresh in republish rules** card. It takes you to your rules.)
+1. Go to **RevivePress** and edit a rule, or create one. (You can also go to **RevivePress → AI Tools → Review Queue** and click **Turn it on in a rule** in the **AI refresh in republish rules** card. It takes you to your rules.)
 2. In the rule builder, select the **AI refresh & selection** section. The card says: "Freshen each post this rule republishes, and pick only posts that are still evergreen, with your connected AI provider."
-3. Choose a **Refresh level**, or turn on the parts you want, and set the **Daily AI limit**.
+3. Choose a **Refresh level**, or turn on the parts you want, and set the **Daily AI refresh limit**.
 4. Save the rule.
 
 </Steps>
 
-<Screenshot src="/screenshots/rule-ai.png" caption="Rule builder, AI refresh & selection card: the AI provider row shows Connected, the Refresh level choice (Light, Standard, Deep, Custom), then switches for Fresh title, “Updated on” note, Fresh excerpt, Outdated facts, Meta description and Review before applying, the Daily AI limit, and Pick evergreen posts only" />
+<Screenshot src="/screenshots/rule-ai.png" caption="Rule builder, AI refresh & selection card: the AI provider row shows Connected, the Refresh level choice (Light, Standard, Deep, Custom), then switches for Fresh title, “Updated on” note, Fresh excerpt, Outdated facts, Meta description and Review before applying, the Daily AI refresh limit, and Pick evergreen posts only" />
 
 The top row of the card, **AI provider**, shows **Connected** or **Not connected**. When a provider is connected it reminds you: "If a refresh fails, the post is still republished unchanged and the reason is logged." Without one it says "No AI provider is connected yet, so posts are republished unchanged." and links to **Settings → Connectors**.
 
@@ -56,7 +56,7 @@ Turn on **Review before applying** for the first week. The rule then republishes
 | **Deep** | Everything in Standard, plus outdated facts checked on the web. |
 | **Custom** | The parts you turn on yourself. Changing any switch selects Custom. |
 
-Deeper levels use more AI tokens per post. **Review before applying**, the title tone and the daily limit are not changed by a level.
+Deeper levels use more AI tokens per post. **Review before applying**, the title tone, **Fresh featured image** and the daily limit are not changed by a level.
 
 ## What each option does
 
@@ -64,19 +64,64 @@ Deeper levels use more AI tokens per post. **Review before applying**, the title
 | --- | --- | --- |
 | **Fresh title** | Give the post a new, accurate title that keeps its topic and keywords. A post's own alternate titles always take priority. | Off |
 | **Title tone** | Writing style of the new title: **Clear and neutral**, **Professional**, **Friendly** or **Bold (never clickbait)**. Shown when **Fresh title** is on. | Clear and neutral |
+| **Test the new title** | Show the previous title and the AI title in turns for the test length, a week at a time, then keep the one that did better (click-through rate in Search Console, or views a day without it). Shown when **Fresh title** is on and **Review before applying** is off. See [Test the new title](#test-the-new-title). | Off |
+| **Test length** | How long the two titles take turns: **14 days**, **21 days** or **28 days**. Shown when **Test the new title** is on. | 14 days |
 | **"Updated on" note** | Add a short note at the top of the post saying it was reviewed and refreshed. An earlier note is replaced, never stacked. | Off |
 | **Fresh excerpt** | Rewrite the excerpt, the short summary used in archives and by many SEO plugins. | Off |
 | **Outdated facts** | Find sentences that look out of date (old years, "currently", prices, versions, statistics) and rewrite them. | Off |
 | **Check facts on the web** | With **Outdated facts** on: let the AI search the web for the current value of each fact and use a new value only when a source confirms it. | Off |
 | **Meta description** | Write a new meta description (up to 155 characters) to your SEO plugin: Yoast SEO, Rank Math, SEOPress or All in One SEO. Without one, the excerpt is used. | Off |
-| **Review before applying** | Republish the post unchanged and keep the AI changes for your approval in **RevivePress → AI → Review Queue**. Off: changes are applied right away. | Off |
-| **Daily AI limit** | Most posts this rule refreshes with AI per day (1 to 100). Posts over the limit are still republished, just unchanged. | 5 posts per day |
+| **Fresh featured image** | Give the post a new featured image: **Off**, **Generate** (your AI provider draws one) or **Media library** (a matching image you already have, no AI cost). Not shown while **Review before applying** is on. See [Fresh featured image](#fresh-featured-image). | Off |
+| **Image style** | Look of a generated image: **Photo**, **Illustration** or **Flat graphic**. Shown when **Fresh featured image** is **Generate**. | Photo |
+| **Review before applying** | Republish the post unchanged and keep the AI changes for your approval in **RevivePress → AI Tools → Review Queue**. Off: changes are applied right away. | Off |
+| **Daily AI refresh limit** | Most posts this rule refreshes with AI per day (1 to 100). Posts over the limit are still republished, just unchanged. | 5 posts per day |
 
-For example, with **Daily AI limit** set to 5 and a rule that republishes 8 posts in a day, the first 5 are refreshed and the other 3 are republished as they are.
+For example, with **Daily AI refresh limit** set to 5 and a rule that republishes 8 posts in a day, the first 5 are refreshed and the other 3 are republished as they are.
 
 The daily limit counts per rule and per day in your site's time zone. A request that reached the provider counts even when it failed, so a broken provider is not called again on every republish that day.
 
 The same card also holds **Evergreen selection**. See [Evergreen selection](/docs/ai/evergreen-selection/).
+
+### Test the new title
+
+Is the AI title really better than the old one? With **Test the new title** on, RevivePress finds out. This is an *A/B test*: two versions take turns, and the one that does better stays.
+
+- **A** is the title the post had before the republish.
+- **B** is the new AI title.
+
+Here is what happens after a republish:
+
+<Steps>
+
+1. The post is republished, and one of the two titles goes live for the first 7 days: the AI title (B) or the previous title (A), picked at random. A post gets extra visits right after it is republished, so the first week does not always go to the same title. When A goes first, the post keeps the AI title for the first few minutes, so the republish is shared to your social networks and announced by email with the new title. Then A takes over, and its 7 days start from that moment.
+2. After 7 days, the other title takes over for 7 days. The titles keep taking turns until the **Test length** is over.
+3. RevivePress compares the two titles and keeps the winner. The losing title is not used again.
+
+</Steps>
+
+For example, with **Test length** set to 14 days, the post shows B for a week and A for a week (or A first, then B), and then the better title stays.
+
+How the winner is picked:
+
+- **With Search Console connected** (see [Search Console](/docs/insights/search-console/)): the title with the higher *click-through rate* wins. That is the share of people who clicked the post after seeing it in Google results. Google's numbers arrive a few days late, so RevivePress waits 3 days after the test, with the AI title shown, before it decides.
+- **Without Search Console**, or when Google showed the post too rarely: the title with more views a day wins, as counted by [view tracking](/docs/insights/view-tracking/).
+- The day each title changes is left out, because both titles were shown that day.
+- Each title needs at least 100 Google impressions (times the post was shown in results) or 30 views. Without that much data, the test runs once more for the same length. If there is still not enough data, the AI title stays.
+- If both titles do equally well, the AI title stays.
+
+The switches happen in the background, never while a visitor loads a page. Each switch changes only the title: no new revision is saved, the "last modified" date stays the same, and the post's page cache is cleared. If you deactivate RevivePress during a test, the test picks up again the first time you open your dashboard after you reactivate it.
+
+<Aside type="note" title="When the test stops early">
+The test stops, and your title stays, if you change the post's title yourself, undo the republish or undo the AI refresh that started the test. Undoing a later AI refresh that did not change the title leaves the test running. A later republish of the same post that writes a new AI title starts a new test, or, if its rule does not test titles, stops the running test and keeps the new title.
+</Aside>
+
+#### Follow or end a test
+
+Open the post in the editor and find the **Refresh with AI** panel (block editor sidebar) or box (classic editor). The **Title test** box shows both titles, which one is live now and when the test ends, for example "Title test running: B (AI title) is live. Ends on December 31, 2026."
+
+To decide yourself, click **End test, keep A** or **End test, keep B**. The test ends and that title stays.
+
+When a test is over, the same box shows the result, for example "Title test: A (previous title) won, CTR 4.0% vs 2.0%." The result also appears under the post in the **Every republish** table on [Republish Results](/docs/insights/results/), and every step is written to the [Event Logs](/docs/tools/event-logs/) under **Title Test**.
 
 ### Outdated facts
 
@@ -97,9 +142,33 @@ A **meta description** is the short summary search engines may show under your p
 
 With none of them active, the post excerpt is used instead, which most themes print as the description. If your version of All in One SEO cannot be updated by RevivePress, the target is shown as "All in One SEO (this version cannot be updated by RevivePress)".
 
+### Fresh featured image
+
+A new picture at the top makes a republished post look new in your blog, in feeds and on social networks. **Fresh featured image** gives the post one, in one of two ways.
+
+**Generate** asks your AI provider to draw an image from the post's title and excerpt (the refreshed title, when **Fresh title** changed it).
+
+- The image has no text, letters, logos or watermarks, and no real, recognizable people.
+- It uses the **Image style** you picked: a realistic **Photo**, an **Illustration** or a **Flat graphic**.
+- It is added to your **Media** library like an upload, with the post title as its alt text (the description screen readers read out).
+- It needs an AI provider that can create images. When none of your connected providers can, the option is grayed out and the field says so. Pick **Media library** instead.
+- An image costs more than text. It counts as one more refresh against the rule's **Daily AI refresh limit**, and as 3 requests against your hourly AI limit. If none of your connected models can create the image, nothing is sent and the 3 requests are given back. Each generated image appears as one request under **Featured images** on **RevivePress → AI Tools → Usage & Costs**, with your provider's token report, if any. Many providers charge per image rather than per token, so check your provider's prices.
+
+**Media library** does not use AI and costs nothing. RevivePress looks for a JPEG, PNG, WebP or GIF image whose title, alt text or caption contains words from the post title, and uses the best match. When two images match equally well, the newer one wins. It skips:
+
+- images attached to a draft, private or password-protected post (images not attached to any post are fine);
+- the post's current image;
+- images that are another post's featured image;
+- images it picked in the last 90 days;
+- images narrower than 600 pixels.
+
+For example, a post titled "Growing hydrangea flowers" gets an image with the alt text "blue hydrangea flowers in a garden". If nothing matches, the post keeps its image.
+
+The new image is set before the post is shared, so [social sharing](/docs/social/overview/) and [image cards](/docs/social/image-cards/) use it. With **Duplicate** as the republish action, the new copy gets the new image and the original keeps its own.
+
 ### Review before applying
 
-With this on, a rule republishes the post unchanged and stores the AI's proposed changes on the post. The post then appears in **RevivePress → AI → Review Queue**, where you approve or reject each change. Approved changes are saved with a revision (a saved earlier version of the post you can go back to). See [AI Content Refresh Pro](/docs/ai/content-refresh-pro/#review-queue).
+With this on, a rule republishes the post unchanged and stores the AI's proposed changes on the post. The post then appears in **RevivePress → AI Tools → Review Queue**, where you approve or reject each change. Approved changes are saved with a revision (a saved earlier version of the post you can go back to). See [AI Content Refresh Pro](/docs/ai/content-refresh-pro/#review-queue).
 
 Turning on **Outdated facts**, **Meta description** or **Review before applying** uses the AI Content Refresh Pro analysis. It is still one AI request per post.
 
@@ -108,14 +177,16 @@ Turning on **Outdated facts**, **Meta description** or **Review before applying*
 When a rule republishes a post, RevivePress sends the post to your AI provider and applies the result in the same save as the republish. It is built to run on its own, so it never stands in the way of a republish:
 
 - **The republish always happens.** If no provider is connected, the provider fails, the hourly AI limit is reached or the rule's daily AI limit is used up, the post is republished unchanged. The reason is written to the [Event Logs](/docs/tools/event-logs/) under **AI Refresh**.
-- **Password-protected posts are never sent** to the AI provider.
+- **Password-protected posts are never sent** to the AI provider. They can still get a **Media library** image.
+- **The featured image never blocks a republish either.** If no provider can create images, the image request fails, the image cannot be saved or a limit is reached, the post keeps its image and the reason is logged. If the post itself cannot be saved, a generated image is deleted again, so no unused image is left in **Media**.
 - **Your own alternate titles win.** If the post has alternate titles in its RevivePress box and one of them was picked for this republish, the AI does not replace it.
 - **Only rule runs are refreshed.** Per-post schedules and one-click republishing do not use AI refresh, because they have no rule settings.
+- **Translations are refreshed in their own language.** With [Republish translations together](/docs/settings/system-and-diagnostics/#republish-translations-together-wpml--polylang) on (WPML or Polylang), each published translation republished with the post gets the same AI refresh. The AI is told the translation's language and writes in it. Each translation is one more AI request and counts toward the rule's **Daily AI refresh limit**.
 - **Duplicates.** With **Duplicate** as the republish action, the AI changes go to the new copy and the original stays as it is.
 
 ## Undo an automatic refresh
 
-When a refresh is applied right away (review off), RevivePress keeps the previous title, excerpt and note before changing them. To restore them:
+When a refresh is applied right away (review off), RevivePress keeps the previous title, excerpt, note and featured image before changing them. To restore them:
 
 <Steps>
 
@@ -125,7 +196,13 @@ When a refresh is applied right away (review off), RevivePress keeps the previou
 
 </Steps>
 
-Only the values the AI wrote are restored. If you edited the title or excerpt after the refresh, your edit stays, and you see "Undone, except parts you edited since the refresh." Otherwise you see "The automatic AI refresh was undone."
+Only the values the AI wrote are restored. If you edited the title or excerpt, or picked another featured image, after the refresh, your edit stays, and you see "Undone, except parts you edited since the refresh." Otherwise you see "The automatic AI refresh was undone."
+
+During a title test, undoing the refresh that started it puts the original title back whichever title is live, and stops the test. **Undo republish** does the same (see [Undo a republish](/docs/single-posts/undo-a-republish/)).
+
+<Aside type="note" title="Generated images stay in your media library">
+Undo puts the previous featured image back (or removes the new one if the post had none). A generated image is not deleted: it stays in **Media**, so you can use it elsewhere or delete it yourself.
+</Aside>
 
 <Aside type="note">
 Fact and meta description changes applied by a rule are covered by the same undo. Changes you approve yourself in the review queue or the editor are saved with a WordPress revision instead, so you restore those from **Revisions**.
@@ -138,4 +215,17 @@ Every refresh writes an **AI Refresh** entry to the [Event Logs](/docs/tools/eve
 - "AI refreshed: title, excerpt, update note."
 - "AI refresh: 3 changes are waiting in the review queue. The post was republished unchanged."
 - "AI refresh found nothing to change."
+- "AI refresh: new featured image generated."
+- "AI refresh: new featured image from the media library."
+- "New featured image skipped: no connected AI provider can generate images. The post kept its image."
+- "New featured image skipped: no unused media library image matches the title. The post kept its image."
 - "AI refresh skipped: the rule's daily AI refresh limit is reached. The post was republished unchanged."
+
+A title test writes **Title Test** entries, for example:
+
+- "Title test started for 14 days: A "Old title" vs B "New title" (B is live first)."
+- "Title test started for 14 days: A "Old title" vs B "New title". A goes live first, a few minutes from now, so the republish is shared and announced with the AI title."
+- "Title test: not enough data to decide yet, so it runs 14 more days."
+- "Title test: B (AI title) won, 20.0 vs 10.0 views a day."
+- "Title test stopped: the title was changed by hand."
+- "Title test stopped: a newer AI refresh wrote a new title."

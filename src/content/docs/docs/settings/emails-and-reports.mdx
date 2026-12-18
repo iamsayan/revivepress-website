@@ -1,0 +1,180 @@
+---
+title: Emails & Reports
+description: Every option on the Emails & Reports tab of RevivePress Settings, where all of RevivePress' emails are set up (republish alerts, the weekly report, the monthly client report and the newsletter digest).
+sidebar:
+  order: 5.5
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+import Screenshot from '~/components/docs/Screenshot.astro';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+Every email RevivePress can send is set up on this one tab. You choose who gets an alert when a post is republished, who gets the weekly and monthly reports, and where the newsletter digest goes.
+</Aside>
+
+Go to **RevivePress → Settings** and select the **Emails & Reports** tab. The tab has these cards, in this order:
+
+| Card | What it sends | More details |
+| --- | --- | --- |
+| **Republish alerts** | An email each time a post is republished. | [Email notifications](/docs/tools/notifications/) |
+| **Weekly report** | A summary of the last seven days, once a week. | [Weekly report](/docs/insights/weekly-report/) |
+| **Monthly client report** | A branded report for your clients on the 1st of each month. | [Monthly client report](/docs/insights/client-reports/) |
+| **"From the archive" newsletter digest**, **Destination** and **Digest content** | A weekly or monthly digest of republished posts to your newsletter or by email. | [Newsletter digest](/docs/tools/newsletter-digest/) |
+
+All the cards save together with **Save Changes** in the save bar at the bottom of the screen, like the rest of the Settings screen. Buttons that send or preview something (**Send the report now**, **Preview / Download PDF**, **Send now**, **Preview**, **Create a draft now**, **Send a test to me**) act at once and always use the **saved** settings, so save your changes first.
+
+Every field that takes email addresses works the same way: type an address and press Enter (or type a comma or a space) to add it as a chip. Only well-formed addresses are accepted. Click the × on a chip to remove it.
+
+<Aside type="note" title="Moved in 2.1.1">
+These cards used to be in four places: the **Notifications** and **Newsletter** tabs of Settings, and the **Weekly email report** and **Monthly client report** cards at the bottom of **RevivePress → Results**. Your saved settings were kept. Old links to the **Notifications** and **Newsletter** tabs open this tab.
+</Aside>
+
+On the free version, the cards are shown locked with a **Premium feature** label.
+
+## Republish alerts
+
+An email to the post author and other recipients each time RevivePress republishes a post. It does not matter whether a rule, a single post schedule or a one-click action did the republish.
+
+<Steps>
+
+1. Turn on **Enable email notifications**.
+2. Optional: turn on **Notify the post author**.
+3. Under **Recipient email addresses**, type an address and press Enter. Repeat for each person.
+4. Check **Filter by post types**, the **Email subject line** and the **Email message template**.
+5. Click **Save Changes**.
+
+</Steps>
+
+<Screenshot src="/screenshots/settings-notifications.png" caption="Settings → Emails & Reports: the Republish alerts card with email notifications and Notify the post author turned on, one recipient, Posts selected and an edited subject and message, followed by the Weekly report card (off) and the top of the Monthly client report card." />
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Enable email notifications** | Sends an email after each successful republish. | Off |
+| **Notify the post author** | Adds the post author's email address to the recipients. | Off |
+| **Recipient email addresses** | The addresses that receive the email. Add as many as you need. | The site admin email |
+| **Filter by post types** | Sends emails only for republished posts of these post types. | Posts |
+| **Email subject line** | The subject. Supports the template tags. | `[%site_name%] %post_title% was republished.` |
+| **Email message template** | The email body. HTML is allowed. Supports the template tags. | A short message with the post title, a link, the original publish date and the republish date |
+
+The rows under **Enable email notifications** appear once it is on.
+
+### Template tags
+
+Tags are placeholders that RevivePress fills in for each email. For example, `%post_title%` becomes the title of the republished post. Click a tag above the subject or message field to insert it at the cursor. These tags work in both the subject and the message:
+
+| Tag | Replaced with |
+| --- | --- |
+| `%post_title%` | The post title |
+| `%post_type%` | The post type name, for example `post` |
+| `%post_link%` | The post's URL |
+| `%post_id%` | The post ID |
+| `%author_name%` | The author's display name |
+| `%post_time%` | The post's original publish date (before its first republish) |
+| `%republish_time%` | The post's new publish date |
+| `%site_name%` | Your site title |
+| `%site_url%` | Your site address |
+| `%admin_email%` | The site admin email address |
+
+The subject is plain text: HTML tags in it are removed. In the message, values from the post are escaped, so a post title cannot add HTML to the email.
+
+<Aside type="tip" title="Turn emails off for one post">
+The [post metabox](/docs/single-posts/post-metabox/) has a per-post option to skip the email for that post.
+</Aside>
+
+How and when the email is sent is explained in [Email notifications](/docs/tools/notifications/).
+
+## Weekly report
+
+A short email once a week with posts republished, shares sent, views and your top posts. Views come from [view counting](/docs/insights/view-tracking/); when it is off, the card says so and links to **System & Diagnostics → Data & tracking**.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Send the weekly report** | Sends the report every week. | Off |
+| **Send to** | The addresses that get the report. Leave it empty to use the site admin email from **Settings → General**. | Empty (admin email) |
+| **Send on** | The day of the week. The report goes out in the morning (08:00, site time) and covers the seven days before. Once the report is on, the help text also shows when the next report goes out. Shown only while the report is on. | Monday |
+
+**Send the report now** sends the last seven days to the saved recipients right away, even when the weekly report is off. See [Weekly report](/docs/insights/weekly-report/) for what the email contains.
+
+## Monthly client report
+
+A branded summary for your clients, emailed on the 1st of each month, that you can also save as a PDF.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Send the monthly report** | Emails last month's report on the 1st of each month. | Off |
+| **Send to** | Up to 10 addresses. Leave it empty to use the site admin email. | Empty (admin email) |
+| **Send at** | Time of day on the 1st of the month, in the site time zone. Shown only while the report is on. | 08:00 |
+| **Agency name** | Shown at the top of the report and in the email subject. | Empty (site name) |
+| **Logo** | An image from the media library, shown instead of the agency name. | None |
+| **Accent color** | Color of the report header, headings and links. | Blue (`#005ae0`) |
+| **Prepared for** | Optional client name, shown under the report title. | Empty |
+| **Footer note** | Optional text at the bottom of the report, up to 500 characters. | Empty |
+| **Hide RevivePress branding** | Leaves out the "Report generated by RevivePress" line. | Off |
+
+Below the options, pick a period and click **Preview / Download PDF** or **Send now**. See [Monthly client report](/docs/insights/client-reports/) for the steps and what the report contains.
+
+## Newsletter digest
+
+The "From the archive" digest: a weekly or monthly email of the posts RevivePress republished, sent through Mailchimp, Kit, Brevo or plain email. It has three cards. For a step-by-step setup and how each service is used, see [Newsletter digest](/docs/tools/newsletter-digest/).
+
+### "From the archive" newsletter digest
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Send the digest on a schedule** | Sends the digest on the day and time below. When off, nothing is sent on its own; **Preview** and **Create a draft now** still work. | Off |
+| **How often** | **Weekly** (covers the last 7 days) or **Monthly** (covers the last month), never going back before the previous digest. | Weekly |
+| **Day of the week** | For weekly digests. | Monday |
+| **Day of the month** | For monthly digests, 1 to 28. | 1 |
+| **Time** | In your site's time zone. The next send time shows below it after you save. | 09:00 |
+
+### Destination
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Send through** | **Email (WordPress mail)**, **Mailchimp**, **Kit (ConvertKit)** or **Brevo**. | Email (WordPress mail) |
+| **Mailchimp API key**, **Kit API key**, **Brevo API key** | The key of the chosen service. After you save, the field stays empty and shows **Saved. Leave blank to keep it.** Leave it blank to keep the saved key, or tick **Remove the saved key** to delete it. | Empty |
+| **Audience ID** (Mailchimp) | The audience the campaign goes to. | Empty |
+| **Contact list ID** (Brevo) | The number of the contact list the campaign goes to. | Empty |
+| **Sender name** (Mailchimp, Brevo) | The "from" name. | Your site title |
+| **Sender email** (Mailchimp, Brevo) | The "from" and reply-to address. It must be verified in your service. | The site admin email |
+| **Recipients** (Email) | Addresses that each get their own copy. | The site admin email |
+| **When the digest is ready** (Mailchimp, Kit, Brevo) | **Create as draft for review** or **Send automatically**. | Create as draft for review |
+
+When you save, RevivePress checks the connection if the service, the key, the list or the recipients changed. The result shows at the bottom of the card as **Connection works:** or **Connection problem:** with the reason. A problem also shows as a message after saving.
+
+<Aside type="note" title="Your keys stay private">
+API keys are stored separately from the other settings and are never shown on the screen, in error messages or in Event Logs. **Reset All Plugin Settings** on the [Tools & Database](/docs/settings/tools-and-database/) tab keeps them, like your social connections.
+</Aside>
+
+### Digest content
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Subject line** | The email subject. Tags: `%site_name%`, `%count%` (number of posts) and `%date%` (the send date). | `[%site_name%] From the archive: %count% posts worth another look` |
+| **Intro line** | Plain text above the posts. Leave blank for none. | "We refreshed these posts from our archive. Here they are again in case you missed them." |
+| **Posts per digest** | 1 to 20, most recently republished first. | 6 |
+| **Post types** | Only republished posts of these types are included. | Posts |
+| **Show featured images** | Adds each post's featured image above its title. | On |
+
+The buttons below the options use the saved settings:
+
+- **Preview** shows the digest in the page.
+- **Create a draft now** creates a draft in Mailchimp, Kit or Brevo. It never sends to your subscribers.
+- **Send a test to me** (Email) sends the digest only to your own email address.
+
+## When a save is refused
+
+If a report field is not valid, nothing on the Settings screen is saved and a message explains why. It starts with **Settings were not saved.**, followed for example by **Send the client report to at most 10 recipients.** or **Enter the client report send time as hours and minutes.** Fix the field and save again.
+
+## Related pages
+
+- [Email notifications](/docs/tools/notifications/)
+- [Weekly report](/docs/insights/weekly-report/)
+- [Monthly client report](/docs/insights/client-reports/)
+- [Newsletter digest](/docs/tools/newsletter-digest/)
+- [System & Diagnostics](/docs/settings/system-and-diagnostics/) (view counting)

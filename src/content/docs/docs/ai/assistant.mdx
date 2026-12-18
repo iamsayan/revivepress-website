@@ -32,13 +32,13 @@ If the Assistant cannot run, the **Assistant** section explains why:
 | **The Assistant is turned off** | Turn it on with the switch at the top of the card, then reload the screen. |
 | **The Assistant needs WordPress 7.0** | Update WordPress, then connect an AI provider. |
 | **Connect an AI provider to start** | Click **Connect a provider** and connect one under **Settings → Connectors**. |
-| "The AI provider in use cannot call tools…" | None of your connected providers can call tools, or **Use another provider if this one fails** is off. Choose another provider under **RevivePress → AI → AI Provider**, or connect one that supports tool calling. See [Provider and model](/docs/ai/provider-and-model/). |
+| "The AI provider in use cannot call tools…" | None of your connected providers can call tools, or **Use another provider if this one fails** is off. Choose another provider under **RevivePress → AI Tools → AI Provider**, or connect one that supports tool calling. See [Provider and model](/docs/ai/provider-and-model/). |
 
 ## Open the Assistant
 
-Go to **RevivePress → AI**. The **Assistant** section opens first.
+Go to **RevivePress → AI Tools**. The **Assistant** section opens first.
 
-<Screenshot src="/screenshots/ai-assistant.png" caption="RevivePress → AI → Assistant: a chat where the question “Is anything wrong with my republishing setup?” gets a health check, with the lookups it made and the message box below" />
+<Screenshot src="/screenshots/ai-assistant.png" caption="RevivePress → AI Tools → Assistant: a chat where the question “Is anything wrong with my republishing setup?” gets a health check, with the lookups it made and the message box below" />
 
 The top of the **RevivePress Assistant** card has:
 
@@ -90,7 +90,7 @@ Read the values on the approval card before you click **Approve**. They are what
 
 ## Usage and limits
 
-- Every AI reply counts against your **AI requests per hour** (default 30, shared with Write with AI). One message can use several requests when the Assistant looks things up first. The line under the message box shows how many requests are left this hour.
+- Every AI reply counts against your **AI requests per hour** (default 30, shared with every other AI feature you use). One message can use several requests when the Assistant looks things up first. The line under the message box shows how many requests are left this hour.
 - The Assistant stops after 6 AI requests for one message and says so. Reply "continue" if you want it to carry on.
 - Changes always wait for your approval, whatever the limit.
 

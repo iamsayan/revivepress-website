@@ -19,11 +19,11 @@ An AI caption replaces the fixed [share template](/docs/social/share-templates/)
 ## What you need first
 
 - An AI provider connected in WordPress under **Settings → Connectors**. This is the same connection every RevivePress AI feature uses. (A "provider" is the AI company, such as OpenAI or Google.)
-- If you picked a provider or model on the **RevivePress → AI** screen, captions use it.
+- If you picked a provider or model under **RevivePress → AI Tools → AI Provider**, captions use it. The AI settings of each network link there.
 
 See [AI overview](/docs/ai/overview/) and [Provider and model](/docs/ai/provider-and-model/).
 
-Each caption counts against the hourly AI limit, like any other RevivePress AI request.
+Each caption counts against the **AI requests per hour** and the monthly token limit in **RevivePress → AI Tools → Usage & Costs**, like any other RevivePress AI request. Captions for automatic shares run in the background and share one hourly count with the other scheduled AI tasks.
 
 ## Turn on AI captions
 
@@ -45,7 +45,7 @@ Repeat for each network that should use AI captions.
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Caption** | "Share text from the template, or a caption AI writes for this network when the share runs (within its length limit; the link is always added)." | **Template** |
+| **Caption** | "Share text from the template, or a caption AI writes for this network when the share runs (within its length limit; the link is added after it, except on Google Business Profile, where the Learn more button carries it)." | **Template** |
 | **Caption tone** | The voice of the caption: **Neutral**, **Friendly**, **Professional** or **Witty**. Shown only in an AI mode. | **Neutral** |
 | **Hashtags** | The most hashtags the AI may add, from 0 to 10. 0 means no hashtags. Shown only in an AI mode. | 2 |
 
@@ -69,9 +69,9 @@ When a share runs, RevivePress sends the AI:
 - the hashtags your **Hashtag taxonomies** would produce, as suggestions,
 - the network, the tone, the hashtag limit and how much room the caption has.
 
-The AI is told to stay accurate, avoid clickbait and invented facts, write plain text in the post's language, and leave out links. RevivePress then adds the post link after the caption, separated by a blank line. The link is always added by RevivePress, never by the AI.
+The AI is told to stay accurate, avoid clickbait and invented facts, write plain text in the post's language, and leave out links. RevivePress then adds the post link after the caption, separated by a blank line. The link is always added by RevivePress, never by the AI. On Google Business Profile no link is added to the text, because the update's **Learn more** button opens the post; the caption gets that room instead.
 
-The room for the caption is the network's limit minus the link. RevivePress asks for a length that suits the network. For example, it asks for around 400 characters on Facebook and 700 on LinkedIn, and less when the limit is lower. Anything longer is trimmed, counting characters the way the network does. See [Length limits per network](/docs/social/share-templates/#length-limits-per-network).
+The room for the caption is the network's limit minus the link (on Google Business Profile, the whole limit). RevivePress asks for a length that suits the network. For example, it asks for around 400 characters on Facebook and 700 on LinkedIn, and less when the limit is lower. Anything longer is trimmed, counting characters the way the network does. See [Length limits per network](/docs/social/share-templates/#length-limits-per-network).
 
 <Aside type="note">
 Password-protected posts never get an AI caption and are never shared.

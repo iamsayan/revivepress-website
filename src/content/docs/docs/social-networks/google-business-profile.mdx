@@ -1,0 +1,189 @@
+---
+title: Connect Google Business Profile
+description: Create a Google Cloud OAuth client, request Business Profile API access and post republished articles as updates on your business listing.
+sidebar:
+  label: Google Business Profile
+  order: 12
+  badge: { text: 'Premium', variant: 'tip' }
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can post your republished articles as updates on your Google Business Profile, the listing people see in Google Search and Maps. Each update has your text, a **Learn more** button that opens the article, and its image. You set up a free Google Cloud project, ask Google for API access once, and connect your Google account.
+</Aside>
+
+## What you need
+
+- A Google account that is an **owner or manager** of your Business Profile.
+- A **verified** Business Profile that has been active for at least 60 days, with a website on the profile. Google checks this when you ask for API access.
+- A Google Cloud project with an OAuth client (you create both below).
+- Approval from Google to use the Business Profile APIs (see Step 2). Google answers by email. Until then, sharing cannot work.
+
+<Aside type="caution" title="Google has to approve your project first">
+Google gives new projects a quota of 0 requests for the Business Profile APIs. A quota is how many requests a project may send. With 0, every share fails with a "rate limit" error until Google approves your access request.
+</Aside>
+
+## The words used on this page
+
+| Word | What it means here |
+| --- | --- |
+| **Business Profile** | Your business listing on Google (formerly Google My Business). |
+| **Location** | One business listing. A company with several shops has one location per shop. |
+| **Update** | A "What's new" post on the listing. RevivePress posts one per republished article. |
+| **Google Cloud project** | A free workspace in Google Cloud that holds your API settings. |
+| **OAuth client** | A small app registration in Google Cloud that lets your site ask for permission to post. It has a **Client ID** and a **Client secret**. |
+| **Redirect URI** | The address Google sends you back to after you approve access. RevivePress gives it to you; you paste it into your OAuth client. |
+
+See also [OAuth](/docs/getting-started/glossary/#oauth) and [Token](/docs/getting-started/glossary/#token) in the glossary.
+
+## Step 1: Open the Google Business Profile tab in RevivePress
+
+<Steps>
+
+1. In WordPress, go to **RevivePress → Settings** and open the **Social Sharing** tab.
+2. Under **Network integrations & feeds**, click the **Google Business** tab (hover it to see the full name, Google Business Profile).
+3. Turn on **Auto-publish to Google Business Profile** and click **Save Changes**.
+4. Click **How to set up Google Business Profile** to open the setup guide. It shows the **Redirect URI to register** with a **Copy** button.
+
+</Steps>
+
+## Step 2: Create the project and request API access
+
+<Aside type="caution" title="Google's screens change often">
+If a menu looks different from what is described here, look for the closest match, or see Google's [Business Profile API prerequisites](https://developers.google.com/my-business/content/prereqs).
+</Aside>
+
+<Steps>
+
+1. Open the Google Cloud Console (console.cloud.google.com) and create a project, or pick an existing one.
+
+2. Note the project's **Project number**. It is on the **Project info** card of the project's dashboard.
+
+3. Fill in Google's **Application for Basic API Access** form at support.google.com/business/contact/api_default. Use an email address that is an owner or manager of the Business Profile, and enter the Project number.
+
+4. Wait for Google's email. Approval can take several days. Once approved, the project's quota for the Business Profile APIs is no longer 0.
+
+</Steps>
+
+## Step 3: Enable the APIs
+
+After Google approves the project:
+
+<Steps>
+
+1. In the Google Cloud Console, go to **APIs & Services → Library**.
+2. Search for each of these APIs and click **Enable**:
+   - **Google My Business API** (RevivePress posts the updates with it)
+   - **My Business Account Management API** (lists your accounts)
+   - **My Business Business Information API** (lists your locations)
+
+</Steps>
+
+Some of these APIs only appear in the library after Google approves your access request.
+
+## Step 4: Create the OAuth client
+
+<Steps>
+
+1. Go to **Google Auth Platform** (the OAuth consent screen). Set an app name and support email, and choose the **External** audience (or **Internal** if you use Google Workspace).
+
+2. Under **Data Access**, add the scope `https://www.googleapis.com/auth/business.manage`. A scope is the permission you ask for; this one lets the app manage your Business Profile.
+
+3. Under **Audience**, click **Publish app**. Apps left in "Testing" lose access every 7 days. Until Google verifies the app, the consent screen shows a warning you can pass with **Advanced → Go to (app name)**.
+
+4. Go to **Clients → Create client** and choose **Web application**. Under **Authorized redirect URIs**, add this address exactly as shown:
+
+   ```text
+   https://api.wprevivepress.com/auth/google-business
+   ```
+
+   Leave **Authorized JavaScript origins** empty.
+
+5. Copy the **Client ID** and **Client secret**.
+
+</Steps>
+
+<Aside type="caution" title="Keep the client secret private">
+The client secret works like a password for your Google app. Paste it only into RevivePress, and don't share it in emails or chats.
+</Aside>
+
+## Step 5: Connect your account in RevivePress
+
+<Steps>
+
+1. Back in RevivePress, in the Google Business Profile tab, click **Connect Account** under **Connected accounts**.
+
+2. Paste the **Client ID** and the **Client secret**. Click **Confirm**.
+
+3. A Google window opens. Sign in with the account that manages your Business Profile and approve access.
+
+4. When the window closes, the settings page reloads and your Google account is listed. RevivePress has fetched every location the account manages.
+
+5. On the account card, choose a **Location**. The choice saves at once and turns the account on.
+
+</Steps>
+
+The account shares only once a location is picked. If the Google account manages exactly one location, it is picked for you. Next, select the account in your rules under **Social sharing → Accounts used by this rule**. See [Social options in a rule](/docs/rules/social-options/).
+
+## What gets posted
+
+A "What's new" update on the chosen location, with:
+
+- **Text:** your template text, up to 1,500 characters. When it is too long, RevivePress shortens only the `%post_content%` part.
+- **Button:** a **Learn more** button that opens the post (with your campaign parameters, if you set any).
+- **Image:** the picture the **Image** option chooses, when it is a JPEG or PNG and your site is reachable from the internet. Google downloads the image itself.
+
+Without a usable image, the update is posted without one and the [Event Logs](/docs/tools/event-logs/) say why, for example "Shared without an image: Google can only download images from a public website."
+
+Google may hold an update for review or reject it, for example when the text contains a phone number. Check the update on your profile if it does not appear.
+
+## Google Business Profile settings
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Update format** | Information only: the update is posted as "What's new" with a **Learn more** button. | — |
+| **Image** | **Featured image**, **Featured image, or a generated card if there is none** or **Always a generated card**. Added to the update when it is a JPEG or PNG on a publicly reachable site; otherwise the update is posted without an image and the log says why. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Content source** | **Full Post Content** or **Post Excerpt**. Replaces `%post_content%`. | Full Post Content |
+| **Update template** | Text of the update. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. The button already links to the post, so the default leaves out `%post_url%`. | `%post_title%`, an empty line, `%post_content%` |
+| **Caption** | Use the template, or let AI write the text. See [AI captions](/docs/social/ai-captions/). An AI caption has no link in the text: the **Learn more** button carries it. | Template |
+| **Target post types** | Post types eligible for Business Profile updates. | Post |
+| **Hashtag taxonomies** | Taxonomies turned into hashtags (`%hashtags%`). | None |
+| **Business Profile campaign parameters** | Tracking labels added to the **Learn more** link. See [Click tracking](/docs/social/click-tracking/). | Empty |
+
+See [Share templates](/docs/social/share-templates/) for every template tag.
+
+## Reconnecting
+
+Google access lasts one hour. RevivePress renews it automatically before every share, and checks the connection once a day. You do not need to reconnect on a schedule.
+
+If Google does not answer or has a temporary error while RevivePress renews the access, that share fails with "could not be refreshed right now" in the log, and the account stays connected. The next share tries again.
+
+If Google no longer accepts the connection (you removed the app's access, changed your password, or the app stayed in "Testing" for 7 days), the account shows **Token expired**. Click **Connect Account** again and approve the same account. You can leave **Client secret** empty to keep the stored secret. Your chosen location is kept while it still exists.
+
+To pick up a location you added on Google after connecting, connect the account again.
+
+## Troubleshooting
+
+| Error | What to do |
+| --- | --- |
+| `redirect_uri_mismatch` | The redirect URI in Google Cloud differs from the one in the guide. Copy it again exactly. |
+| "Google returned no refresh token" | Remove the app from your Google account's third-party access and connect again. |
+| "This Google account manages no Business Profile" | Sign in with an owner or manager of the profile. |
+| "rate limit reached" (HTTP 429) | Google has not approved your project's API access yet (its quota is 0), or you posted a lot in a short time. RevivePress retries once after a minute. |
+| "HTTP 403, API not enabled" | Enable the three APIs in Step 3. |
+| "HTTP 403, PERMISSION_DENIED" | The Google account cannot post for this location, or the project has no API access. Check that the account is an owner or manager of the profile. |
+| "No Business Profile location selected" | Pick a location on the account card. |
+| "Token expired" on the account | Reconnect the account. See above. |
+
+For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).
+
+## Technical details
+
+- Scope requested when you connect: `https://www.googleapis.com/auth/business.manage`, with offline access so RevivePress gets a refresh token.
+- Accounts are read from the Account Management API, locations from the Business Information API, and updates are created with `POST https://mybusiness.googleapis.com/v4/accounts/…/locations/…/localPosts` (topic type `STANDARD`, button `LEARN_MORE`).
+- The update (text, button and image) is filtered through `revivepress/social/share_args_google_business` before it is sent. See [Hooks](/docs/developers/hooks/).
+- A rate-limited share is retried once by the Action Scheduler hook `revivepress/social/retry_google_business`.
+- Tokens and the client secret are stored on your site only, never shown again and never written to the logs.

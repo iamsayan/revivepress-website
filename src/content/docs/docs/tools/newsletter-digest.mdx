@@ -1,0 +1,119 @@
+---
+title: Newsletter digest
+description: Send a weekly or monthly "From the archive" digest of the posts RevivePress republished to your Mailchimp, Kit or Brevo list, or by email.
+sidebar:
+  order: 7
+  badge:
+    text: Premium
+    variant: tip
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Premium" variant="tip" />
+
+<Aside type="tip" title="In short">
+RevivePress can put the posts it republished into a "From the archive" newsletter, once a week or once a month. It creates the newsletter in Mailchimp, Kit or Brevo for you to check and send, or sends it straight away. Your email subscribers then see your refreshed posts too.
+</Aside>
+
+## What the digest contains
+
+Each digest lists the posts RevivePress [republished](/docs/getting-started/glossary/#republish) in the period it covers, most recent first:
+
+- **Weekly** digests cover the last 7 days.
+- **Monthly** digests cover the last month.
+
+A digest never sends a post the previous digest already carried, so a post is not sent twice. It also picks up a post whose republish was due just before the previous digest but ran a little after it. A post republished again later counts as new.
+For each post the digest shows:
+
+- the featured image (you can turn this off),
+- the title, linked to the post,
+- **First published** and the date the post first went live,
+- a short excerpt (about 30 words),
+- a **Read the post →** link.
+
+Above the posts are your site name, the heading **From the archive** and your intro line. Links carry [UTM](/docs/getting-started/glossary/#utm-and-click-tracking) tags (`utm_source=newsletter`, `utm_medium=email`, `utm_campaign=revivepress-digest`), so your analytics tool can tell visits from the digest apart.
+
+When no post was republished in the period, RevivePress skips that digest and writes a note in [Event Logs](/docs/tools/event-logs/). Nothing is sent.
+
+## What you need
+
+One of these:
+
+- a **Mailchimp** account, its API key and the ID of the audience to send to,
+- a **Kit** (formerly ConvertKit) account and a v4 API key,
+- a **Brevo** account, its API key and the ID of a contact list,
+- or nothing extra: **Email (WordPress mail)** sends the digest from your site to a few addresses you type in.
+
+An [API key](/docs/getting-started/glossary/#api-key-and-token) is a password that lets RevivePress create newsletters in your account. RevivePress stores it on your site and never shows it again after you save it.
+
+<Aside type="note" title="MailPoet">
+MailPoet is not a destination yet. Its public programming interface can manage lists and subscribers but cannot create newsletters, and RevivePress does not change other plugins' data behind their back.
+</Aside>
+
+## Set up the digest
+
+<Steps>
+
+1. Go to **RevivePress → Settings** and select the **Emails & Reports** tab. The digest's three cards come after the report cards.
+2. Under **Destination**, choose your service in **Send through**.
+3. Paste the API key and, for Mailchimp or Brevo, the **Audience ID** or **Contact list ID**. With **Email (WordPress mail)**, add the **Recipients** instead.
+4. For Mailchimp and Brevo, check **Sender name** and **Sender email**. The sender email must be an address your service has verified.
+5. Choose **When the digest is ready**: **Create as draft for review** (the default) or **Send automatically**.
+6. Under **Digest content**, adjust the **Subject line**, the **Intro line**, **Posts per digest** and **Post types**.
+7. Click **Save Changes**. RevivePress checks the connection and shows the result under **Destination**.
+8. Click **Preview** to see the digest, then **Create a draft now** (or **Send a test to me** with Email) to try it.
+9. When you are happy, turn on **Send the digest on a schedule** and choose **How often**, the day and the **Time**. Click **Save Changes** again.
+
+</Steps>
+
+<Aside type="caution" title="Send automatically reaches your subscribers">
+With **Send automatically**, each digest goes to your whole audience or list without a review. Keep **Create as draft for review** until you have checked a few drafts.
+</Aside>
+
+## How each service is used
+
+| Service | Draft for review | Send automatically |
+| --- | --- | --- |
+| Mailchimp | Creates a regular campaign for your audience with the digest as its content. | Creates the campaign and sends it. |
+| Kit | Creates a broadcast draft. Kit sends broadcasts to all your subscribers. | Creates the broadcast and schedules it 5 minutes ahead. |
+| Brevo | Creates an email campaign for your contact list. | Creates the campaign and sends it at once. |
+| Email (WordPress mail) | Not used: email digests are always sent. | Sends one copy to each recipient. |
+
+Mailchimp and Brevo digests include an **Unsubscribe** link that your service fills in. Kit adds its own footer.
+
+If a send fails after the campaign was created, the campaign stays in your service as a draft and the error says so.
+
+## Preview and test
+
+- **Preview** shows the digest the saved settings would send now. If no post was republished in the period, it shows your latest republished posts and says so.
+- **Create a draft now** always creates a draft in your service, even when **Send automatically** is chosen. It never sends to your subscribers.
+- **Send a test to me** (Email only) sends the digest only to your own account's email address.
+
+Both buttons use your saved settings, so save your changes first. If the period has no republished posts, the test uses your latest republished posts.
+
+## When the digest goes out
+
+The digest goes out on the day and at the time you choose, in your site's time zone (**Settings → General** in WordPress). The time stays the same when daylight saving time starts or ends. **Day of the month** goes from 1 to 28, so it exists in every month.
+
+If you change the day or time right after a digest went out, the next one waits for the following slot that is at least a day later (weekly) or a week later (monthly). For example, a weekly digest sent on Monday at 09:00 and then moved to 10:00 next goes out the following Monday at 10:00, not an hour later.
+
+The next send time shows under **Time** after you save. Like all RevivePress background work, the digest needs [WP-Cron or a real cron job](/docs/getting-started/how-scheduling-works/) to run on time.
+
+## Check what happened
+
+Every digest writes a **Newsletter Digest** entry in [Event Logs](/docs/tools/event-logs/): sent, created as a draft, scheduled, skipped (no posts) or failed with the reason. The last result also shows at the bottom of the **Digest content** card.
+
+## Common questions
+
+**The connection check says the API key was rejected.** Copy the key again from your service and paste it into the key field, then save. For Mailchimp, the key must end in your data center, such as `-us21`.
+
+**Brevo says the sender is invalid.** Use a sender address you have verified in Brevo, under **Sender email**.
+
+**Can I change the design?** The digest uses a simple layout that works in most email clients. Developers can change the email with the `revivepress/digest/email` filter (see [Hooks](/docs/developers/hooks/)).
+
+## Technical details
+
+- Settings are part of `wpar_plugin_settings` (keys starting with `digest_`); API keys are stored apart in `rvp_digest_keys` with autoload off. See [Settings → Emails & Reports](/docs/settings/emails-and-reports/#newsletter-digest) and the [data reference](/docs/developers/data-reference/).
+- A post counts as republished when it has `_wpar_original_pub_date` and its publish date is later than that date.
+- The send runs on the Action Scheduler hook `revivepress/digest/send` in the `revivepress` group.

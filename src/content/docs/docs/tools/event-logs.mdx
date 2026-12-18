@@ -2,7 +2,7 @@
 title: Event Logs
 description: Review every republish, share, email and AI change RevivePress made, filter and search the log, export it as CSV, delete entries and set automatic pruning.
 sidebar:
-  order: 4
+  order: 5
   badge:
     text: Premium
     variant: tip
@@ -25,11 +25,11 @@ The Event Logs screen records what RevivePress did on your site: every republish
 
 Go to **RevivePress → Event Logs**. By default, only administrators can open it. (Technically, it needs the RevivePress manage capability, `manage_options` by default.)
 
-<Screenshot src="/screenshots/event-logs.png" caption="RevivePress → Event Logs: the search box, the filter card with Export CSV, and a list of successful Republish Post, Queued by Rule, Email Sent and Weekly Report entries" />
+<Screenshot src="/screenshots/event-logs.png" caption="RevivePress → Event Logs: the Settings → System & Diagnostics link under the title, the search box, the filter card with Export CSV, and a list of successful Republish Post, Queued by Rule, Email Sent and Weekly Report entries" />
 
 ## Turn logging on or off
 
-Logging is on by default. The settings are in **RevivePress → Settings**, **System & Diagnostics** tab, **Event logging & audit trail** card:
+Logging is on by default. The settings are in **RevivePress → Settings**, **System & Diagnostics** tab, **Event logging & audit trail** card. The **Settings → System & Diagnostics** link under the Event Logs title opens that card:
 
 | Option | What it does | Default |
 | --- | --- | --- |
@@ -82,9 +82,13 @@ Most entries are **Success** or **Error**.
 | **Retrying Publish** | A retry of a failed run. |
 | **AI Refresh** | [AI refresh](/docs/ai/ai-refresh/) changed a post. |
 | **AI Selection** | [AI evergreen selection](/docs/ai/evergreen-selection/) scored or skipped a post. |
+| **Title Test** | A [title test](/docs/ai/ai-refresh/#test-the-new-title) started, ran longer for lack of data, ended with a winner, or stopped. |
 | **IndexNow** | A URL was submitted to [IndexNow](/docs/insights/indexnow/). |
 | **Search Console** | A rule's [Search Console targeting](/docs/insights/search-targeting/) had no recent data for a run. The message says whether the rule fell back to its normal ordering or picked no posts. |
 | **Weekly Report** | The [weekly report](/docs/insights/weekly-report/) email was sent. |
+| **Client Report** | The [monthly client report](/docs/insights/client-reports/) was sent, or could not be sent. |
+| **Translation Synced** | A translation was republished together with another language of the same post, or could not be. See [Republish translations together](/docs/settings/system-and-diagnostics/#republish-translations-together-wpml--polylang). |
+| **Newsletter Digest** | The [newsletter digest](/docs/tools/newsletter-digest/) was sent, scheduled, created as a draft, skipped because no post was republished in the period, or failed. The **Provider** column names the service. |
 | **Legacy Event** | An entry imported from an older RevivePress version. |
 
 ## Filter the log
@@ -95,7 +99,7 @@ The filter card above the list has:
 | --- | --- | --- |
 | **Level** | Shows one level only. | All Levels |
 | **Event** | Shows one event type only. | All Events |
-| **Provider** | Shows one social network only (Facebook, X (Twitter), Pinterest, Tumblr, LinkedIn, Threads, Instagram, Mastodon, Bluesky, Telegram, Discord). | All Providers |
+| **Provider** | Shows one social network only (Facebook, X (Twitter), Pinterest, Tumblr, LinkedIn, Threads, Instagram, Mastodon, Bluesky, Telegram, Discord, Google Business Profile). | All Providers |
 | **From** | First day to include, in the site timezone. | Empty |
 | **To** | Last day to include, in the site timezone. | Empty |
 

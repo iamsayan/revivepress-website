@@ -21,6 +21,12 @@ const group = (label, directory, collapsed = false) => ({
 export default defineConfig({
 	site: 'https://wprevivepress.com',
 	trailingSlash: 'always',
+	// Pages that moved: old addresses keep working.
+	redirects: {
+		// 2.1.1: the Notifications and Newsletter tabs became Emails & Reports.
+		'/docs/settings/notifications/': '/docs/settings/emails-and-reports/',
+		'/docs/settings/newsletter/': '/docs/settings/emails-and-reports/',
+	},
 	integrations: [
 		starlight({
 			title: 'RevivePress Docs',

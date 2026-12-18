@@ -126,9 +126,9 @@ All three fail for password-protected posts.
 | `silent_publish` | Republish without the usual publish hooks. | Premium |
 | `keep_guid` | Keep the post GUID unchanged. | Premium |
 | `social` | Accounts to share to, per network (account IDs from `list-social-accounts`). `{}` turns sharing off. | Premium |
-| `ai_refresh` | `title`, `note`, `excerpt`, `tone`, `daily_limit`, `facts`, `meta`, `review`. See [AI refresh on republish](/docs/ai/ai-refresh/). | Premium |
+| `ai_refresh` | `title`, `note`, `excerpt`, `tone`, `daily_limit`, `facts`, `meta`, `review`, `title_test`, `test_days` (14, 21 or 28). See [AI refresh on republish](/docs/ai/ai-refresh/). | Premium |
 | `ai_select` | `enabled`, `min_score`, `low_action` (`skip` or `exclude`), `daily_limit`. See [Evergreen selection](/docs/ai/evergreen-selection/). | Premium |
-| `search` | Search Console targeting: `mode` (`off`, `declining`, `striking`), `drop`, `min_position`, `max_position`, `min_impressions`, `fallback`. See [Search Console targeting](/docs/insights/search-targeting/). | Premium |
+| `search` | Search Console targeting: `mode` (`off`, `declining`, `striking`, `seasonal`), `drop`, `min_position`, `max_position`, `min_impressions`, `lead_days`, `fallback`, `protect_top`, `protect_position`. See [Search Console targeting](/docs/insights/search-targeting/). | Premium |
 | `woo` | `in_stock_only`, `skip_hidden`, `on_sale_only`, `min_rating`. Only when WooCommerce is active. See [WooCommerce](/docs/tools/woocommerce/). | Premium |
 
 The Premium fields are not offered in the free edition. Every value goes through the same checks as the rule builder. See [Post selection](/docs/rules/post-selection/) and [Republish actions](/docs/rules/republish-actions/) for what each setting does.

@@ -21,7 +21,7 @@ changelog), `templates/settings.php` (Settings screen) and
 2. **Use the exact UI wording.** Menu items, page titles, card titles, field
    labels, buttons and notices are quoted exactly as the `__()` /
    `esc_html_e()` strings in the code. Write UI labels in **bold**:
-   "Open **RevivePress → Settings** and select the **Notifications** tab".
+   "Open **RevivePress → Settings** and select the **Emails & Reports** tab".
 3. **Defaults and limits** come from the sanitizer or defaults array (for
    rules: `RuleStore` defaults and `sanitize_config()`; for settings:
    `Api/Callbacks/ManagerCallbacks.php` and `Helpers/SettingsData.php`).
@@ -64,7 +64,7 @@ only exception; it may stay technical.)
 - **One idea per sentence.** Sentences under ~20 words. Paragraphs of 1–3
   sentences. Use lists for anything with 3+ parts.
 - **Say where to click, every time.** "Go to **RevivePress → Settings**, open
-  the **Notifications** tab, then turn on **Enable email notifications**."
+  the **Emails & Reports** tab, then turn on **Enable email notifications**."
 - **Give a real-world example** for any option whose effect isn't obvious
   ("For example, with **Repeats every** set to 2 days, a post picked on
   Monday is next picked on Wednesday").
@@ -159,10 +159,10 @@ Files go in `src/content/docs/docs/<slug>.mdx`; the page is served at `/docs/<sl
 8. `social/troubleshooting` — Common sharing errors and fixes.
 
 ### social-networks/ (one page each: create the app, required permissions/scopes, callback URL, paste credentials, connect, limits)
-1. `social-networks/facebook` 2. `social-networks/x-twitter` 3. `social-networks/linkedin` 4. `social-networks/pinterest` 5. `social-networks/tumblr` 6. `social-networks/threads` 7. `social-networks/instagram` 8. `social-networks/mastodon` 9. `social-networks/bluesky` 10. `social-networks/telegram` 11. `social-networks/discord`
+1. `social-networks/facebook` 2. `social-networks/x-twitter` 3. `social-networks/linkedin` 4. `social-networks/pinterest` 5. `social-networks/tumblr` 6. `social-networks/threads` 7. `social-networks/instagram` 8. `social-networks/mastodon` 9. `social-networks/bluesky` 10. `social-networks/telegram` 11. `social-networks/discord` 12. `social-networks/google-business-profile`
 
 ### ai/
-1. `ai/overview` — AI features list, requirements (Abilities API, AI client, connectors), how to connect a provider (Settings → Connectors in WordPress), RevivePress → AI screen.
+1. `ai/overview` — AI features list, requirements (Abilities API, AI client, connectors), how to connect a provider (Settings → Connectors in WordPress), RevivePress → AI Tools screen.
 2. `ai/provider-and-model` — Choosing provider/model (Automatic vs pinned), budgets/limits, Usage & Costs (tokens, estimated cost, monthly token limit).
 3. `ai/ai-refresh` — AI refresh on republish (refresh levels, title, note, excerpt, facts with web check, meta), backup and undo.
 4. `ai/evergreen-selection` — AI evergreen scoring (AiSelect).
@@ -175,24 +175,27 @@ Files go in `src/content/docs/docs/<slug>.mdx`; the page is served at `/docs/<sl
 
 ### insights/
 1. `insights/results` — Results dashboard (before/after windows, views, channels), free teaser.
-2. `insights/view-tracking` — Insights settings, the tracker (privacy: no IP/cookies, bots/editors skipped).
-3. `insights/weekly-report` — Weekly email report.
-4. `insights/search-console` — Google Search Console connection, sync, metrics.
-5. `insights/search-targeting` — Rule Search Console targeting (`search` key).
-6. `insights/indexnow` — IndexNow.
+2. `insights/view-tracking` — View counting settings (Settings → System & Diagnostics → Data & tracking), the tracker (privacy: no IP/cookies, bots/editors skipped).
+3. `insights/weekly-report` — Weekly email report (set in Settings → Emails & Reports).
+4. `insights/client-reports` — Monthly client report for agencies (branding, monthly email, print-ready PDF, Send now).
+5. `insights/search-console` — Google Search Console connection, sync, metrics.
+6. `insights/search-targeting` — Rule Search Console targeting (`search` key).
+7. `insights/indexnow` — IndexNow.
 
 ### tools/
 0. `tools/content-health` — Content Health screen: stale posts in three age bands, exclude/include, Overlap tab (keyphrase/title overlap), Recently republished tab with Undo, editor status line, weekly email section.
-1. `tools/calendar` — Content Calendar (view, drag to move, limits).
-2. `tools/woocommerce` — WooCommerce rule filters and product housekeeping.
-3. `tools/linkboost` — LinkBoost internal link suggestions.
-4. `tools/event-logs` — Event Logs screen: events list, levels, filters, search, export CSV, delete, retention/cleanup.
-5. `tools/notifications` — Email notifications (Premium).
+1. `tools/archive-block` — "From the archive" block and `[revivepress_archive]` shortcode: recently republished posts on the front end, block options, shortcode options, caching.
+2. `tools/calendar` — Content Calendar (view, drag to move, limits).
+3. `tools/woocommerce` — WooCommerce rule filters and product housekeeping.
+4. `tools/linkboost` — LinkBoost internal link suggestions.
+5. `tools/event-logs` — Event Logs screen: events list, levels, filters, search, export CSV, delete, retention/cleanup.
+6. `tools/notifications` — Email notifications (Premium).
+7. `tools/newsletter-digest` — "From the archive" newsletter digest (Premium): weekly/monthly digest of republished posts to Mailchimp, Kit, Brevo or email, draft vs send, preview and test, schedule, Event Logs.
 
 ### settings/
 One page per Settings tab, every option with what it does and default.
 1. `settings/overview` — Settings screen layout, save bar, tabs list.
-2. `settings/display-and-ordering` 3. `settings/editor-and-actions` 4. `settings/notifications` 5. `settings/social-sharing` 6. `settings/system-and-diagnostics` 7. `settings/tools-and-database` (import/export settings, reset, database tools, uninstall data).
+2. `settings/display-and-ordering` 3. `settings/editor-and-actions` 5. `settings/social-sharing` 5.5. `settings/emails-and-reports` (Premium: republish alerts, weekly report, monthly client report, newsletter digest; replaced `settings/notifications` and `settings/newsletter`, which redirect here via `redirects` in `astro.config.mjs`) 6. `settings/system-and-diagnostics` 7. `settings/tools-and-database` (import/export settings, reset, database tools, uninstall data).
 
 ### account/
 These pages describe the store and its policies, not plugin code. Their facts
@@ -217,6 +220,7 @@ with the RevivePress website.
 2. `developers/rest-api` — REST routes under `revivepress/v1` (route, method, permission, purpose).
 3. `developers/data-reference` — Tables, options, post meta, Action Scheduler hooks, uninstall behavior.
 4. `developers/capabilities` — Capability filter `revivepress/manage_options_capability`, Capabilities class.
+5. `developers/wp-cli` — `wp revivepress` WP-CLI commands (rules, schedule, Content Health, republish, undo, reconcile): synopsis, options, examples (`includes/Cli/`, Premium `includes/Core/Premium/Cli/`).
 
 ## Screenshots
 
@@ -229,24 +233,24 @@ admin bar, menu and personal data removed. Available files in
 | rules-list.png | RevivePress → Dashboard: Republish Rules list with the Global Republish card |
 | rule-add.png | Add Rule start screen: Build with AI, Start from scratch, templates |
 | rule-builder.png | Rule builder top: Schedule card, section list, Schedule preview, Save Rule / Duplicate / Export |
-| rule-schedule.png | Rule builder: Schedule card only (One-time / Recurring / Custom dates, weekdays, daily window, starts/ends) |
+| rule-schedule.png | Rule builder: Schedule card only (One-time / Recurring / Custom dates, Best time to republish suggestion, weekdays, daily window, starts/ends) |
 | rule-selection.png | Rule builder: Post selection card |
 | rule-action.png | Rule builder: Republish action card |
 | rule-ai.png | Rule builder: AI refresh & selection card (Premium) |
 | rule-social.png | Rule builder: Social sharing card |
 | settings-display.png | Settings → Display & Ordering (tab list on the left) |
 | settings-editor.png | Settings → Editor & Actions |
-| settings-notifications.png | Settings → Notifications (email alerts card) |
+| settings-notifications.png | Settings → Emails & Reports (Republish alerts card) |
 | settings-social.png | Settings → Social Sharing: tracking card, network tabs (Facebook selected, no accounts), image cards |
 | social-queue.png | Settings → Social Sharing: Evergreen re-share queue card (off) |
 | settings-system.png | Settings → System & Diagnostics |
 | settings-tools.png | Settings → Tools & Database |
-| ai-assistant.png | RevivePress → AI → Assistant with a health-check chat |
-| ai-usage.png | RevivePress → AI → Usage & Costs with seeded sample usage and prices |
+| ai-assistant.png | RevivePress → AI Tools → Assistant with a health-check chat |
+| ai-usage.png | RevivePress → AI Tools → Usage & Costs with seeded sample usage, limits and prices |
 | content-health-overlap.png | Content Health → Overlap tab with seeded keyphrase and title groups |
-| ai-provider.png | RevivePress → AI → AI Provider (status, provider and model, connectors, Usage limit) |
-| ai-writer.png | RevivePress → AI → In the Editor (AI box in the editor, Write with AI) |
-| ai-apps.png | RevivePress → AI → AI Apps (MCP): MCP server on, Claude setup steps, connected apps, health |
+| ai-provider.png | RevivePress → AI Tools → AI Provider (status, provider and model, connectors) |
+| ai-writer.png | RevivePress → AI Tools → In the Editor (AI box in the editor, Write with AI) |
+| ai-apps.png | RevivePress → AI Tools → AI Apps (MCP): MCP server on, Claude setup steps, connected apps, health |
 | ai-writer-box.png | RevivePress AI box, Write with AI tab (Title ideas and Update note cards) |
 | ai-refresh-box.png | RevivePress AI box, Refresh with AI tab (What to look for tiles, Refresh with AI button) |
 | post-metabox.png | Post editor RevivePress box: When to republish + Republish behavior |
@@ -254,6 +258,7 @@ admin bar, menu and personal data removed. Available files in
 | event-logs.png | RevivePress → Event Logs with filter card |
 | republish-tags.png | Republish Tags screen |
 | results.png | RevivePress → Results: tiles, daily views chart, every republish table |
+| results-hours.png | RevivePress → Results: When your readers arrive card (busiest windows, weekday × hour heatmap) with seeded sample views |
 | search-seo.png | RevivePress → Search & SEO |
 | calendar.png | RevivePress → Calendar, month view with upcoming Global Republish runs |
 | scheduled-tasks.png | Scheduled Tasks screen |

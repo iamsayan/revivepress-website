@@ -14,7 +14,7 @@ This card decides what a rule does to each post it picks. Usually it gives the p
 
 The **Republish action** card decides what happens to each post a rule picks. Either the original post gets a new publish date, or a fresh copy is published. It is the third card in the rule builder. Its description reads "What happens to each post this rule picks."
 
-<Screenshot src="/screenshots/rule-action.png" caption="The Republish action card: Republish Original selected, Post position set to Top of the list, and the Advanced section open with Silent publishing and Keep post GUID off and Random delay set to Up to 1 hour" />
+<Screenshot src="/screenshots/rule-action.png" caption="The Republish action card: Republish Original selected, Post position set to Top of the list, and the Advanced section open with Silent publishing and Keep post GUID off" />
 
 ## Action
 
@@ -77,13 +77,14 @@ Use **Below the newest post** if you want your latest new article to stay at the
 
 ## Advanced
 
+Looking for **Random delay (Jitter)**? It is in the [Schedule card](/docs/rules/schedule/#random-delay-jitter), with the other timing options.
+
 These options sit in a collapsed **Advanced** section. It opens on its own when one of them is changed from its default.
 
 | Option | What it does | Default |
 | --- | --- | --- |
 | **Silent publishing** (Premium) | "Skip the WordPress “new post published” event on republish. Third-party publish hooks (e.g. OneSignal) will not fire." | Off |
 | **Keep post GUID** (Premium) | "Keep the original post GUID instead of regenerating it on republish." | Off |
-| **Random delay (Jitter)** | "Jitters each republish time slightly so updates appear natural to search engines." | **None — exact time** |
 
 ### Silent publishing (Premium)
 
@@ -96,24 +97,6 @@ RevivePress's own [social sharing](/docs/rules/social-options/) and cache cleari
 ### Keep post GUID (Premium)
 
 The GUID is the unique ID that feed readers use to recognize an item. When off, RevivePress changes the GUID on each republish so the post appears as a new item in RSS readers. Turn it on to keep the GUID, so readers that have already seen the post do not show it again.
-
-### Random delay (Jitter)
-
-Spreads out the republish times of the posts a run picks. Each post is republished at a random moment between the run time and the chosen delay later. For example, with **Up to 1 hour** and a run at 09:00, one post might go out at 09:12 and another at 09:47.
-
-| Choice | Delay |
-| --- | --- |
-| **None — exact time** | Posts are republished at the run time. |
-| **Up to 5 minutes** | 0 to 5 minutes |
-| **Up to 15 minutes** | 0 to 15 minutes |
-| **Up to 30 minutes** | 0 to 30 minutes |
-| **Up to 1 hour** | 0 to 1 hour |
-| **Up to 2 hours** | 0 to 2 hours |
-| **Up to 4 hours** | 0 to 4 hours |
-| **Up to 12 hours** | 0 to 12 hours |
-| **Up to 24 hours** | 0 to 24 hours |
-
-Rules created in older versions can use a delay that is not in this list. It then appears as its own "Up to …" choice and is kept when you save.
 
 ## Permalinks with dates
 

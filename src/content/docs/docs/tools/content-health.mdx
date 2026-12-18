@@ -1,6 +1,6 @@
 ---
 title: Content Health
-description: See how much of your published content has gone stale, in three age bands, keep posts out of republishing and undo a recent republish.
+description: See how much of your published content has gone stale, in three age bands, find old posts nobody reads (Premium), keep posts out of republishing and undo a recent republish.
 sidebar:
   order: 0
 ---
@@ -14,7 +14,7 @@ Content Health lists the posts you have not updated in a while, oldest first, an
 
 Go to **RevivePress → Content Health**. By default, only administrators can open it. (Technically, it needs the RevivePress manage capability, `manage_options` by default.)
 
-The screen reads only your own database. It uses no AI and sends nothing anywhere, so opening it is free.
+The screen reads only your own database. It uses no AI and sends nothing anywhere, so opening it is free. (With Premium and Search Console connected, it also reads the Search Console data RevivePress already synced; it does not contact Google.)
 
 <Screenshot src="/screenshots/content-health.png" caption="RevivePress → Content Health: the Aging, Stale and Very stale tiles, the Stale after and Post type filters, and the stale posts listed oldest first with their age" />
 
@@ -44,6 +44,7 @@ Each tile shows how many posts are in the band and what share of your published 
 | **Type** | Its post type. |
 | **Last updated** | The date it was last modified, and how long ago. |
 | **Age** | Its band: **Aging**, **Stale** or **Very stale**. |
+| **Search traffic** (Premium) | With Search Console connected: **Clicks down** or **Impressions down** and the percentage when the post is losing traffic, and **Seasonal: peaks in** a month when it has a yearly busy season. See [Losing traffic](#losing-traffic-premium). |
 | **Published** | Its publish date. If RevivePress republished it before, **First published** shows the original date. |
 
 Use **Post type** to list one type only.
@@ -59,6 +60,75 @@ Hover a row to see its actions:
 To exclude several posts at once, tick them, choose **Exclude from republishing** under **Bulk actions** and click **Apply**.
 
 To republish stale posts on a schedule, click **Add Rule** at the top and set a **Post age window** in the rule. See [Post selection](/docs/rules/post-selection/).
+
+## Losing traffic (Premium)
+
+The **Losing traffic** tab lists posts whose visits from Google dropped, biggest drop first. It uses the data from [Google Search Console](/docs/insights/search-console/), so connect it first under **RevivePress → Search & SEO**.
+
+A post is listed when its clicks in the last 28 days fell by 30 % or more compared with:
+
+- **the same weeks a year earlier**, when the post had enough traffic then, so a normal seasonal dip does not count, or
+- **the 28 days before**, when there is no data from a year ago.
+
+Posts with fewer than 20 clicks in the earlier period are judged by impressions instead (how often Google showed them), if they had at least 300. Smaller posts are never listed, so a post going from 2 clicks to 0 does not show up.
+
+The **Search traffic** column shows the drop, for example **Clicks down 42%**, and the numbers behind it, for example "120 → 70 vs. a year ago". Seasonal posts also show **Seasonal: peaks in** and their busiest month (see [Seasonal peak](/docs/insights/search-targeting/#seasonal-peak)).
+
+From a row you can **Exclude** the post or **Republish** it now (Premium), as on the stale list. To refresh these posts automatically, create a rule and set **Target posts by** to **Losing traffic**. See [Search Console targeting](/docs/insights/search-targeting/).
+
+A note above the list explains what is missing when the tab cannot show anything yet:
+
+- Search Console is not connected: a **Connect Search Console** link.
+- No recent data: the first sync is still running, or it stopped (the **Search & SEO** screen shows why).
+- Less than 8 weeks of data: the tab fills in once two full 28-day periods are synced.
+
+The figures are worked out once a day after the Search Console sync. Search Console dates follow Pacific Time, and the 28 days end on the latest synced day (Google's data lags 2–3 days).
+
+In the free version this tab and column are not shown.
+
+## Low traffic (Premium)
+
+The **Low traffic** tab lists old posts that almost nobody reads, with a suggested action for each. Use it to decide what to improve, what to combine and what to take out of search. RevivePress changes nothing by itself here.
+
+A post is listed when all of these are true:
+
+- it was first published more than 6 months ago (for a republished post, the original date counts),
+- it got 10 views or fewer in the last 90 days, counted by [view tracking](/docs/insights/view-tracking/),
+- with [Search Console](/docs/insights/search-console/) connected, Google showed it 100 times or fewer in search (impressions) in the last 90 days of synced data,
+- it is not excluded from republishing and was not republished in the last 30 days (too soon to judge).
+
+The list shows up to 200 posts, fewest views first, then oldest first.
+
+### The columns
+
+| Column | What it shows |
+| --- | --- |
+| **Traffic (90 days)** | Views in the last 90 days. With Search Console connected, also its search impressions and average position in the results. A post RevivePress republished before shows **Still low after the republish of** and the date. |
+| **Suggested action** | **Update it**, **Merge it** or **Noindex or remove**, the reason in one sentence, and a link. |
+
+### How the action is chosen
+
+The rules are checked in this order. The first one that fits wins.
+
+1. **Merge it**: another published post has the same focus keyphrase or a very similar title (the same check as the [Overlap](#overlap) tab) and gets more traffic. The reason names that post, with a link to edit it. Move what is still useful into it, then redirect the weak post to it.
+2. **Update it**: the post shows up in search (at least 10 impressions) but sits at position 11 to 30, which is page 2 or 3 of the results, or almost nobody clicks it (under 1% of the people who see it). Or it had 30 views or more in the year before the last 90 days.
+3. **Noindex or remove**: no views, fewer than 10 search impressions and fewer than about 300 words. Set the post to noindex (tell search engines not to show it), or delete it and redirect its address to a related post.
+4. **Update it** in every other case: a short post that still gets a few views should be expanded, and a longer one nobody finds needs a better title and introduction.
+
+For **Update it**, the link opens the post in the editor, where you can also refresh it with AI. For **Noindex or remove**, the link is **Exclude from republishing**, so rules stop picking the post. When Yoast SEO, Rank Math, SEOPress or All in One SEO is active, a second link opens the editor, where that plugin's box has the noindex setting. A post republished more than once also shows **Republished … times without gaining traffic.**
+
+Search Console data is used only when it is recent (synced in the last 14 days) and covers at least 30 days. Without it, the tab works from views alone, and **Noindex or remove** needs no views and fewer than about 300 words.
+
+### When the tab is empty
+
+A note above the list explains why:
+
+- **View counting is off**: turn on **Count views** in **Settings → System & Diagnostics → Data & tracking**. The notice's **Open Data & tracking** link takes you there.
+- No views counted yet, or fewer than 30 days of them: the tab fills in once RevivePress has counted views for 30 days.
+
+The list is worked out when you open the screen and kept for a day. Click **Check again** to work it out now. It checks up to 10,000 of your oldest posts. If your site has more, the note above the list says that only the 10,000 oldest were checked.
+
+In the free version this tab is not shown.
 
 ## Overlap
 

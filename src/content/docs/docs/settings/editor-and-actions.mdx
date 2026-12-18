@@ -19,7 +19,7 @@ This tab turns on two tools for single posts: a box in the post editor to schedu
 
 The **Editor & Actions** tab controls two editor tools:
 
-- the **RevivePress** [metabox](/docs/getting-started/glossary/#metabox), a box on the post editing screen where authors schedule a republish for a single post;
+- the **RevivePress** [metabox](/docs/getting-started/glossary/#metabox), a box below the content on the post editing screen where authors schedule a republish for a single post;
 - the one-click actions that republish, clone, rewrite or share a post right away.
 
 For each tool you choose the [post types](/docs/getting-started/glossary/#post-type) it appears on and the user roles that can use it. Both tools are off until you turn them on.
@@ -35,17 +35,19 @@ For each tool you choose the [post types](/docs/getting-started/glossary/#post-t
 
 </Steps>
 
-<Screenshot src="/screenshots/settings-editor.png" caption="Settings → Editor & Actions: the metabox turned on for Posts and Pages and the Administrator, Editor and Author roles; one-click action links turned off." />
+<Screenshot src="/screenshots/settings-editor.png" caption="Settings → Editor & Actions: the metabox turned on for Pages and the Administrator, Editor and Author roles, with the link to AI Tools → In the Editor; one-click action links turned off." />
 
 ## Post editor metabox
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Enable single post republish metabox** | Adds the **RevivePress** box to the block editor and the classic editor, so authors can schedule a one-off or repeating republish for that post. When this is off, single post schedules no longer run. | Off |
+| **Enable single post republish metabox** | Shows the **RevivePress** box below the post content in the block editor and the classic editor, so authors can schedule a one-off or repeating republish for that post. When this is off, single post schedules no longer run. | Off |
 | **Allowed post types** | The post types whose edit screen shows the metabox. Single post schedules run only for these post types. | Posts |
-| **Allowed user roles** | Only users with one of these roles see the metabox and can save its settings. If you leave it empty, only administrators can, and a note under the field says so. | Administrator |
+| **Allowed user roles** | Only users with one of these roles see the metabox and can save its settings. Leave it empty for everyone who can publish posts; a note under the field then says so. | Administrator |
 
 **Allowed post types** and **Allowed user roles** appear once the metabox is enabled. The user also needs the WordPress permission to publish posts.
+
+The **RevivePress AI** box (Write with AI and Refresh with AI) is set up separately, under **RevivePress → AI Tools → In the Editor**. A line under **Allowed user roles** links there. See [Write with AI](/docs/ai/write-with-ai/#settings).
 
 See [Post metabox](/docs/single-posts/post-metabox/) for every field in the box.
 
@@ -57,11 +59,11 @@ Single post schedules depend on this switch. If you turn it off, posts scheduled
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Enable one-click instant action links** | Adds instant action links for posts. | Off |
+| **Enable one-click instant action links** | Adds action links to the rows of the posts list and, if you choose **Post Edit Screen** under **Action link locations**, a **RevivePress Actions** box in the editor sidebar. | Off |
 | **Available action types** | The actions to offer: **Republish (Instant)**, **Duplicate (Instant)**, **Rewrite & Republish** and **Social Share**. | **Republish (Instant)**, **Duplicate (Instant)** |
 | **Action link locations** | Where the links appear: **Post List Table (Row Actions)** (the links under each post title on the Posts screen) and **Post Edit Screen** (a **RevivePress Actions** box in the editor sidebar). | **Post List Table (Row Actions)** |
 | **Target post types** | The post types that get the action links. | Posts |
-| **Allowed user roles** | Only users with one of these roles see and can run the actions. If you leave it empty, only administrators can, and a note under the field says so. | Administrator |
+| **Allowed user roles** | Only users with one of these roles see and can run the actions. Leave it empty for everyone who can publish posts; a note under the field then says so. | Administrator |
 
 The four rows under the switch appear once **Enable one-click instant action links** is on.
 
@@ -78,6 +80,22 @@ For details, see [Republish now](/docs/single-posts/republish-now/) and [Rewrite
 
 <Aside type="note" title="Also applies to AI">
 The [AI ability](/docs/ai/abilities/) that republishes or clones a post right away follows the same settings: it works only when one-click actions are on, for the selected post types, actions and user roles.
+</Aside>
+
+## What an empty role list means
+
+Every role list in RevivePress follows the same rule: **no role chosen means no role limit**. WordPress' own permissions still apply:
+
+| Role list | With no role chosen |
+| --- | --- |
+| **Post editor metabox → Allowed user roles** | Everyone who can publish posts. |
+| **One-click quick actions → Allowed user roles** | Everyone who can publish posts. |
+| **AI Tools → In the Editor → Who can use it** | Everyone who can edit the post. |
+
+For example, with no role chosen for the quick actions, Authors (who can publish their own posts) get them, and Contributors (who cannot publish) do not.
+
+<Aside type="note" title="Changed in 2.1.1">
+Before 2.1.1, an empty list on this tab meant "administrators only". The update stored **Administrator** in every list that was empty, so who sees the boxes did not change. To open them to everyone who can publish, remove every role from the list and save.
 </Aside>
 
 ## Related pages

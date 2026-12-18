@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Steps } from '@astrojs/starlight/components';
 import Screenshot from '~/components/docs/Screenshot.astro';
 
 <Aside type="tip" title="In short">
@@ -16,7 +16,7 @@ The **Schedule** card decides when a [rule](/docs/getting-started/glossary/#rule
 
 To open it, go to **RevivePress → Dashboard** and click **Edit** on a rule (or click **Add Rule**). The **Schedule** card is the first card in the rule builder. Its description reads "Name the rule and choose when it fires. Times use the site timezone." The **Rule name** field at the top of the card is covered in [Create a rule](/docs/rules/create-a-rule/#rule-name).
 
-<Screenshot src="/screenshots/rule-schedule.png" caption="The Schedule card with Recurring selected: repeats every 1 Days on all weekdays, inside a 05:00 AM to 11:59 PM daily window, never ends" />
+<Screenshot src="/screenshots/rule-schedule.png" caption="The Schedule card with Recurring selected: the Best time to republish box still waiting for enough counted views, repeats every 1 Days on all weekdays, inside a 05:00 AM to 11:59 PM daily window, never ends, and Random delay (Jitter) set to Up to 1 hour" />
 
 ## Time zone
 
@@ -111,6 +111,24 @@ Two times, start and end. Leave both empty for no restriction. The window only a
 
 If the start and end are the same time, the preview warns "The daily window start and end are identical."
 
+### Best time to republish (Premium)
+
+With **Recurring** selected, a **Best time to republish** box appears under the schedule types. It is learned from your own readers: RevivePress looks at when your counted [views](/docs/insights/view-tracking/) arrived over the last 8 weeks and names the busiest days and hours. For example: "Your readers arrive most on Tue–Thu, 9:00 am – 11:00 am (2.1× average)."
+
+- "2.1× average" means readers arrive 2.1 times as often in those hours as in an average hour of the week.
+- The days are your above-average days (up to three). The hours are the best two-hour window on those days, in your site time zone.
+- **See when readers arrive** opens the full picture on the [Results](/docs/insights/results/#when-your-readers-arrive) screen.
+
+<Steps>
+1. Click **Use these times**.
+2. RevivePress checks those days in **Run on weekdays** and fills in the **Daily window** (for example 09:00 to 11:00).
+3. Click **Save Rule** to keep them. Nothing is saved until you do.
+</Steps>
+
+**Run on weekdays** only applies to rules that repeat by **Days**, **Hours** or **Minutes**. For weekly, monthly and yearly rules, **Use these times** fills in the **Daily window** only.
+
+Until enough views have been counted, the box explains what is missing instead of making a suggestion: it needs at least 200 views over 14 days. If view counting is off, the box asks you to turn it on, with a **Turn on view counting** link to **Settings → System & Diagnostics → Data & tracking**. The suggestion is worked out again once a day.
+
 ### Ends (Premium)
 
 | Value | What it does |
@@ -151,6 +169,28 @@ A Custom dates schedule ends after the last date in its list. **Ends** can stop 
 Rules have no "When finished" option, because a rule picks many posts. To change one post's status (for example to Draft) after its own schedule ends, use **When finished** in the [post metabox](/docs/single-posts/post-metabox/).
 </Aside>
 
+## Random delay (Jitter)
+
+The last row of the **Schedule** card, shown for every schedule type: "Each post a run picks republishes at a random moment up to this long after the run, so updates do not all land in the same minute. Applies to every schedule mode, and can go past the end of the Daily window." The default is **None — exact time**.
+
+Each post is republished at a random moment between the run time and the chosen delay later. For example, with **Up to 1 hour** and a run at 09:00, one post might go out at 09:12 and another at 09:47.
+
+| Choice | Delay |
+| --- | --- |
+| **None — exact time** | Posts are republished at the run time. |
+| **Up to 5 minutes** | 0 to 5 minutes |
+| **Up to 15 minutes** | 0 to 15 minutes |
+| **Up to 30 minutes** | 0 to 30 minutes |
+| **Up to 1 hour** | 0 to 1 hour |
+| **Up to 2 hours** | 0 to 2 hours |
+| **Up to 4 hours** | 0 to 4 hours |
+| **Up to 12 hours** | 0 to 12 hours |
+| **Up to 24 hours** | 0 to 24 hours |
+
+Rules created in older versions can use a delay that is not in this list. It then appears as its own "Up to …" choice and is kept when you save.
+
+The delay is added after the run, so it is not held inside the **Daily window**. For example, a run at 17:30 with a 09:00 to 18:00 window and **Up to 1 hour** can republish a post at 18:20. The [schedule preview](/docs/rules/preview-and-testing/#schedule-preview) lists run times, without the delay.
+
 ## Example schedules
 
 | Goal | Settings |
@@ -167,7 +207,7 @@ Rules have no "When finished" option, because a rule picks many posts. To change
 At each run, the rule:
 
 1. picks posts with its [post selection](/docs/rules/post-selection/) settings,
-2. lines them up for republishing with its [republish action](/docs/rules/republish-actions/),
+2. lines them up for republishing with its [republish action](/docs/rules/republish-actions/), each at the run time or a little later if a [random delay](#random-delay-jitter) is set,
 3. plans the next run.
 
 If the rule's **Daily limit** is reached, the run picks nothing, but the schedule carries on. If no post matches, the run still counts as a run.

@@ -67,10 +67,11 @@ The fields in RevivePress's connect dialog are:
 | Tumblr | **App key**, **App secret** |
 | Threads | **Threads App ID**, **Threads App secret** |
 | Instagram | **Instagram App ID**, **Instagram App secret** |
+| Google Business Profile | **Client ID**, **Client secret** |
 
 <Steps>
 
-1. Create the app and register the redirect URI. Follow the network's page: [Facebook](/docs/social-networks/facebook/), [X (Twitter)](/docs/social-networks/x-twitter/), [LinkedIn](/docs/social-networks/linkedin/), [Pinterest](/docs/social-networks/pinterest/), [Tumblr](/docs/social-networks/tumblr/), [Threads](/docs/social-networks/threads/), [Instagram](/docs/social-networks/instagram/).
+1. Create the app and register the redirect URI. Follow the network's page: [Facebook](/docs/social-networks/facebook/), [X (Twitter)](/docs/social-networks/x-twitter/), [LinkedIn](/docs/social-networks/linkedin/), [Pinterest](/docs/social-networks/pinterest/), [Tumblr](/docs/social-networks/tumblr/), [Threads](/docs/social-networks/threads/), [Instagram](/docs/social-networks/instagram/), [Google Business Profile](/docs/social-networks/google-business-profile/).
 2. In RevivePress, open the network's tab and click **Connect Account**.
 3. In the **New Account** dialog, paste the app ID and secret. Click **Confirm**.
 4. A popup window opens on the network. Sign in and approve the access RevivePress asks for.
@@ -84,7 +85,7 @@ Some networks add several accounts in one go. For example, every Facebook Page y
 
 #### The redirect URI
 
-The redirect URI is the same for every site: `https://api.wprevivepress.com/auth/` followed by the network's name (for example `https://api.wprevivepress.com/auth/facebook`). Copy it from the setup guide in the network's tab with the **Copy** button.
+The redirect URI is the same for every site: `https://api.wprevivepress.com/auth/` followed by the network's name (for example `https://api.wprevivepress.com/auth/facebook`, or `https://api.wprevivepress.com/auth/google-business` for Google Business Profile). Copy it from the setup guide in the network's tab with the **Copy** button.
 
 It must match exactly. As the setup guide says: "Paste it exactly as shown: one different character and the network refuses the login."
 
@@ -151,7 +152,7 @@ LinkedIn access for self-serve apps cannot be renewed automatically. RevivePress
 
 ## Network options
 
-Below the **Auto-publish to …** switch, each network has its own options: content source, template, caption, share image, target post types, hashtag taxonomies, campaign parameters, and a few network-specific formats.
+Below the **Auto-publish to …** switch, each network has its own options: image, content source, template, caption, target post types, hashtag taxonomies, campaign parameters, and a few network-specific formats.
 
 - Every option and its default: [Social Sharing settings](/docs/settings/social-sharing/).
 - What each format posts: the network's page under **Social networks**.

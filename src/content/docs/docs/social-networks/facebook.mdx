@@ -120,17 +120,16 @@ These fields appear under **Auto-publish to Facebook**. Save them with **Save Ch
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Facebook Open Graph tags** | Adds `og:title` and `og:image` tags to your pages. Leave it off if Yoast, Rank Math or SEOPress already adds them. | Off |
 | **Post type format** | How the post appears on your Page (see the table above). | Post as Status with Link Card |
+| **Image** | Picture of the link preview, which Facebook reads from the `og:image` tag: **Featured image**, **Featured image, or a generated card if there is none**, or **Always a generated card**. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
 | **Message template** | The text of the share. Tags: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_content% %post_url% %hashtags%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Image of the link card (`og:image`, needs Open Graph tags). See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Target post types** | Only share posts of these types. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **Facebook campaign parameters** | Tracking labels added to Facebook links only. See [Click tracking](/docs/social/click-tracking/). | Empty |
 
-Because Facebook reads the link card from your page, the image and title come from your Open Graph tags. If no SEO plugin adds them, turn on **Facebook Open Graph tags**.
+Because Facebook reads the link card from your page, the image and title come from your Open Graph tags. If no SEO plugin adds them, turn on **Open Graph tags** in **RevivePress → Search & SEO** (the Facebook panel links there). See [Open Graph tags](/docs/insights/indexnow/#open-graph-tags).
 
 ## Before other people can connect
 
@@ -162,6 +161,6 @@ Your rule and post selections are kept.
 | "Facebook returned no manageable Pages" | You did not allow any Page in the login window, or your profile is not an admin of a Page. |
 | Error 190 (access token expired or invalid) | The password changed, the app was removed or the Page role changed. Reconnect the account. |
 | Error 200 or 10 (permission) | `pages_manage_posts` was not granted, or still needs App Review for this Page. |
-| The link card has no image or the wrong title | Check the page's Open Graph tags, or turn on **Facebook Open Graph tags**. |
+| The link card has no image or the wrong title | Check the page's Open Graph tags, or turn on **Open Graph tags** in **RevivePress → Search & SEO**. |
 
 For general sharing problems, see [Social troubleshooting](/docs/social/troubleshooting/).

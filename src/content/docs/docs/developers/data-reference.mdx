@@ -23,10 +23,11 @@ The tables and options below are written by RevivePress' own classes, which keep
 | `{prefix}rvp_rules` | Free | One row per republish rule | `rvp_rules_schema` |
 | `{prefix}rvp_logs` | Premium | The activity log (Event Logs) | `rvp_logs_schema` |
 | `{prefix}rvp_stats` | Premium | Daily view counts | `rvp_stats_schema` |
+| `{prefix}rvp_stats_hours` | Premium | Site-wide view counts per hour (Best time to republish) | `rvp_stats_hours_schema` |
 | `{prefix}rvp_search` | Premium | Search Console data per page and day | `rvp_seo_schema` |
 | `{prefix}revivepress_oauth` | Free | MCP OAuth clients and hashed codes and tokens | `rvp_oauth_schema` |
 
-Tables are created and upgraded with `dbDelta()` on admin, cron and WP-CLI requests when their schema marker is missing or outdated. Front-end requests trust the marker. The view counter also creates its table on the first counted view if needed.
+Tables are created and upgraded with `dbDelta()` on admin, cron and WP-CLI requests when their schema marker is missing or outdated. Front-end requests trust the marker. The view counter also creates its tables on the first counted view if needed.
 
 ### `{prefix}rvp_schedules`
 
@@ -65,7 +66,7 @@ The durable schedule store. The row is the source of truth; Action Scheduler act
 | --- | --- |
 | `id` | Primary key. |
 | `level` | `0` debug, `1` info, `2` success, `3` warning, `4` error. |
-| `event` | Event key, for example `republish`, `clone`, `share`, `email`, `cache`, `ai-refresh`, `indexnow`, `search`, `email-report`. |
+| `event` | Event key, for example `republish`, `clone`, `share`, `email`, `cache`, `ai-refresh`, `title-test`, `indexnow`, `search`, `email-report`, `client-report`. |
 | `post_id`, `post_type`, `rule_id` | What the event concerns. |
 | `provider` | Social network slug for `share` events. |
 | `message` | Human-readable message. |
@@ -85,6 +86,18 @@ One row per site-local day, post and traffic source. No visitor data is stored.
 | `views` | Views counted. |
 
 The primary key is (`stat_date`, `post_id`, `channel`). Rows older than the **Keep data for** setting are deleted daily. See [View tracking](/docs/insights/view-tracking/).
+
+### `{prefix}rvp_stats_hours`
+
+One row per site-local day and hour for the whole site, written by the same view beacon (one upsert per counted view). No post, source or visitor data is stored.
+
+| Column | Description |
+| --- | --- |
+| `stat_date` | Site-local date. |
+| `stat_hour` | Site-local hour, 0 to 23. On the day clocks go back, the repeated hour is counted once in that hour. |
+| `views` | Views counted. |
+
+The primary key is (`stat_date`, `stat_hour`). The same daily cleanup task applies the **Keep data for** setting. The weekday × hour analysis (last 8 whole weeks, today excluded) is cached for the day in the transient `rvp_insights_best_times` and is only computed on admin, cron and REST requests. See [When your readers arrive](/docs/insights/results/#when-your-readers-arrive).
 
 ### `{prefix}rvp_search`
 
@@ -106,14 +119,16 @@ Large or rarely read options are stored with autoload off. The ones read on ever
 
 | Option | Contents |
 | --- | --- |
-| `wpar_plugin_settings` | Everything on **RevivePress → Settings**. |
+| `wpar_plugin_settings` | Everything on **RevivePress → Settings**, plus the **Open Graph tags** switch of **Search & SEO** (`facebook_og_tag`). Since 2.1.1 each network's **Image** option is `{network}_image` (`none`, `featured`, `featured_or_card` or `card`); until it is saved, it is worked out from the older `{network}_share_image` and the yes/no switches `twitter_thumbnail`, `mastodon_thumbnail`, `bluesky_thumbnail` and `telegram_thumbnail`. The role lists `wpar_single_roles` and `instant_roles` store an empty list as `[]`, meaning no role limit. |
 | `revivepress_ai` | AI settings (provider, model, limits, MCP). |
-| `rvp_insights` | View counting and weekly report settings. |
-| `rvp_seo` | Search & SEO: Google OAuth client, tokens, chosen property, sync bookkeeping, IndexNow key and settings. Secrets in it are never printed or returned over REST. |
+| `rvp_insights` | View counting (Settings → System & Diagnostics → Data & tracking) and weekly report settings (Settings → Emails & Reports). Saved with the Settings screen. |
+| `rvp_client_report` | Monthly client report settings: on/off, recipients, send time, agency name, logo (attachment ID), accent color, client name, footer note, hide branding (Premium). |
+| `rvp_seo` | Search & SEO: Google OAuth client, tokens, chosen property, sync bookkeeping (including `history`, the property whose 16-month history was fetched), IndexNow key and settings. Secrets in it are never printed or returned over REST. |
 | `rvp_social_accounts` | Connected social accounts and their credentials. |
+| `rvp_digest_keys` | Newsletter digest API keys for Mailchimp, Kit and Brevo, autoload off. Never printed, returned over REST or logged; kept by a settings reset (Premium). |
 
 <Aside type="danger" title="Secrets">
-`rvp_seo` and `rvp_social_accounts` hold OAuth client secrets and access tokens. Do not copy them into tickets, logs or exports. [Rule export](/docs/rules/import-export/) never includes them.
+`rvp_seo` and `rvp_social_accounts` hold OAuth client secrets and access tokens, and `rvp_digest_keys` holds newsletter API keys. Do not copy them into tickets, logs or exports. [Rule export](/docs/rules/import-export/) never includes them.
 </Aside>
 
 ### Engine and feature state
@@ -128,10 +143,17 @@ Large or rarely read options are stored with autoload off. The ones read on ever
 | `rvp_social_health` | Result of the daily social account health check. |
 | `rvp_social_queue` | Evergreen re-share queue run state. |
 | `rvp_seo_sync_state` | A Search Console sync in progress. |
+| `rvp_seo_signals` | Premium: posts losing search traffic and seasonal peaks, worked out from `{prefix}rvp_search` after each sync (at most 5,000 posts each). Keyed to the synced dates; rebuilt when they or the thresholds change. |
+| `rvp_digest_state` | Newsletter digest: the last connection check, the last run and the slot it was armed for, so a duplicate delivery is not sent twice, and the posts the last digests carried (`sent`: post ID → publish date, at most 300), so a post is not sent twice (Premium). |
+| `rvp_digest_lock` | Short-lived lock while a digest is being sent (Premium). |
+| `rvp_client_report_state` | The month the scheduled client report was last sent for, so it is never sent twice (Premium). |
 | `rvp_seo_indexnow_queue` | URLs waiting for the next IndexNow submission. |
+| `rvp_ai_usage` | AI usage per month (the last 12): calls, tokens sent and received and images, in total and per feature and per model. Autoload off. |
+| `rvp_ai_usage_log` | The last 100 AI requests: time, feature, provider, model, tokens, images and user ID. Autoload off. |
 | `rvp_ai_chats_{user_id}` | Past AI Assistant chats of one user (20 chats, 30 days). Removed when the user is deleted. |
 | `rvp_*_schema` | Table schema markers (see above). |
 | `rvp_log_*`, `wpar_caps_version` | One-time upgrade markers. |
+| `rvp_settings_layout` | One-time upgrade marker (2.1.1): the settings were rewritten once so each network's two image options became `{network}_image`, and empty role lists became `['administrator']` (their old meaning). Autoload off. |
 
 Options starting with `wpar_` other than `wpar_plugin_settings` are mostly left from 1.x and are removed on uninstall.
 
@@ -147,8 +169,12 @@ Keys starting with `_rvp_` hold data added in 2.x; uninstall removes the whole p
 | `wpar_original_post_id` | On a Rewrite & Republish copy: the ID of the original post. |
 | `wpar_rewrite_post_id` | On an original post: the ID of its pending Rewrite & Republish copy. |
 | `_wpar_repost_*` | Per-post schedule and republish options from the post metabox. |
+| `_rvp_restore` | The last republish, for **Undo republish**: `from` and `from_gmt` (the dates before it), `to` (the date it set), `time`, `rule_id`, `first` (true when that republish stored the original date). Only the last republish is kept; removed when it is undone. |
 | `_rvp_social_mode`, `_rvp_social_targets` | Per-post social sharing override (off, or chosen accounts). |
-| `_rvp_ai_refresh_backup` | Backup used to undo an AI refresh. |
+| `_rvp_ai_refresh_backup` | Backup used to undo an AI refresh. During a title test, `applied.title` follows the live title, so an undo still restores the original. With a fresh featured image, `thumbnail` is the previous attachment ID (0 = none) and `applied.thumbnail` the new one; undo restores it only while the post still shows `applied.thumbnail`. |
+| `_rvp_ai_image` | On an attachment: marks an image generated by AI refresh (Premium): `post`, `rule`, `time`, `style`. Kept after an undo. |
+| `_rvp_ai_image_picked` | On an attachment: when the **Media library** mode of AI refresh last picked it (UTC timestamp). Images picked in the last 90 days are not picked again. |
+| `_rvp_title_test` | Title A/B test (Premium): `state` (`running`, `waiting`, `done`, `cancelled`), `variants` (`a` = previous title, `b` = AI title), `live`, `days`, `extended`, `started`, `ends`, `next`, `periods` (variant, start and end as UTC timestamps), `source` (`search` or `views`), `results` per variant, `winner`, `reason`, `decided`, `rule_id`, `first` (the title shown first), `swap` (true while the AI title waits a few minutes before A goes live first; `periods` is empty until then), `origin` (the republish source). |
 | `_rvp_ai_evergreen` | Cached AI evergreen score. |
 | `_rvp_ai_review`, `_rvp_ai_review_editor` | AI Content Refresh Pro proposals (review queue and editor). |
 | `_rvp_ai_caption_{network}` | Cached AI social caption. |
@@ -166,13 +192,16 @@ RevivePress uses [Action Scheduler](https://actionscheduler.org/), bundled with 
 | `revivepress/migrate_batch` | `revivepress` | Migrates 1.x data in batches. |
 | `revivepress/logs/cleanup` | `revivepress` | Daily log retention cleanup (Premium). |
 | `revivepress/logs/migrate_chunk` | `revivepress` | Moves old log entries into the log table (Premium). |
-| `revivepress/insights/cleanup` | `revivepress` | Daily view count retention cleanup (Premium). |
+| `revivepress/insights/cleanup` | `revivepress` | Daily view count retention cleanup of the daily and hourly tables (Premium). |
 | `revivepress/insights/weekly_report` | `revivepress` | Weekly report email, 08:00 site time (Premium). |
+| `revivepress/digest/send` | `revivepress` | Sends the newsletter digest at the chosen site time. A single action, queued again for the next send after each run; its argument is the time it was armed for (Premium). |
+| `revivepress/insights/client_report` | `revivepress` | Monthly client report email on the 1st at the chosen site time. A single action, queued again for the next month after each run (Premium). |
 | `revivepress/seo/sync` | `revivepress` | Daily Search Console sync (Premium). |
 | `revivepress/seo/sync_continue` | `revivepress` | Continues or retries a sync (Premium). |
 | `revivepress/seo/indexnow` | `revivepress` | Sends queued IndexNow URLs (Premium). |
+| `revivepress/title_test` | `revivepress` | Switches a title test to the other title, ends it or decides it. Argument: the post ID (Premium). Removed on deactivation; once a day (and on the first admin page after reactivation) running tests without one are queued again. |
 | `revivepress/social/share` | `wp-auto-republish` | Shares a post to the selected accounts (Premium). |
-| `revivepress/social/retry_{network}` | `wp-auto-republish` | Retries a rate-limited share on Mastodon, Bluesky, Telegram or Discord (Premium). |
+| `revivepress/social/retry_{network}` | `wp-auto-republish` | Retries a rate-limited share on Mastodon, Bluesky, Telegram, Discord or Google Business Profile (`google_business`) (Premium). |
 | `revivepress/social/instagram_publish`, `revivepress/social/threads_publish` | `wp-auto-republish` | Publishes once Meta finished processing the media (Premium). |
 | `revivepress/social/maintenance` | `wp-auto-republish` | Daily social account health check (Premium). |
 | `revivepress/social/queue` | `wp-auto-republish` | Evergreen re-share queue (Premium). |
@@ -187,11 +216,14 @@ Do not call these hooks yourself: they expect the state their scheduler prepared
 | Transient | Contents |
 | --- | --- |
 | `wpar_daily_rule_{id}_{Ymd}` | Posts a rule picked today, for its **Daily limit**. |
-| `rvp_insights_*` | Results dashboard cache, its generation counter and the view counter's rate-limit counters. |
+| `rvp_insights_*` | Results dashboard cache, its generation counter, the view counter's rate-limit counters and the Best time to republish analysis (`rvp_insights_best_times`). |
 | `rvp_seo_*` | Search Console OAuth pending marker, unmatched-URL cache, IndexNow retry counter. |
 | `rvp_ai_*` | AI budgets, the live Assistant chat and pending actions, provider list cache, providers held back after a failure (`rvp_ai_provider_down`) and the last time another provider stepped in (`rvp_ai_fallback_last`). |
 | `rvp_mcp_*` | MCP rate-limit counters. |
 | `rvp_oauth_pending_{network}` | Social OAuth connection in progress. |
+| `rvp_health_*` | **Content Health** caches: the **Overlap** scan (12 hours) and, with Premium, the **Low traffic** list (`rvp_health_pruning`, a day). |
+| `rvp_archive_block` | Post IDs of the [From the archive block](/docs/tools/archive-block/), per set of block options (15 minutes). |
+| `rvp_title_test_check` | Set for a day after RevivePress checked that every running title test has its next step queued (Premium). Deleted on deactivation. |
 
 ## Upload folder
 
@@ -218,7 +250,7 @@ When it is on, uninstalling deletes:
 - post meta with the prefixes `wpar_`, `_wpar_`, `rvp_` and `_rvp_`,
 - user meta with the prefixes `rvp_` and `wpar_`,
 - the legacy 1.x post types `republish_rule` and `republish_log`,
-- the tables `rvp_logs`, `rvp_schedules`, `rvp_rules`, `revivepress_oauth`, `rvp_stats` and `rvp_search`,
+- the tables `rvp_logs`, `rvp_schedules`, `rvp_rules`, `revivepress_oauth`, `rvp_stats`, `rvp_stats_hours` and `rvp_search`,
 - the `uploads/revivepress-cards` folder,
 - the capabilities of the legacy post types.
 

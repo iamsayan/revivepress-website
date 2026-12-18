@@ -38,9 +38,9 @@ Analytics tools, and RevivePress [Insights](/docs/insights/results/), read these
 | Option | What it does | Default |
 | --- | --- | --- |
 | **Unique share URLs (cache buster)** | Adds a unique `rvp=…` value to every shared link, so a network does not treat a share as a duplicate of an earlier one. | Off |
-| **Track share clicks** | Adds `utm_source`, `utm_medium=social` and `utm_campaign=revivepress` to shared links. See below. | On |
+| **Track share clicks** | Adds `utm_source`, `utm_medium=social` and `utm_campaign=revivepress` to shared links. See below. A line under the switch links to **Results → Where visitors came from**, where the clicks are counted. | On |
 | **Shared link format** | "Which address the %post_url% tag resolves to on every network": **Full permalink** (the normal post address) or **WordPress shortlink (?p=123)**. | **Full permalink** |
-| **Campaign parameters for all networks** | Your own labels, added to every shared link. The **+ Standard UTM preset** button inserts `utm_source=%provider%&utm_medium=social&utm_campaign=auto-republish`. | Empty |
+| **Campaign parameters for all networks** | Your own labels, added to every shared link. The **+ Standard UTM preset** button inserts `utm_source=%provider%&utm_medium=social&utm_campaign=revivepress`, the same labels **Track share clicks** adds. | Empty |
 | Network campaign parameters (for example **Facebook campaign parameters**, in each network tab) | Labels for that network's links only. | Empty |
 
 ## Track share clicks
@@ -51,7 +51,7 @@ With **Track share clicks** on, every shared link gets:
 utm_source=<network>&utm_medium=social&utm_campaign=revivepress
 ```
 
-`<network>` is the network's short name: `facebook`, `twitter` (for X), `linkedin`, `pinterest`, `tumblr`, `threads`, `instagram`, `mastodon`, `bluesky`, `telegram` or `discord`.
+`<network>` is the network's short name: `facebook`, `twitter` (for X), `linkedin`, `pinterest`, `tumblr`, `threads`, `instagram`, `mastodon`, `bluesky`, `telegram`, `discord` or `google_business` (Google Business Profile).
 
 Your own labels always win:
 
@@ -63,7 +63,7 @@ Your own labels always win:
 Write the labels as `name=value` pairs joined with `&`, without a leading `?`. For example:
 
 ```text
-utm_source=%provider%&utm_medium=social&utm_campaign=evergreen
+utm_source=%provider%&utm_medium=social&utm_campaign=spring-sale
 ```
 
 - `%provider%` is replaced with the network's short name, so one global line can label every network separately.

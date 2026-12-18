@@ -90,7 +90,7 @@ Next, select the account in your rules under **Social sharing → Accounts used 
 
 ## What gets posted
 
-A post on the X account that authorized the app, with your template text and the post link. With **Attach featured image** set to **Yes — Attach Thumbnail Image**, the image is uploaded with the post.
+A post on the X account that authorized the app, with your template text and the post link. When the **Image** option gives the post a picture, the image is uploaded with the post.
 
 - **Text limit:** 280 characters, counted the way X counts them. Links count as 23. Emoji and Chinese, Japanese or Korean characters count as 2. When the text is too long, RevivePress shortens only the `%post_content%` part, so the title, link and hashtags stay in place.
 - **Image:** up to 5 MB, read from your media library on your server. Images moved to an outside storage service (a CDN or object store) cannot be uploaded. When the image is skipped or refused, the post is shared as text and the Event Logs say why.
@@ -99,11 +99,10 @@ A post on the X account that authorized the app, with your template text and the
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Attach featured image** | **Yes — Attach Thumbnail Image** uploads the image with the post. **No — Tweet Text & Link Only** posts text and the link. | Yes |
-| **Content source** | Which post text replaces `%post_content%`: **Post Content** or **Post Excerpt**. | Post Content |
-| **Tweet template** | The text of the post. Tags: `%post_title%`, `%post_url%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
+| **Image** | **No image: text and link only**, **Featured image**, **Featured image, or a generated card if there is none**, or **Always a generated card**. The picture is uploaded with the post. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Content source** | Which post text replaces `%post_content%`: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Tweet template** | The text of the post. Tag chips: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_url% %hashtags%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. See [Image cards](/docs/social/image-cards/). | Featured image |
 | **Target post types** | Post types eligible for X auto-sharing. | Post |
 | **Hashtag taxonomies** | Terms from these taxonomies become `%hashtags%`. | None |
 | **X campaign parameters** | Tracking labels added to links in posts. See [Click tracking](/docs/social/click-tracking/). | Empty |

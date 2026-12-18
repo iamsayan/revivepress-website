@@ -1,8 +1,8 @@
 ---
 title: IndexNow and sitemaps
-description: Tell Bing and other IndexNow search engines about republished posts right away, and keep sitemap dates current.
+description: Tell Bing and other IndexNow search engines about republished posts right away, keep sitemap dates current, and add Open Graph tags for link previews.
 sidebar:
-  order: 6
+  order: 7
   badge:
     text: Premium
     variant: tip
@@ -14,7 +14,7 @@ import Screenshot from '~/components/docs/Screenshot.astro';
 <Badge text="Premium" variant="tip" />
 
 <Aside type="tip" title="In short">
-When RevivePress republishes a post, it can tell search engines right away instead of waiting for them to notice. This uses IndexNow for Bing and similar engines, and your sitemap dates for Google. Both are safe to turn on and don't change your posts.
+When RevivePress republishes a post, it can tell search engines right away instead of waiting for them to notice. This uses IndexNow for Bing and similar engines, and your sitemap dates for Google. Both are safe to turn on and don't change your posts. The same card can also add Open Graph tags, so shared links show a title and picture.
 </Aside>
 
 A few words first:
@@ -23,16 +23,16 @@ A few words first:
 - **[IndexNow](https://www.indexnow.org/)**: a free, shared way for a site to tell search engines "this page changed". Bing, Yandex, Seznam, Naver and other participating engines use it. See the [glossary](/docs/getting-started/glossary/#indexnow).
 - **Sitemap**: a list of your site's pages that search engines read. WordPress makes one for you at `/wp-sitemap.xml`. If it shows when each post last changed, Google can notice republished posts sooner.
 
-The options are in the **IndexNow & sitemaps** card on **RevivePress → Search & SEO**.
+The options are in the **IndexNow, sitemaps & sharing tags** card on **RevivePress → Search & SEO**.
 
-<Screenshot src="/screenshots/search-seo.png" caption="RevivePress → Search & SEO on a local site: the IndexNow & sitemaps card at the bottom shows the paused notice, Submit to IndexNow off and Sitemap last modified on" />
+<Screenshot src="/screenshots/search-seo.png" caption="RevivePress → Search & SEO on a local site: the IndexNow, sitemaps & sharing tags card at the bottom shows the paused notice, Submit to IndexNow off, Sitemap last modified on and Open Graph tags off" />
 
 ## Turn on IndexNow
 
 <Steps>
 
 1. Open **RevivePress → Search & SEO**.
-2. In **IndexNow & sitemaps**, turn on **Submit to IndexNow**.
+2. In **IndexNow, sitemaps & sharing tags**, turn on **Submit to IndexNow**.
 3. Select **Save Changes** in the save bar.
 
 </Steps>
@@ -89,8 +89,26 @@ These usually mean search engines cannot read your key file. Open the **Key file
 | --- | --- | --- |
 | **Sitemap last modified** | Adds each post's last modified date (`lastmod`) to the WordPress core sitemaps (`/wp-sitemap.xml`), so search engines notice republished posts. Entries that already have a date are left alone. | On |
 
-If Yoast SEO or Rank Math is active, the option description says that plugin builds your sitemaps and already uses the modified date, so there is nothing to do here.
+If Yoast SEO, Rank Math, SEOPress or All in One SEO is active, that plugin builds your sitemaps and already uses the modified date. The switch is then replaced by a **Handled by …** label (for example **Handled by Rank Math**), and the description says there is nothing to do here. Your saved choice is kept for when you stop using that plugin.
+
+## Open Graph tags
+
+Open Graph tags are hidden lines in a page that tell Facebook and other sites which title and picture to show when someone shares the link.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Open Graph tags** | Adds `og:title`, `og:type`, `og:url`, `og:site_name` and `og:image` tags to every single post and page. The picture follows the **Image** option of Facebook in **Settings → Social**: the featured image, or a [generated card](/docs/social/image-cards/) when that option asks for one. | Off |
+
+Turn it on when no other plugin adds these tags. It works whether or not Facebook sharing is on.
+
+If Yoast SEO, Rank Math, SEOPress or All in One SEO is active, the description names it: that plugin adds these tags already when its social settings are on, and turning this on as well prints them twice. Unlike **Sitemap last modified**, the switch stays available, because those plugins let you turn their tags off.
+
+<Aside type="note" title="Moved in 2.1.1">
+This option used to be **Facebook Open Graph tags** in the Facebook panel of **Settings → Social**. Your saved choice was kept. The Facebook panel now links here.
+</Aside>
 
 ## Technical details
+
+The Open Graph switch is stored as `facebook_og_tag` in the `wpar_plugin_settings` option, as before.
 
 Filters such as `revivepress/seo/indexnow_on_publish`, `revivepress/seo/indexnow_url` and `revivepress/seo/non_public_reason` let you change what is submitted and when. See [Hooks](/docs/developers/hooks/#search--seo).

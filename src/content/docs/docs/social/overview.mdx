@@ -19,7 +19,7 @@ Social sharing is part of RevivePress Premium. A refreshed post then reaches you
 
 ## Supported networks
 
-RevivePress shares to 11 networks. For each one, you create your own "app" or access key with the network. That is how the network knows your website may post for you. Nothing is posted through a RevivePress account.
+RevivePress shares to 12 networks. For each one, you create your own "app" or access key with the network. That is how the network knows your website may post for you. Nothing is posted through a RevivePress account.
 
 | Network | How it connects | What a share looks like |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ RevivePress shares to 11 networks. For each one, you create your own "app" or ac
 | [Bluesky](/docs/social-networks/bluesky/) | An App Password | A post with a link card |
 | [Telegram](/docs/social-networks/telegram/) | Your own bot token | A photo with a caption, or a text message |
 | [Discord](/docs/social-networks/discord/) | A channel webhook URL | A message, optionally with a rich embed |
+| [Google Business Profile](/docs/social-networks/google-business-profile/) | Your own Google Cloud OAuth client (login window) | A "What's new" update with a **Learn more** button on the location you pick |
 
 Each network page explains, step by step, how to create the app or token. To connect an account once you have it, see [Connect accounts](/docs/social/connect-accounts/).
 
@@ -114,7 +115,7 @@ A **Share** link now appears in the row actions of the **Posts** list (the links
 
 Networks limit how often you may post. This is called a rate limit.
 
-- **Mastodon, Bluesky, Telegram and Discord**: if the network asks RevivePress to wait one hour or less, RevivePress tries that account once more after the wait. The log says "rate limit reached. The share will be retried automatically in N seconds." A longer wait, or a second rate limit, is logged as a failure and the post is not shared.
+- **Mastodon, Bluesky, Telegram, Discord and Google Business Profile**: if the network asks RevivePress to wait one hour or less, RevivePress tries that account once more after the wait. The log says "rate limit reached. The share will be retried automatically in N seconds." A longer wait, or a second rate limit, is logged as a failure and the post is not shared.
 - **Facebook, X, LinkedIn, Pinterest, Tumblr, Threads and Instagram**: a rate-limited share is logged as a failure and is not retried for that republish. The next republish of the post shares again.
 
 ## Expired connections and warnings
@@ -125,6 +126,7 @@ Once a day, RevivePress also checks every connected account:
 
 - Facebook Page access that stopped working is fetched again from your stored login where possible.
 - Pinterest, Threads and Instagram access is renewed before it expires, where the network allows it.
+- Google Business Profile access is renewed, which also proves Google still accepts the connection.
 - LinkedIn access cannot be renewed. Two weeks before it expires, the account shows **Expires soon**.
 - Mastodon, Bluesky, Telegram and Discord credentials are re-checked with the network.
 

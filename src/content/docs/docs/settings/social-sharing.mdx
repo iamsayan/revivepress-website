@@ -47,8 +47,8 @@ These options change the link that the `%post_url%` tag inserts on every network
 | --- | --- | --- |
 | **Shared link format** | **Full permalink** uses the post's normal address. **WordPress shortlink (?p=123)** uses the short `?p=` address. | **Full permalink** |
 | **Unique share URLs (cache buster)** | Adds a unique `rvp` parameter to each shared link. Some networks refuse or merge a link they have seen before; a unique link gets around that. | Off |
-| **Track share clicks** | Adds `utm_source=<network>&utm_medium=social&utm_campaign=revivepress` to shared links, so analytics tools show which network sent the visit. It is skipped when the URL parameters for that network already set `utm_source`. | On |
-| **Campaign parameters for all networks** | Query parameters added to every shared link, for example `utm_source=%provider%&utm_medium=social`. `%provider%` becomes the network's name. **+ Standard UTM preset** inserts `utm_source=%provider%&utm_medium=social&utm_campaign=auto-republish`. | Empty |
+| **Track share clicks** | Adds `utm_source=<network>&utm_medium=social&utm_campaign=revivepress` to shared links, so analytics tools show which network sent the visit. It is skipped when the URL parameters for that network already set `utm_source`. The clicks are counted in [**Results → Where visitors came from**](/docs/insights/results/#where-visitors-came-from), linked under the switch (view counting must be on). | On |
+| **Campaign parameters for all networks** | Query parameters added to every shared link, for example `utm_source=%provider%&utm_medium=social`. `%provider%` becomes the network's name. **+ Standard UTM preset** inserts `utm_source=%provider%&utm_medium=social&utm_campaign=revivepress`, the same labels **Track share clicks** adds. | Empty |
 
 In the parameters, `%provider%` is replaced with the network's slug (for example `facebook` or `twitter`), so one global string can tag each network differently. A network's own **campaign parameters** field (in its panel) replaces the global parameters for that network; it does not add to them.
 
@@ -56,7 +56,7 @@ See [Click tracking](/docs/social/click-tracking/) for details and examples.
 
 ## Network integrations & feeds
 
-The card starts with a row of network tabs: Facebook, X (Twitter), Pinterest, Tumblr, LinkedIn, Threads, Instagram, Mastodon, Bluesky, Telegram and Discord. A small status mark on each tab shows whether sharing is enabled for that network.
+The card starts with a row of network tabs: Facebook, X (Twitter), Pinterest, Tumblr, LinkedIn, Threads, Instagram, Mastodon, Bluesky, Telegram, Discord and Google Business (Google Business Profile; the full name shows when you hover the tab). A small status mark on each tab shows whether sharing is enabled for that network.
 
 Each network panel contains:
 
@@ -67,41 +67,57 @@ Each network panel contains:
 - **Connected accounts**, with the **Connect Account** button and the list of connected accounts.
 
 How to create the app or token and connect each network is covered in [Connect accounts](/docs/social/connect-accounts/) and the network pages:
-[Facebook](/docs/social-networks/facebook/), [X (Twitter)](/docs/social-networks/x-twitter/), [LinkedIn](/docs/social-networks/linkedin/), [Pinterest](/docs/social-networks/pinterest/), [Tumblr](/docs/social-networks/tumblr/), [Threads](/docs/social-networks/threads/), [Instagram](/docs/social-networks/instagram/), [Mastodon](/docs/social-networks/mastodon/), [Bluesky](/docs/social-networks/bluesky/), [Telegram](/docs/social-networks/telegram/) and [Discord](/docs/social-networks/discord/).
+[Facebook](/docs/social-networks/facebook/), [X (Twitter)](/docs/social-networks/x-twitter/), [LinkedIn](/docs/social-networks/linkedin/), [Pinterest](/docs/social-networks/pinterest/), [Tumblr](/docs/social-networks/tumblr/), [Threads](/docs/social-networks/threads/), [Instagram](/docs/social-networks/instagram/), [Mastodon](/docs/social-networks/mastodon/), [Bluesky](/docs/social-networks/bluesky/), [Telegram](/docs/social-networks/telegram/), [Discord](/docs/social-networks/discord/) and [Google Business Profile](/docs/social-networks/google-business-profile/).
 
 ### Options in every network panel
 
 | Option | What it does | Default |
 | --- | --- | --- |
+| **Image** | The one image setting of the network. See [The Image option](#the-image-option) below. | **Featured image** (Mastodon: no image) |
 | **Content source** | Which post field the `%post_content%` tag uses: the full post content or the **Post Excerpt**. | Full post content |
 | Message template (named per network, for example **Message template**, **Tweet template**, **Pin template**) | The text of the share. Click a tag chip to insert it. | Depends on the network |
 | **Caption** | **Template** uses the template. **AI caption (skip the share if it fails)** and **AI caption, template as fallback** let AI write the text for that network. | **Template** |
 | **Caption tone** | The voice of the AI caption: **Neutral**, **Friendly**, **Professional** or **Witty**. Shown only for AI captions. | **Neutral** |
-| **Hashtags** | The most hashtags the AI may add, from 0 to 10. Shown only for AI captions. | 2 |
-| **Share image** | **Featured image**, **Generated card** or **Featured image, card when missing**. | **Featured image** |
+| **Hashtags** | The most hashtags the AI may add, from 0 to 10. Shown only for AI captions. A note below links to **AI Tools → AI Provider** (the provider and model captions use) and **AI Tools → Usage & Costs** (the limits they count toward). | 2 |
 | **Target post types** | Only posts of these types are shared to the network. | Posts |
 | **Hashtag taxonomies** | Terms from the selected taxonomies become hashtags for the `%hashtags%` tag. | None |
 | Campaign parameters (named per network) | URL parameters for this network's links. When filled, they replace the global parameters. | Empty |
 
 The template tags, default templates and length limits of each network are listed in [Share templates](/docs/social/share-templates/). AI captions are explained in [AI captions](/docs/social/ai-captions/).
 
+### The Image option
+
+Each network has one **Image** option. It decides whether a share carries a picture, and which one:
+
+| Choice | What is shared |
+| --- | --- |
+| **No image: …** | No picture. Offered only on X, Mastodon, Bluesky and Telegram, where the text has its own format without one (for example "text and link only" on X). |
+| **Featured image** | The post's featured image. A post without one is shared without a picture. |
+| **Featured image, or a generated card if there is none** | The featured image, and a [generated card](/docs/social/image-cards/) for posts without one. |
+| **Always a generated card** | A generated card, even when the post has a featured image. |
+
+Pinterest and Instagram always need a picture, so they have no "No image" choice. On LinkedIn, Threads, Tumblr and Discord, the **Image** option appears only for formats that carry a picture (for example Threads' **Text with Image**).
+
+<Aside type="note" title="Changed in 2.1.1">
+Before 2.1.1, a network had a **Share image** option plus, on some networks, a yes/no switch (**Attach featured image**, **Link card image**, **Send as photo**). The update merged them into **Image** and kept what each site was sharing.
+</Aside>
+
 ### Network-specific options
 
 | Network | Option | Values | Default |
 | --- | --- | --- | --- |
-| Facebook | **Facebook Open Graph tags** | Adds `og:title` and `og:image` tags to your pages. Leave it off if an SEO plugin (Yoast, Rank Math, SEOPress) already adds them. | Off |
 | Facebook | **Post type format** | **Post as Link Preview**, **Post as Status Message**, **Post as Status with Link Card** | **Post as Status with Link Card** |
-| X (Twitter) | **Attach featured image** | **Yes — Attach Thumbnail Image**, **No — Tweet Text & Link Only** | Yes |
 | Tumblr | **Tumblr post type** | **Link Posting**, **Text Posting** | **Link Posting** |
-| LinkedIn | **Post type format** | **Post as Link Preview**, **Post as Status Message**, **Post as Status with Featured Image** | **Post as Status with Featured Image** |
-| Threads | **Post type format** | **Text with Link Preview**, **Text Only**, **Text with Featured Image** | **Text with Link Preview** |
+| LinkedIn | **Post type format** | **Post as Link Preview**, **Post as Status Message**, **Post as Status with Image** | **Post as Status with Image** |
+| Threads | **Post type format** | **Text with Link Preview**, **Text Only**, **Text with Image** | **Text with Link Preview** |
 | Mastodon | **Visibility** | **Public**, **Unlisted (quiet public)**, **Followers only** | **Public** |
-| Mastodon | **Attach featured image** | **No — Link Preview Card**, **Yes — Attach Featured Image** | No |
-| Bluesky | **Link card image** | **Yes — Featured Image Thumbnail**, **No — Text-only Link Card** | Yes |
-| Telegram | **Send as photo** | **Yes — Photo with Caption**, **No — Text with Link Preview** | Yes |
 | Discord | **Rich embed** | **Yes — Message with Embed**, **No — Message Only** | Yes |
 
-Instagram has no format option: it always posts the featured image with the caption, and posts without a suitable image are skipped. See [Instagram](/docs/social-networks/instagram/).
+Google Business Profile has no format option either: **Update format** only explains that updates are posted as "What's new" with a **Learn more** button. See [Google Business Profile](/docs/social-networks/google-business-profile/).
+
+Instagram has no format option: it always posts the image with the caption, and posts without a suitable image are skipped.
+
+Open Graph tags (the hidden lines Facebook reads for its link preview) are no longer in the Facebook panel. Turn them on in **RevivePress → Search & SEO**; see [IndexNow and sitemaps](/docs/insights/indexnow/#open-graph-tags). See [Instagram](/docs/social-networks/instagram/).
 
 <Aside type="note" title="Choosing which posts are shared">
 **Auto-publish to …** is the network's master switch: while it is off, nothing is shared to that network. **Target post types** applies to every kind of share (rules, single post schedules and one-click shares). Which republished posts are shared, and to which accounts, is chosen per rule in [Social options in a rule](/docs/rules/social-options/) and per post in the [post metabox](/docs/single-posts/post-metabox/).
@@ -109,7 +125,7 @@ Instagram has no format option: it always posts the featured image with the capt
 
 ## Image cards
 
-Image cards are share images that RevivePress draws for you: the post title over the darkened featured image (or a solid color), with the site name. Networks set to **Generated card** or **Featured image, card when missing** use them.
+Image cards are share images that RevivePress draws for you: the post title over the darkened featured image (or a solid color), with the site name. Networks whose **Image** option is **Always a generated card** or **Featured image, or a generated card if there is none** use them.
 
 The card has these options: **Background colour** (default `#1e293b`), **Text colour** (default `#ffffff`), **Font** (default **Automatic (first font found)**) and **Show site icon** (default off). A note under the options says whether your server can draw cards (it needs the GD or Imagick PHP extension).
 

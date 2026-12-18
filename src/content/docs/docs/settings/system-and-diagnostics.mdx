@@ -1,6 +1,6 @@
 ---
 title: System & Diagnostics
-description: Event logging and log retention, WPML and Polylang translation sync, and whether RevivePress deletes its data when you uninstall it.
+description: Event logging and log retention, view counting (Data & tracking), WPML and Polylang translation sync, and whether RevivePress deletes its data when you uninstall it.
 sidebar:
   order: 6
 ---
@@ -9,18 +9,19 @@ import { Aside } from '@astrojs/starlight/components';
 import Screenshot from '~/components/docs/Screenshot.astro';
 
 <Aside type="tip" title="In short">
-This tab controls the activity log (a record of everything RevivePress does), how long that record is kept, and whether RevivePress deletes its data when you remove the plugin. Multilingual sites can also keep translations in step here.
+This tab controls the activity log (a record of everything RevivePress does), how long that record is kept, whether RevivePress counts post views, and whether RevivePress deletes its data when you remove the plugin. Multilingual sites can also keep translations in step here.
 </Aside>
 
 The **System & Diagnostics** tab controls:
 
 - the activity log and how long its entries are kept,
+- view counting and how long the counts are kept (Premium),
 - multilingual sync,
 - what happens to your data when you uninstall RevivePress.
 
 Open **RevivePress → Settings** and select the **System & Diagnostics** tab.
 
-<Screenshot src="/screenshots/settings-system.png" caption="Settings → System & Diagnostics: event logging on with Unlimited (Never Delete) retention, and Erase all plugin data on uninstall off. The translation sync switch is not shown because WPML and Polylang are not active." />
+<Screenshot src="/screenshots/settings-system.png" caption="Settings → System & Diagnostics: event logging on with Unlimited (Never Delete) retention, the Data & tracking card with Count views on and 400 days kept, and Erase all plugin data on uninstall off. The translation sync switch is not shown because WPML and Polylang are not active." />
 
 ## Event logging & audit trail (Premium)
 
@@ -39,18 +40,44 @@ Logging is on by default. If you turn it off, it stays off, including after plug
 With many rules or social networks, the log grows quickly. A retention of 30 to 90 days keeps enough history for troubleshooting without filling the database.
 </Aside>
 
+## Data & tracking (Premium)
+
+RevivePress counts how many people view each post, without cookies or IP addresses. [Results](/docs/insights/results/), the **Low traffic** tab of [Content Health](/docs/tools/content-health/) and the [best time to republish](/docs/rules/schedule/#best-time-to-republish-premium) suggestions use these counts.
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| **Count views** | Counts views of published posts. Bots and logged-in editors are not counted. When it is off, no new views are recorded; existing counts stay. | On |
+| **Keep data for** | How many days of counts to keep, from 30 to 3650. Older counts are deleted once a day. | 400 days |
+
+Until 2.1.1 this card was the **View counting** card at the bottom of **RevivePress → Results**. How counting works, and why you might keep 455 days or more, is explained in [View tracking](/docs/insights/view-tracking/).
+
+<Aside type="caution" title="Shorter retention deletes data">
+Lowering **Keep data for** deletes every count older than the new limit at the next daily cleanup.
+</Aside>
+
+If **Keep data for** is outside 30 to 3650 days, nothing on the Settings screen is saved and the message says **Keep data for must be between 30 and 3650 days.**
+
 ## Lifecycle & compatibility
 
-### Synchronize translated posts (WPML / Polylang) (Premium)
+### Republish translations together (WPML / Polylang)
 
-WPML and Polylang are plugins that let you publish posts in several languages. This switch appears only when one of them is active. Default: off.
+WPML and Polylang are plugins that let you publish a post in several languages. Each language is its own post, called a translation. This switch appears only when one of them is active. Default: off.
 
 When it is on:
 
-- When a rule picks a post to republish, the post's translations are republished with it, so every language shows the same new date.
-- When you save the [post metabox](/docs/single-posts/post-metabox/), the same republish settings are saved to each translation of the post.
+- When RevivePress republishes a post, each published translation of that post gets the same new date in the same run. This works for rules, per-post schedules and [one-click republishing](/docs/single-posts/republish-now/). Drafts, other unpublished translations and translations excluded from republishing are left alone.
+- Rules treat a post and its translations as one. A rule picks only one post of the group, and never picks a translation that was just republished together with another language.
+- [Undoing the republish](/docs/single-posts/undo-a-republish/) of the post also puts its translations back to their earlier dates, unless you changed a translation's date since.
+- **Premium:** if the rule refreshes posts with AI, each translation gets the same AI refresh, written in its own language. See [AI refresh](/docs/ai/ai-refresh/).
+- **Premium:** when you save the [post metabox](/docs/single-posts/post-metabox/), the same republish settings are saved to each translation of the post.
 
-Leave it off if you want each language version to be scheduled on its own.
+For example, a rule picks your English post "Best hiking trails". Its French and German translations are published, and its Spanish translation is a draft. The English, French and German posts all get today's date. The Spanish draft stays as it is.
+
+A translation that was republished in the last 12 hours, or that has its own run waiting, is not republished again with another language. A rule's pick waiting to run (even one spread over the next day by the rule's randomness) counts as waiting; a post's own recurring schedule counts only when its next run is within 12 hours.
+
+Each translation republished this way is recorded on the [Event Logs](/docs/tools/event-logs/) screen as **Translation Synced** (Premium).
+
+Leave the switch off if you want each language to be republished on its own.
 
 ### Erase all plugin data on uninstall
 

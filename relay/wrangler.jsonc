@@ -1,0 +1,17 @@
+{
+	// api.wprevivepress.com: the OAuth relay for RevivePress social and
+	// Search Console connections, plus a few old redirects. No secrets, no
+	// storage, no bindings. See README.md for deploying and the DNS switch.
+	"name": "revivepress-relay",
+	"main": "./src/index.js",
+	"compatibility_date": "2026-12-01",
+	// Answers every request on the existing api. hostname once its DNS
+	// record is proxied (orange cloud) in the wprevivepress.com zone.
+	"routes": [
+		{ "pattern": "api.wprevivepress.com/*", "zone_name": "wprevivepress.com" }
+	],
+	// Also reachable at revivepress-relay.<account>.workers.dev, for testing
+	// before the switch.
+	"workers_dev": true,
+	"observability": { "enabled": true }
+}

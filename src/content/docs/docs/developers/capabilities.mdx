@@ -24,7 +24,7 @@ It controls:
 - the **RevivePress** menu, the **Republish Rules** screen and the rule builder,
 - **RevivePress → Settings** (viewing it and saving it),
 - **Scheduled Tasks**, **Event Logs** (Premium), **Results** (Premium), **Calendar** (Premium) and **Republish Tags** (Premium),
-- the **RevivePress → AI** screen, the AI settings, Build with AI, the Assistant and the MCP admin tools,
+- the **RevivePress → AI Tools** screen, the AI settings, Build with AI, the Assistant and the MCP admin tools,
 - reading a rule's schedule over REST and previewing schedules,
 - seeing LinkBoost suggestions for posts the user cannot edit.
 
@@ -65,7 +65,7 @@ Actions on a single post use the post's own WordPress capabilities:
 | Saving a post's republish schedule (REST) | `edit_post` on the post |
 | One-click actions (Premium): Republish, duplicate, Rewrite & Republish | `edit_post` on the post (`publish_posts` for the editor action box) and the **Allowed user roles** of the one-click actions |
 | Share now (Premium) | `edit_posts`, then `edit_post` on the post |
-| Write with AI, Refresh with AI | `edit_post` on the post, a post type in **Show on these post types** and a role in **Who can use it** (RevivePress → AI → In the Editor; empty = every role) |
+| Write with AI, Refresh with AI | `edit_post` on the post, a post type in **Show on these post types** and a role in **Who can use it** (RevivePress → AI Tools → In the Editor; empty = everyone who can edit the post) |
 | LinkBoost suggestions (Premium) | `edit_post` on the post, or the management capability; adding a link also needs `edit_post` on the source post |
 | Taxonomy term search in rule and metabox fields | `edit_posts` |
 
@@ -78,7 +78,7 @@ Two features have their own role lists on **RevivePress → Settings**:
 | **Post editor metabox** | **Allowed user roles**: roles that see the RevivePress metabox. | Administrator |
 | **One-click quick actions** | **Allowed user roles**: roles that can run one-click actions. | Administrator |
 
-These lists are checked in addition to the WordPress capabilities above. A user needs both. See [Editor and actions](/docs/settings/editor-and-actions/).
+These lists are checked in addition to the WordPress capabilities above. A user needs both. An empty list means no role limit: the check then becomes `publish_posts` (since 2.1.1; before, an empty list meant administrators only, and the update stored `administrator` in empty lists so access did not change). See [Editor and actions](/docs/settings/editor-and-actions/#what-an-empty-role-list-means).
 
 ## Legacy capabilities cleanup
 

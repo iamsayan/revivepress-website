@@ -101,16 +101,16 @@ A pin of the featured image, with:
 - **Link:** the post address.
 - **Alt text:** the image's alt text (its text description), when it has one.
 
-Posts without a featured image are skipped, and the Event Logs say why. With **Share image** set to a generated card, the card (1000×1500) is pinned instead. See [Image cards](/docs/social/image-cards/).
+Posts without a featured image are skipped, and the Event Logs say why. With **Image** set to a generated card, the card (1000×1500) is pinned instead. See [Image cards](/docs/social/image-cards/).
 
 ## Pinterest settings
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Content source** | Pin description source: **Post Content** or **Post Excerpt**. Replaces `%post_content%`. | Post Content |
-| **Pin template** | Description for new pins. Tags: `%post_title%`, `%post_url%`, `%hashtags%`, plus `%post_content%`. | `%post_title% %post_content% %post_url% %hashtags%` |
+| **Image** | The pinned picture: **Featured image**, **Featured image, or a generated card if there is none** or **Always a generated card**. Pins need an image, so there is no "No image" choice. See [Image cards](/docs/social/image-cards/). | Featured image |
+| **Content source** | Which post text replaces `%post_content%` in the pin description: **Full Post Content** or **Post Excerpt**. | Full Post Content |
+| **Pin template** | Description for new pins. Tag chips: `%post_title%`, `%post_url%`, `%post_content%`, `%hashtags%`. | `%post_title% %post_content% %post_url% %hashtags%` |
 | **Caption** | Use the template, or let AI write the caption. See [AI captions](/docs/social/ai-captions/). | Template |
-| **Share image** | Featured image, a generated card, or the featured image with a card when missing. | Featured image |
 | **Target post types** | Post types eligible for Pinterest pinning. | Post |
 | **Hashtag taxonomies** | Taxonomies turned into pin hashtags. | None |
 | **Pinterest campaign parameters** | Tracking labels for Pinterest clicks. See [Click tracking](/docs/social/click-tracking/). | Empty |
@@ -131,7 +131,7 @@ If the renewal fails because the connection was revoked or has fully expired, th
 | 401 "Authentication failed" | The connection was revoked or expired. Reconnect the account. |
 | 403 PINNER_DATA_ACCESS_DENIED | Newer apps can only work with business accounts. Convert the account. |
 | "No Pinterest board selected" | Pick a board on the account card. |
-| "Post Thumbnail missing!" | Set a featured image on the post, or set **Share image** to use a generated card. |
+| "Post Thumbnail missing!" | Set a featured image on the post, or set **Image** to use a generated card. |
 | "Localhost not allowed!" | Share from the live, public site. |
 | Pins are not visible to others | The app has Trial access. Request Standard access. |
 

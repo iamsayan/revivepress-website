@@ -20,14 +20,14 @@ By default, RevivePress uses whichever provider WordPress picks first. You only 
 
 <Steps>
 
-1. Go to **RevivePress → AI** and select **AI Provider** on the left.
+1. Go to **RevivePress → AI Tools** and select **AI Provider** on the left.
 2. In **Provider for RevivePress**, pick a provider, or leave **Automatic**.
 3. In **Model**, pick a model, or leave **Provider default**.
 4. Click **Save Changes** in the save bar at the bottom of the screen.
 
 </Steps>
 
-<Screenshot src="/screenshots/ai-provider.png" caption="RevivePress → AI → AI Provider: the status card, the Provider for RevivePress and Model fields, the Use another provider if this one fails switch, the list of AI connectors with their Connected or Not connected labels, and the Usage limit card with AI requests per hour" />
+<Screenshot src="/screenshots/ai-provider.png" caption="RevivePress → AI Tools → AI Provider: the status card, the Provider for RevivePress and Model fields, the Use another provider if this one fails switch and the list of AI connectors with their Connected or Not connected labels" />
 
 This is safe to change at any time. It only decides where RevivePress sends its AI requests.
 
@@ -101,11 +101,11 @@ When another provider steps in, that request is charged to that provider's accou
 
 ## AI requests per hour
 
-This field is in the **Usage limit** card, at the bottom of the **AI Provider** section of **RevivePress → AI**.
+This field is in the **Limits and prices** card of **RevivePress → AI Tools → Usage & Costs**, next to the monthly token limit.
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **AI requests per hour** | Per user, shared by Write with AI and the Assistant. Caps what a stuck screen or a long chat can spend on your provider account. Allowed values: 1 to 1000. | 30 |
+| **AI requests per hour** | Every AI request counts: Write with AI, the Assistant, Build with AI, social captions, and the AI refresh and evergreen scoring in rules (a generated featured image counts as 3). Each user has their own count; scheduled tasks share one. A rule's daily AI limit cannot go past this cap. Allowed values: 1 to 1000. | 30 |
 
 Next to the field you see how many requests you have left this hour. The Assistant also shows the remaining count under its message box.
 
@@ -114,24 +114,27 @@ How the limit works:
 - **Each AI answer counts as one request.** One title suggestion is one request. One Assistant reply can use several, because the Assistant may look things up before it answers. It stops after 6 requests per message.
 - **The hour starts with your first request.** It lasts one hour from then, not from the top of the clock hour. For example, if your first request is at 10:20, the count resets at 11:20.
 - **Every AI feature draws on it.** Build with AI, Refresh with AI in the editor, AI captions and the AI tools that AI apps call through [MCP](/docs/ai/mcp/) all use the same per-user limit.
+- **Background work shares one count.** AI refresh and evergreen scoring in rules, and AI captions for automatic shares, run as scheduled tasks. They all use one shared count, not the count of the person who made the rule.
+- **It caps the rules' daily limits too.** A rule's **Daily AI refresh limit** and **Daily AI scoring limit** only apply while requests are left this hour. When the hourly limit is reached, the post is still republished, unchanged.
+- **A generated featured image counts as 3 requests.** See [Fresh featured image](/docs/ai/ai-refresh/#fresh-featured-image).
 - **When the limit is reached** you see "You have reached the hourly AI limit. Please try again later." A rule that refreshes posts with AI republishes them unchanged instead, and writes the reason to the [Event Logs](/docs/tools/event-logs/).
 
-Rules with AI refresh or evergreen selection also have their own **Daily AI limit** per rule. See [AI refresh on republish](/docs/ai/ai-refresh/) and [Evergreen selection](/docs/ai/evergreen-selection/).
+Rules also have their own daily limits: **Daily AI refresh limit** for AI refresh and **Daily AI scoring limit** for evergreen selection. See [AI refresh on republish](/docs/ai/ai-refresh/) and [Evergreen selection](/docs/ai/evergreen-selection/).
 
 ## Usage & Costs
 
-**RevivePress → AI → Usage & Costs** shows what RevivePress sent to your AI provider this month:
+**RevivePress → AI Tools → Usage & Costs** shows what RevivePress sent to your AI provider this month:
 
 - **AI requests**, **Tokens sent** and **Tokens received**, as reported by the provider.
 - **Estimated cost**, when you enter your model's prices.
 - Tables **By feature** (AI refresh, title ideas, social captions, the Assistant and so on) and **By provider and model**.
 - **Last 10 requests**, with time, feature, model and tokens.
 
-<Screenshot src="/screenshots/ai-usage.png" caption="RevivePress → AI → Usage & Costs: this month's requests, tokens and estimated cost, the monthly limit bar, usage by feature and by model, and the Monthly limit and prices card" />
+<Screenshot src="/screenshots/ai-usage.png" caption="RevivePress → AI Tools → Usage & Costs: this month's requests, tokens and estimated cost, the monthly limit bar, usage by feature and by model, and the Limits and prices card" />
 
 A **token** is a piece of a word, about four characters of English. Providers bill by tokens.
 
-In the **Monthly limit and prices** card:
+In the **Limits and prices** card (it also holds [AI requests per hour](#ai-requests-per-hour)):
 
 | Option | What it does | Default |
 | --- | --- | --- |
@@ -139,6 +142,8 @@ In the **Monthly limit and prices** card:
 | **Prices per million tokens** | **Sent** and **Received** prices in US dollars, from your provider's price list. Leave them empty to see tokens only. | Empty |
 
 The cost is an estimate. Your provider's bill is what counts, for example when it charges for web searches or cached tokens differently. Usage is kept for 12 months.
+
+Once you generate one, an **Images generated** count joins the totals. Images generated for a [fresh featured image](/docs/ai/ai-refresh/#fresh-featured-image) also appear as **Featured images** in the **By feature** table, with whatever tokens the provider reports for them. Many providers charge per image instead, so their cost may be missing from the estimate. Each image counts as 3 requests against [AI requests per hour](#ai-requests-per-hour).
 
 ## Technical details
 
