@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { softwareApplication } from '../data/seo';
 import NetIcon from '../components/NetIcon.astro';
 import { NETWORKS } from '../data/networks';
 import { LINKS } from '../data/site';
@@ -29,7 +30,7 @@ const areas: Area[] = [
 		short: 'Pick posts and bring them back on a schedule.',
 		lede: 'A rule picks posts and republishes them on a schedule. Build one from scratch, start from a template, or describe it in a sentence and let AI draft it. The builder lists the next runs while you edit.',
 		docs: { href: '/docs/rules/overview/', label: 'How rules work' },
-		main: shot('/screens/rule-builder.png', 1600, 1333, 'The rule builder, with the rule summary and the next runs.', 'The RevivePress rule builder: cards for Schedule, Post selection and Republish action, with a summary of the rule and its upcoming runs.'),
+		main: shot('/screens/rule-builder.webp', 1600, 1333, 'The rule builder, with the rule summary and the next runs.', 'The RevivePress rule builder: cards for Schedule, Post selection and Republish action, with a summary of the rule and its upcoming runs.'),
 		more: [
 			shot('/screens/rule-add.webp', 1600, 767, 'Start blank, from a template, or with AI.', 'The Add Rule screen: start with a blank rule, pick a template, or build the rule with AI.'),
 			shot('/screens/rule-schedule.webp', 1600, 1306, 'How often, on which days and between which hours.', 'The Schedule card of a rule: repeats every day, on every weekday, between 5:00 AM and 11:59 PM.'),
@@ -173,7 +174,7 @@ const areas: Area[] = [
 const allPremium = (area: Area) => area.items.every((item) => item.premium);
 ---
 
-<Base title="Features" description="Everything RevivePress does: republish rules, Content Health, single-post schedules, sharing to 12 social networks, AI refresh, Results, Search Console, a calendar and more.">
+<Base title="Features: republish, share and refresh posts" description="Every RevivePress feature: republish rules, Content Health, sharing to 12 social networks, AI refresh, Search Console results, a calendar and more." crumb="Features" pageType="CollectionPage" schema={[softwareApplication()]}>
 	<section class="page-hero" aria-labelledby="page-title">
 		<div class="wrap">
 			<h1 id="page-title">Everything RevivePress does.</h1>
@@ -403,9 +404,11 @@ const allPremium = (area: Area) => area.items.every((item) => item.premium);
 		box-shadow: var(--shadow);
 	}
 
+	/* Rounded like the big screenshots, inside the frame's 6px padding. */
 	.thumb {
 		aspect-ratio: 16 / 10;
 		overflow: hidden;
+		border-radius: var(--r);
 		background: var(--paper-2);
 	}
 
@@ -414,10 +417,6 @@ const allPremium = (area: Area) => area.items.every((item) => item.premium);
 		height: 100%;
 		object-fit: cover;
 		object-position: top left;
-	}
-
-	.closer-wrap {
-		margin-top: var(--section);
 	}
 
 	@media (max-width: 900px) {

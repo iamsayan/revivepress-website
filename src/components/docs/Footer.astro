@@ -3,7 +3,7 @@
  * Docs footer: Starlight's own (pagination), then a short line of site links.
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
-import { LINKS } from '../../data/site';
+import { LINKS, TRADEMARKS } from '../../data/site';
 ---
 
 <Default />
@@ -14,8 +14,16 @@ import { LINKS } from '../../data/site';
 	<a href={LINKS.ideas}>Roadmap</a>
 	<a href={LINKS.changelog}>Changelog</a>
 </p>
+<p class="rp-legal">{TRADEMARKS}</p>
 
 <style>
+	.rp-legal {
+		margin-top: 0.75rem;
+		color: var(--sl-color-gray-4);
+		font-size: var(--sl-text-xs);
+		line-height: 1.5;
+	}
+
 	.rp-foot {
 		display: flex;
 		flex-wrap: wrap;

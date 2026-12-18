@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { softwareApplication, faqPage } from '../data/seo';
 import { CHECKOUT, LINKS, PLANS } from '../data/site';
 
 // Checkout links stay plain links to Freemius; components/Checkout.astro
@@ -54,7 +55,7 @@ const faq: { q: string; a: string; link?: { href: string; text: string } }[] = [
 ];
 ---
 
-<Base title="Pricing" description="RevivePress Premium plans for 1, 5 or 100 websites, yearly or lifetime, with a 7-day free trial and no credit card required.">
+<Base title="Pricing: Premium plans for 1, 5 or 100 sites" description="RevivePress Premium for 1, 5 or 100 WordPress sites, billed yearly or once for life. Try every Premium feature free for 7 days, no credit card needed." crumb="Pricing" schema={[softwareApplication(), faqPage(new URL('/pricing/', Astro.site).href, faq)]}>
 	<!-- Hero and billing switch -->
 	<section class="page-hero price-hero" aria-labelledby="price-title">
 		<div class="wrap">
@@ -436,10 +437,6 @@ const faq: { q: string; a: string; link?: { href: string; text: string } }[] = [
 	}
 
 	/* The FAQ above is tinted, so the closer needs its own space. */
-	.closer-wrap {
-		margin-top: var(--section);
-	}
-
 	@media (max-width: 960px) {
 		.plans {
 			grid-template-columns: 1fr;

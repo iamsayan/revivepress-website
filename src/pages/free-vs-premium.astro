@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { softwareApplication } from '../data/seo';
 import { LINKS, PLANS } from '../data/site';
 
 type Value = string | boolean;
@@ -133,7 +134,7 @@ const starter = PLANS[0];
 const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not included' : v);
 ---
 
-<Base title="Free vs Premium" description="Compare the free RevivePress plugin with RevivePress Premium: rules, schedules, social sharing, AI, Content Health, Results and support.">
+<Base title="Free vs Premium: compare every feature" description="Compare the free RevivePress plugin with Premium, feature by feature: republish rules, schedules, social sharing, AI, Content Health, Results and support." crumb="Free vs Premium" schema={[softwareApplication()]}>
 	<!-- Hero with the two editions -->
 	<section class="page-hero" aria-labelledby="fvp-title">
 		<div class="wrap">
@@ -302,7 +303,7 @@ const valueLabel = (v: Value) => (v === true ? 'Included' : v === false ? 'Not i
 	</section>
 
 	<!-- Closer -->
-	<section class="wrap" aria-labelledby="cta-title">
+	<section class="wrap closer-wrap" aria-labelledby="cta-title">
 		<div class="closer">
 			<div>
 				<h2 id="cta-title">Start free. Upgrade when you’re ready.</h2>

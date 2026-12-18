@@ -22,13 +22,32 @@ interface Props {
 }
 
 const { caption, src, alt } = Astro.props;
+
+// Real size (so the page doesn't jump while it loads) and the smaller WebP
+// copy next to the PNG, when the screenshot tool made one.
+let size: { width?: number; height?: number } = {};
+let webp: string | undefined;
+if (src?.startsWith('/')) {
+	const { existsSync } = await import('node:fs');
+	const { default: sharp } = await import('sharp');
+	const file = new URL(`../../../public${src}`, import.meta.url);
+	if (existsSync(file)) {
+		const meta = await sharp(file.pathname).metadata();
+		size = { width: meta.width, height: meta.height };
+		const alt = src.replace(/\.png$/i, '.webp');
+		if (alt !== src && existsSync(new URL(`../../../public${alt}`, import.meta.url))) webp = alt;
+	}
+}
 ---
 
 {
 	src ? (
 		<figure class="rp-shot rp-shot--image">
 			<a class="rp-shot__link" href={src} data-rp-zoom data-caption={caption} aria-label={`Open full size: ${alt ?? caption}`}>
-				<img src={src} alt={alt ?? caption} loading="lazy" decoding="async" />
+				<picture>
+					{webp && <source srcset={webp} type="image/webp" />}
+					<img src={src} alt={alt ?? caption} width={size.width} height={size.height} loading="lazy" decoding="async" />
+				</picture>
 				<span class="rp-shot__zoom" aria-hidden="true">
 					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
 					Full size

@@ -9,22 +9,37 @@ import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import Checkout from '../components/Checkout.astro';
 import SearchPalette from '../components/site/SearchPalette.astro';
+import outfitLatin from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
+import { pageGraph, SITE_NAME } from '../data/seo';
 
 interface Props {
 	title: string;
 	description: string;
 	/** Include the page in site search (the 404 page is left out). */
 	searchable?: boolean;
+	/** Keep the page out of search results (404, the sign-in portal). */
+	noindex?: boolean;
+	/** Short name in the breadcrumb trail; defaults to the title. */
+	crumb?: string;
+	/** schema.org WebPage subtype for this page. */
+	pageType?: string;
+	/** Extra structured data nodes (see src/data/seo.ts). */
+	schema?: Record<string, unknown>[];
 }
 
-const { title, description, searchable = true } = Astro.props;
+const { title, description, searchable = true, noindex = false, crumb, pageType, schema = [] } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
-const fullTitle = path === '/' ? title : `${title} | RevivePress`;
+// The page's own title first (what people search for), then the brand.
+const fullTitle = `${title} | ${SITE_NAME}`;
 // This page's share image (src/pages/og/); pages without one use the home's.
 const ogSlug = path.replace(/^\/|\/$/g, '') || 'index';
 const OG_PAGES = ['index', 'features', 'pricing', 'free-vs-premium', 'account', 'affiliate-program'];
 const ogImage = new URL(`/og/${OG_PAGES.includes(ogSlug) ? ogSlug : 'index'}.png`, Astro.site);
+const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const jsonLd = noindex
+	? ''
+	: pageGraph({ url: canonical.href, title: fullTitle, description, image: ogImage.href, crumb: crumb || title, type: pageType, extra: schema });
 ---
 
 <!doctype html>
@@ -34,20 +49,29 @@ const ogImage = new URL(`/og/${OG_PAGES.includes(ogSlug) ? ogSlug : 'index'}.png
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
-		<link rel="canonical" href={canonical} />
+		<meta name="robots" content={robots} />
+		{!noindex && <link rel="canonical" href={canonical} />}
+		<link rel="preload" href={outfitLatin} as="font" type="font/woff2" crossorigin />
 		<link rel="icon" href="/favicon.png" type="image/png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<meta name="theme-color" content="#04061a" />
 		<script is:inline>document.documentElement.className = 'js';</script>
 		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SITE_NAME} />
+		<meta property="og:locale" content="en_US" />
 		<meta property="og:title" content={fullTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:image" content={ogImage} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={`${title}: RevivePress`} />
 		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImage} />
+		{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
 	</head>
 	<body>
 		<a class="sr-only" href="#main">Skip to content</a>

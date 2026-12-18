@@ -182,70 +182,234 @@ a:hover {
 .site-foot {
 	position: relative;
 	margin-top: var(--section);
-	padding: clamp(3.5rem, 7vw, 5rem) 0 2rem;
-	border-top: 1px solid var(--line);
+	padding: clamp(3.5rem, 7vw, 5.5rem) 0 2.25rem;
 	background:
-		radial-gradient(50% 120% at 50% 0%, rgba(47, 109, 255, 0.1), transparent 70%),
+		radial-gradient(45% 90% at 15% 0%, rgba(47, 109, 255, 0.09), transparent 70%),
 		#03041a;
 	color: var(--ink-3);
-	font-size: 0.95rem;
+	font-size: 0.9375rem;
 }
 
-.site-foot__grid {
-	display: grid;
-	grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
-	gap: 2.5rem;
-}
-
-.site-foot__about p {
-	max-width: 22rem;
-	margin-top: 1rem;
-}
-
-.site-foot h2 {
-	margin-bottom: 0.9rem;
-	color: var(--ink);
-	font-size: 0.95rem;
-	font-weight: 560;
-	letter-spacing: 0;
-}
-
-.site-foot ul {
-	display: grid;
-	gap: 0.55rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
+/* A thin line of dawn light along the top edge instead of a flat border. */
+.site-foot::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, rgba(77, 132, 255, 0.55) 30%, rgba(141, 180, 255, 0.35) 55%, transparent 85%);
 }
 
 .site-foot a {
 	color: var(--ink-3);
 	text-decoration: none;
-	overflow-wrap: anywhere;
+	transition: color 0.15s;
 }
 
 .site-foot a:hover {
 	color: var(--ink);
 }
 
+.site-foot .brand {
+	color: var(--ink);
+}
+
+.site-foot__grid {
+	display: grid;
+	grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+	gap: clamp(2.5rem, 6vw, 6rem);
+}
+
+.site-foot__about > p {
+	max-width: 21rem;
+	margin: 1rem 0 0;
+	color: var(--ink-2);
+	line-height: 1.55;
+}
+
+/* The free plugin's WordPress.org facts. */
+.site-foot .wporg {
+	display: grid;
+	gap: 0.7rem;
+	margin-top: 1.75rem;
+	padding: 1rem 1.1rem;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+	background: rgba(255, 255, 255, 0.025);
+	transition: border-color 0.15s, background-color 0.15s;
+}
+
+.site-foot .wporg:hover {
+	border-color: var(--line-2);
+	background: rgba(255, 255, 255, 0.04);
+}
+
+.wporg__rating {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 0.6rem;
+}
+
+.wporg__stars {
+	position: relative;
+	display: block;
+	width: 90px;
+	height: 18px;
+	flex: none;
+}
+
+.wporg__stars svg {
+	display: block;
+	width: 90px;
+	height: 18px;
+	fill: rgba(255, 255, 255, 0.14);
+}
+
+.wporg__fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	overflow: hidden;
+}
+
+.wporg__fill svg {
+	fill: #f6b93b;
+}
+
+.wporg__rating strong {
+	color: var(--ink);
+	font-size: 1rem;
+	font-weight: 620;
+}
+
+.wporg__count {
+	color: var(--ink-2);
+	font-size: 0.875rem;
+}
+
+.wporg__facts {
+	display: grid;
+	gap: 0.15rem;
+	padding-top: 0.7rem;
+	border-top: 1px solid var(--line);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+.site-foot__social {
+	display: flex;
+	gap: 0.5rem;
+	margin: 1.25rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.site-foot__social a {
+	display: inline-flex;
+	width: 38px;
+	height: 38px;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.03);
+}
+
+.site-foot__social a:hover {
+	border-color: var(--line-2);
+}
+
+.site-foot__links {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 2rem;
+}
+
+.site-foot h2 {
+	margin: 0 0 1rem;
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+
+.site-foot__links ul {
+	display: grid;
+	gap: 0.7rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
 .site-foot__base {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	justify-content: space-between;
-	gap: 0.5rem 2rem;
-	margin-top: 3rem;
+	gap: 0.75rem 2rem;
+	margin-top: clamp(3rem, 6vw, 4.5rem);
 	padding-top: 1.5rem;
 	border-top: 1px solid var(--line);
 	font-size: 0.875rem;
 }
 
-@media (max-width: 900px) {
+.site-foot__base p {
+	margin: 0;
+}
+
+.site-foot__base ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.site-foot__legal {
+	max-width: 80ch;
+	margin: 1rem 0 0;
+	color: var(--ink-3);
+	font-size: 0.75rem;
+	line-height: 1.55;
+	opacity: 0.8;
+}
+
+@media (max-width: 1000px) {
 	.site-foot__grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: 1fr;
 	}
 
 	.site-foot__about {
-		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+		column-gap: 2.5rem;
+		align-items: start;
+	}
+
+	.site-foot__about > .wporg {
+		grid-column: 2;
+		grid-row: 1 / span 3;
+		margin-top: 0;
+	}
+}
+
+@media (max-width: 720px) {
+	.site-foot__about {
+		display: block;
+	}
+
+	.site-foot__about > .wporg {
+		margin-top: 1.5rem;
+	}
+
+	.site-foot__links {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2.25rem 1.5rem;
+	}
+
+	.site-foot__base {
+		flex-direction: column;
+		align-items: flex-start;
 	}
 }
 
@@ -562,6 +726,11 @@ a:hover {
 }
 
 /* Closing call to action: its own sunrise. */
+/* The closing call to action, one section's space below whatever precedes it. */
+.closer-wrap {
+	margin-top: var(--section);
+}
+
 .closer {
 	position: relative;
 	isolation: isolate;

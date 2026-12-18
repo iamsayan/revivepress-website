@@ -6,6 +6,8 @@
  */
 export const LINKS = {
 	free: 'https://wordpress.org/plugins/wp-auto-republish/',
+	freeReviews: 'https://wordpress.org/support/plugin/wp-auto-republish/reviews/',
+	github: 'https://github.com/iamsayan/wp-auto-republish',
 	docs: '/docs/',
 	freeVsPremiumDocs: '/docs/getting-started/free-vs-premium/',
 	/** The portal on Freemius' own site: the fallback when /account/ cannot embed it. */
@@ -42,16 +44,26 @@ export const PORTAL = {
 	pageUrl: 'https://wprevivepress.com/account/',
 };
 
+/**
+ * Trademark notice in the site and docs footers. The site names and shows
+ * the logos of WordPress, WooCommerce, the social networks RevivePress posts
+ * to, AI providers and other products, only to say what it works with.
+ */
+export const TRADEMARKS =
+	'WordPress and WooCommerce are trademarks of their respective owners. All other product names, logos and brands mentioned on this site belong to their respective owners and are used only to identify the services RevivePress works with. RevivePress is not affiliated with or endorsed by them.';
+
 export const CHECKOUT = {
 	pluginId: '5789',
 	planId: '9470',
 	publicKey: 'pk_94e7891c5190ae1f9af5110b0f6eb',
 };
 
-/** From the current site and WordPress.org; check before publishing. */
+/**
+ * Sites using RevivePress (free and Premium together). Check before publishing:
+ * WordPress.org alone lists the free version's active installs. The rating
+ * and review count come from WordPress.org at build time (wporg.ts).
+ */
 export const PROOF = {
-	rating: '4.7',
-	reviews: '94',
 	sites: '8,000',
 };
 

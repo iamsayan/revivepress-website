@@ -1,0 +1,17 @@
+# Cloudflare static-asset headers.
+
+# Built files carry a content hash in their name: cache them for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Screenshots and share images change rarely; revalidate after a day.
+/screens/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/screenshots/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# The sign-in portal and 404 page are kept out of search results.
+/account/*
+  X-Robots-Tag: noindex, follow

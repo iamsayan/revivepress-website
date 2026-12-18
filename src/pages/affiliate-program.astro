@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { faqPage } from '../data/seo';
 import { LINKS } from '../data/site';
 
 // The terms of the program as they stood on the old site.
@@ -36,7 +37,7 @@ const faq = [
 ];
 ---
 
-<Base title="Affiliate program" description="Earn 25% of every RevivePress Premium sale you refer, with a 30-day cookie and monthly PayPal payouts.">
+<Base title="Affiliate program: earn 25% on every sale" description="Join the RevivePress affiliate program: earn 25% of every Premium sale you refer, with a 30-day cookie and monthly PayPal payouts." crumb="Affiliate program" schema={[faqPage(new URL('/affiliate-program/', Astro.site).href, faq)]}>
 	<section class="page-hero">
 		<div class="wrap">
 			<h1>Recommend RevivePress, earn 25%.</h1>
@@ -211,10 +212,6 @@ const faq = [
 		font-weight: 640;
 		line-height: 1.15;
 		letter-spacing: -0.02em;
-	}
-
-	.closer-wrap {
-		margin-top: var(--section);
 	}
 
 	@media (max-width: 860px) {

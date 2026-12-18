@@ -207,10 +207,13 @@ for (const [name, [file, hash, sel, maxH, click]] of wanted) {
 		const img = sharp(png);
 		const meta = await img.metadata();
 		const height = Math.min(meta.height, maxH * 2);
-		await sharp(await img.extract({ left: 0, top: 0, width: meta.width, height }).toBuffer())
-			.resize({ width: MAX_WIDTH, withoutEnlargement: true })
-			.png()
-			.toFile(path.join(OUT, name + '.png'));
+		const shot = sharp(await img.extract({ left: 0, top: 0, width: meta.width, height }).toBuffer()).resize({
+			width: MAX_WIDTH,
+			withoutEnlargement: true,
+		});
+		await shot.clone().png().toFile(path.join(OUT, name + '.png'));
+		// The docs show the smaller WebP; the PNG is the full-size link.
+		await shot.clone().webp({ quality: 82 }).toFile(path.join(OUT, name + '.webp'));
 		const clip = { width: meta.width / 2, height: height / 2 };
 		console.log(`✓ ${name} (${Math.round(clip.width)}×${Math.round(clip.height)})`);
 	} catch (e) {

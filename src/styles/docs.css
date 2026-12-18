@@ -18,12 +18,15 @@
 	--sl-color-gray-5: #232a55;
 	--sl-color-gray-6: #0f1438;
 	--sl-color-black: #04061a;
-	--sl-color-bg-nav: transparent;
+	/* Solid, so text never shows through the "On this page" strip on phones. */
+	--sl-color-bg-nav: #04061a;
 	--sl-color-bg-sidebar: #04061a;
 	--sl-color-hairline: rgba(255, 255, 255, 0.08);
 	--sl-color-hairline-light: rgba(255, 255, 255, 0.12);
 	--sl-color-hairline-shade: transparent;
-	--sl-nav-height: 4.75rem;
+	/* The site's bar (styles/shell.css): 12px above it, its 60px height and
+	   12px below it, so the header line sits clear of the bar. */
+	--sl-nav-height: 5.25rem;
 
 	/* Outfit, self-hosted from @fontsource-variable/outfit (no Google Fonts
 	   request); the system stack is the fallback while it loads. */
@@ -225,6 +228,10 @@
 .rp-shot__link:focus-visible {
 	outline: 2px solid var(--rp-brand);
 	outline-offset: 3px;
+}
+
+.rp-shot__link picture {
+	display: block;
 }
 
 .rp-shot__link img {
@@ -650,17 +657,24 @@
 .header .site-head {
 	position: static;
 	height: 100%;
-	padding-top: 10px;
 }
 
-/* A soft fade under the bar, so text scrolling under it stays out of the way. */
+/* A solid page-coloured strip behind the bar, so text scrolling under the
+   header never shows through it. */
 .header::before {
 	content: '';
 	position: absolute;
-	inset: 0 0 -12px;
+	inset: 0;
 	z-index: -1;
-	background: linear-gradient(180deg, #04061a 55%, rgba(4, 6, 26, 0));
+	border-bottom: 1px solid var(--sl-color-hairline);
+	background: #04061a;
 	pointer-events: none;
+}
+
+/* The "On this page" strip on phones: the same quiet line under it. */
+mobile-starlight-toc nav {
+	border-top: 0 !important;
+	border-bottom: 1px solid var(--sl-color-hairline);
 }
 
 /* Starlight's search button, drawn like the site's search field. */
@@ -668,7 +682,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 0.55rem;
-	width: 15rem;
+	width: 8.5rem;
 	max-width: 100%;
 	height: 38px;
 	padding: 0 0.6rem 0 0.8rem;
@@ -677,6 +691,11 @@
 	background: rgba(255, 255, 255, 0.04);
 	color: #8088ad;
 	font-size: 0.9rem;
+}
+
+.docs-search site-search > button[data-open-modal] > svg {
+	width: 16px;
+	height: 16px;
 }
 
 .docs-search site-search > button[data-open-modal]:hover {
@@ -689,7 +708,7 @@
 .docs-search site-search > button[data-open-modal] > kbd {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.15rem;
+	gap: 0;
 	margin-left: auto;
 	padding: 0.05rem 0.4rem;
 	border: 1px solid rgba(255, 255, 255, 0.15);
@@ -708,27 +727,64 @@
 	font: inherit;
 }
 
-/* Starlight's sidebar button (phones) as a round glass button beside the bar. */
+/* Starlight's sidebar button (phones) sits inside the bar's right end and
+   looks like the website's own menu button (.nav-toggle in styles/shell.css):
+   same size, border, fill and two-line icon. Starlight shows its own close
+   icon while the menu is open. */
 .sl-menu-button {
-	top: calc(10px + (60px - var(--sl-menu-button-size)) / 2) !important;
-	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	top: calc(12px + (60px - 42px) / 2) !important;
+	inset-inline-end: calc(var(--gutter) + 1px + 0.6rem) !important;
+	width: 42px !important;
+	height: 42px !important;
+	align-items: center;
+	justify-content: center;
+	padding: 0 !important;
+	border: 1px solid var(--line) !important;
 	border-radius: 999px !important;
-	background: rgba(8, 11, 36, 0.8) !important;
-	color: #f4f6ff !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	color: var(--ink) !important;
 	box-shadow: none !important;
-	backdrop-filter: blur(18px);
 }
 
-/* On phones the docs use Starlight's menu (sidebar plus the site's links at
-   its foot), so the bar's own menu button and link list stay hidden. */
+.sl-menu-button svg {
+	width: 18px;
+	height: 18px;
+}
+
+.sl-menu-button .open-menu {
+	display: none !important;
+}
+
+.sl-menu-button:not(:has(~ :popover-open))::before {
+	content: '';
+	width: 18px;
+	height: 18px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 8h16M4 16h16'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 8h16M4 16h16'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.sl-menu-button:has(~ :popover-open) {
+	background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.sl-menu-button:focus-visible {
+	outline: 2px solid var(--brand-text) !important;
+	outline-offset: 3px;
+}
+
+/* On phones the docs pages use Starlight's menu (sidebar plus the site's links
+   at its foot), so the bar's own menu button and link list stay hidden. The
+   docs home has no sidebar, so it keeps the site's own menu button. */
 @media (max-width: 49.99em) {
-	.header .nav-toggle,
-	.header .nav {
+	[data-has-sidebar] .header .nav-toggle,
+	[data-has-sidebar] .header .nav {
 		display: none !important;
 	}
 
-	.header .site-head {
-		padding-inline: 0.75rem calc(0.75rem + var(--sl-menu-button-size) + 0.5rem);
+	/* Room in the bar for the menu button, which sits over its right end. */
+	[data-has-sidebar] .header .site-head__bar {
+		padding-inline-end: calc(0.6rem + 42px + 0.5rem);
 	}
 
 	.header .site-head__bar .site-head__search {
@@ -798,4 +854,80 @@
 
 .sl-link-button {
 	border-radius: 999px !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page width: the docs line up with the header bar, like every other   */
+/* page. The bar is at most --wrap wide and centred, with --gutter at   */
+/* the sides (styles/shell.css); --rp-edge is the distance from the     */
+/* window edge to the bar's edge. The sidebar text starts there and the */
+/* "On this page" column ends there. Both columns are slimmer than      */
+/* Starlight's, so the article keeps a comfortable reading width.       */
+/* ------------------------------------------------------------------ */
+@media (min-width: 50rem) {
+	/* The root as a size container, so 100cqw is the page width without
+	   the scrollbar, as the bar measures it (100vw would include it). */
+	html {
+		container-type: inline-size;
+	}
+
+	:root {
+		--rp-edge: max(var(--gutter), (100cqw - var(--wrap)) / 2);
+		/* Sidebar links carry 0.5rem of their own padding. */
+		--rp-sidebar-text: 0.5rem;
+		/* Sidebar width from its text to its right border. */
+		--rp-side: 18rem;
+		--rp-frame-start: calc(var(--rp-edge) - var(--rp-sidebar-text) + var(--rp-side));
+	}
+
+	[data-has-sidebar] .sidebar-pane {
+		width: var(--rp-frame-start) !important;
+	}
+
+	[data-has-sidebar] .sidebar-content {
+		padding-inline: calc(var(--rp-edge) - var(--rp-sidebar-text)) var(--sl-sidebar-pad-x) !important;
+	}
+
+	[data-has-sidebar] .main-frame {
+		padding-inline-start: var(--rp-frame-start) !important;
+	}
+
+	/* No "On this page" column at this width: the article ends at the bar's edge. */
+	[data-has-sidebar] .main-pane {
+		padding-inline-end: calc(var(--rp-edge) - var(--sl-content-pad-x));
+	}
+
+	/* Pages without a sidebar (the docs home): the content spans the bar. */
+	html:not([data-has-sidebar]) .content-panel {
+		padding-inline: var(--rp-edge);
+	}
+
+	html:not([data-has-sidebar]) .content-panel .sl-container {
+		max-width: none;
+	}
+}
+
+@media (min-width: 72rem) {
+	:root {
+		/* "On this page": its left padding plus its text column. */
+		--rp-toc: 13rem;
+		--rp-toc-width: calc(var(--rp-toc) + var(--rp-edge));
+	}
+
+	.right-sidebar-container {
+		width: var(--rp-toc-width) !important;
+	}
+
+	[data-has-sidebar] .main-pane {
+		padding-inline-end: 0;
+	}
+
+	[data-has-sidebar][data-has-toc] .main-pane {
+		width: calc(100% - var(--rp-toc-width)) !important;
+	}
+
+	.right-sidebar-panel .sl-container {
+		width: calc(var(--rp-toc) - var(--sl-sidebar-pad-x));
+		max-width: none;
+	}
 }

@@ -240,6 +240,12 @@
 	top: 0;
 	z-index: 50;
 	padding: 12px var(--gutter) 0;
+	/* Set here, not inherited, so the bar is identical in the docs, whose
+	   theme uses a smaller base size and taller lines. */
+	font-family: var(--font);
+	font-size: var(--step-0);
+	line-height: 1.6;
+	color: var(--ink);
 	pointer-events: none;
 }
 
@@ -306,6 +312,8 @@
 	align-items: center;
 	gap: 0.55rem;
 	min-width: 0;
+	/* Same width as the docs' search button (styles/docs.css). */
+	width: 8.5rem;
 	height: 38px;
 	padding: 0 0.6rem 0 0.8rem;
 	border: 1px solid var(--line);

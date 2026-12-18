@@ -1,0 +1,29 @@
+# RevivePress
+
+> RevivePress (WordPress.org slug: wp-auto-republish) is a WordPress plugin that republishes old posts on a schedule, refreshes them with the site owner's own AI provider, shares them to 12 social networks and reports the traffic each republish brings back. There is a free version on WordPress.org and a Premium version with a 7-day free trial.
+
+## Product
+
+- [Home](https://wprevivepress.com/): what RevivePress does, with interactive examples
+- [Features](https://wprevivepress.com/features/): every feature, screen by screen
+- [Pricing](https://wprevivepress.com/pricing/): Premium plans for 1, 5 or 100 sites, yearly or lifetime
+- [Free vs Premium](https://wprevivepress.com/free-vs-premium/): feature comparison
+- [Free plugin on WordPress.org](https://wordpress.org/plugins/wp-auto-republish/)
+
+## Documentation
+
+- [Docs home](https://wprevivepress.com/docs/)
+- [Quick start](https://wprevivepress.com/docs/getting-started/quick-start/)
+- [How scheduling works](https://wprevivepress.com/docs/getting-started/how-scheduling-works/)
+- [Republish rules](https://wprevivepress.com/docs/rules/overview/)
+- [Social sharing](https://wprevivepress.com/docs/social/overview/)
+- [AI features](https://wprevivepress.com/docs/ai/overview/)
+- [FAQ](https://wprevivepress.com/docs/help/faq/)
+- [Changelog](https://wprevivepress.com/docs/help/changelog/)
+
+## Optional
+
+- [Developer hooks](https://wprevivepress.com/docs/developers/hooks/)
+- [REST API](https://wprevivepress.com/docs/developers/rest-api/)
+- [WP-CLI](https://wprevivepress.com/docs/developers/wp-cli/)
+- [Affiliate program](https://wprevivepress.com/affiliate-program/)
