@@ -116,7 +116,7 @@ How the limit works:
 - **Every AI feature draws on it.** Build with AI, Refresh with AI in the editor, AI captions and the AI tools that AI apps call through [MCP](/docs/ai/mcp/) all use the same per-user limit.
 - **Background work shares one count.** AI refresh and evergreen scoring in rules, and AI captions for automatic shares, run as scheduled tasks. They all use one shared count, not the count of the person who made the rule.
 - **It caps the rules' daily limits too.** A rule's **Daily AI refresh limit** and **Daily AI scoring limit** only apply while requests are left this hour. When the hourly limit is reached, the post is still republished, unchanged.
-- **A generated featured image counts as 3 requests.** See [Fresh featured image](/docs/ai/ai-refresh/#fresh-featured-image).
+- **A generated featured image counts as 3 requests**, or the whole hour when the limit is lower than 3. See [Fresh featured image](/docs/ai/ai-refresh/#fresh-featured-image).
 - **When the limit is reached** you see "You have reached the hourly AI limit. Please try again later." A rule that refreshes posts with AI republishes them unchanged instead, and writes the reason to the [Event Logs](/docs/tools/event-logs/).
 
 Rules also have their own daily limits: **Daily AI refresh limit** for AI refresh and **Daily AI scoring limit** for evergreen selection. See [AI refresh on republish](/docs/ai/ai-refresh/) and [Evergreen selection](/docs/ai/evergreen-selection/).
