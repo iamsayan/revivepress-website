@@ -75,7 +75,7 @@ A post can be picked when it:
 - has not been shared within **No-repeat window (days)**,
 - is not set to **Off** in its own **Social sharing** panel,
 - can be shared to at least one queue network: the network's **Target post types** includes the post type, and the network has an active account,
-- if its **Social sharing** panel is set to **Custom**: has at least one ticked account on a queue network (the queue shares only to those accounts; with nothing ticked, the queue never shares the post),
+- if its **Social sharing** panel is set to **Custom**: has at least one ticked account on a queue network (the queue shares only to those accounts; with nothing ticked, the queue never shares the post; a post skipped for this goes to the back of the queue, so it doesn't hold up other posts),
 - passes the WooCommerce filters, if any.
 
 "Shared" means any successful share, not only queue shares. For example, a post that a republish rule shared yesterday is skipped by a 30-day no-repeat window.

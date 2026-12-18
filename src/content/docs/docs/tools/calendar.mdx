@@ -121,7 +121,8 @@ These cannot be moved: expected runs of a recurring rule, scheduled posts, past 
 
 - **A run cannot be moved into the past.**
 - For a recurring schedule, only that one run moves. Later runs keep their times. You must move it to before the following run, otherwise you see "Move this run before the following one (…), or it would replace it."
-- A one-time per-post schedule set to **On date** is updated to the new date, so saving the post later does not move it back.
+- A one-time per-post schedule set to **On date** is updated to the new date, so saving the post later does not move it back. The same goes for a one-time rule.
+- A repeating run you move earlier still counts as the run of its original slot. Saving the schedule again later doesn't run that slot a second time.
 - You need permission to edit a post to move its run.
 
 <Aside type="tip">

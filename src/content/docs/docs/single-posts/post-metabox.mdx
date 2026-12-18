@@ -47,7 +47,9 @@ The metabox is off until you enable it.
 
 See [Editor & Actions settings](/docs/settings/editor-and-actions/) for the rest of this tab.
 
-A post's own schedule only runs while per-post schedules are available for it: **Enable single post republish metabox** is on, the post's type is in **Allowed post types**, and Premium is active. If one of these is no longer true when a run is due, the run is skipped with the log line "Skipped: per-post republishing is turned off for this post." A one-time schedule ends there. A repeating schedule moves on to its next run, so it picks up again once per-post schedules are available again. For example, if you turn the setting off for a week, a daily schedule skips seven runs and then continues.
+A post's own schedule only runs while per-post schedules are available for it: **Enable single post republish metabox** is on, the post's type is in **Allowed post types**, and Premium is active. If one of these is no longer true when a run is due, the run is skipped with the log line "Skipped: per-post republishing is turned off for this post." and the schedule stops. To start it again, turn per-post schedules back on and save the post's schedule.
+
+If only the Premium licence is inactive (for example, it lapsed), due runs are skipped without a log line. A repeating schedule moves on to its next run, so it picks up again once the licence is active. For example, if the licence is inactive for a week, a daily schedule skips seven runs and then continues.
 
 <Aside type="note">
 A pending Rewrite & Republish copy never shows the metabox. The copy follows its original post. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
