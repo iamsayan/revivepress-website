@@ -24,7 +24,7 @@ The **AI refresh & selection** card lets a rule use AI in two ways:
 
 The AI work is done by your connected AI [provider](/docs/getting-started/glossary/#ai-provider): the AI company whose service you connect to WordPress, such as Anthropic, Google or OpenAI. The card description reads "Freshen each post this rule republishes, and pick only posts that are still evergreen, with your connected AI provider."
 
-Every option is off by default. On the free edition the card is locked and its options are always off.
+Every option is off by default, and **Refresh level** starts on **Custom**. On the free edition the card is locked and its options are always off.
 
 ## Requirements
 
@@ -51,6 +51,7 @@ These options change the post as it is republished. For example, with **Fresh ti
 
 | Option | What it does | Default |
 | --- | --- | --- |
+| **Refresh level** | Light: only the "Updated on" note. Standard: a fresh title, note, excerpt and meta description. Deep: all of that, plus outdated facts checked on the web. Custom: pick each part below. Deeper levels use more AI tokens per post. See [Refresh levels](/docs/ai/ai-refresh/#refresh-levels). | **Custom** |
 | **Fresh title** | "Give the post a new, accurate title that keeps its topic and keywords. A post's own alternate titles always take priority." | Off |
 | **Title tone** | "Writing style of the new title." Shown when **Fresh title** is on. Choices: **Clear and neutral**, **Professional**, **Friendly**, **Bold (never clickbait)**. | **Clear and neutral** |
 | **Test the new title** | Shows the previous title and the AI title in turns, a week each, then keeps the one that got more clicks: click-through rate from Search Console when it is connected, otherwise views counted by Insights. Without enough data the test runs once more, then the AI title stays. Shown when **Fresh title** is on and **Review before applying** is off. See [Test the new title](/docs/ai/ai-refresh/#test-the-new-title). | Off |
@@ -58,6 +59,7 @@ These options change the post as it is republished. For example, with **Fresh ti
 | **"Updated on" note** | "Add a short note at the top of the post saying it was reviewed and refreshed. An earlier note is replaced, never stacked." | Off |
 | **Fresh excerpt** | "Rewrite the excerpt (used as the description in archives and by many SEO plugins)." | Off |
 | **Outdated facts** | Finds sentences that look out of date (old years, "currently", prices, versions, statistics) and rewrites them. The AI never invents new facts: without review it only applies confident rewrites that drop the time-bound claim. | Off |
+| **Check facts on the web** | Shown when **Outdated facts** is on. The AI looks up the current value of each outdated fact and uses a new value only when a source confirms it; the source is shown with the change. Needs a model that can search the web, and may cost extra. | Off |
 | **Meta description** | Writes a new meta description (up to 155 characters) to your SEO plugin: Yoast SEO, Rank Math, SEOPress or All in One SEO. Without one, the excerpt is used. | Off |
 | **Fresh featured image** | Gives the post a new featured image. **Generate**: your AI provider draws one from the title and excerpt, without text, and adds it to the media library (it counts as one more refresh against the daily limit). **Media library**: uses a matching image you already have, no AI cost. Undo puts the previous image back; a generated image stays in the media library. **Generate** is grayed out when none of your connected providers can create images. Hidden while **Review before applying** is on: reviewed refreshes never change the image, but your choice is kept for when you turn review off. See [Fresh featured image](/docs/ai/ai-refresh/#fresh-featured-image). | **Off** |
 | **Image style** | "Look of a generated image." **Photo**, **Illustration** or **Flat graphic**. Shown when **Fresh featured image** is **Generate**. | **Photo** |

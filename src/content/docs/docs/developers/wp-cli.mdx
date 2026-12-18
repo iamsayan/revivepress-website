@@ -20,7 +20,7 @@ Run `wp help revivepress` (or `wp help revivepress rule`, and so on) for the ful
 - Commands run without a logged-in user. The plugin's role and capability settings do not apply; whoever can run WP-CLI on the server can use them.
 - Dates are printed in ISO 8601 in the site's time zone, for example `2026-12-19T05:00:00+05:30`.
 - List commands accept `--format=table|json|csv|yaml` and `--fields=…`. Most also accept `--format=ids` and `--format=count`.
-- Commands that change something ask for confirmation. Add `--yes` to skip the question in scripts.
+- `rule run`, `republish` and `undo` ask for confirmation, and `rule export` asks before it overwrites a file. Add `--yes` to skip the question in scripts. `rule enable`, `rule disable`, `rule import` and `reconcile` act at once.
 - A command that fails exits with code `1`, so scripts can check it.
 
 ## Commands
@@ -29,12 +29,12 @@ Run `wp help revivepress` (or `wp help revivepress rule`, and so on) for the ful
 | --- | --- | --- |
 | `wp revivepress rule list` | Lists rules with their schedule, next run, last run and number of runs. `--enabled` lists only enabled rules. | No |
 | `wp revivepress rule get <id>` | Shows one rule and its full settings. | No |
-| `wp revivepress rule preview <id>` | Shows the posts the rule would pick if it ran now. Works for paused rules too. `--count=<n>` sets how many posts to list. | No |
+| `wp revivepress rule preview <id>` | Shows the posts the rule would pick if it ran now. Works for paused rules too. `--count=<n>` sets how many posts to list: by default the rule's posts per run, or 500 when it picks every eligible post (500 at most). `--fields` picks the columns. | No |
 | `wp revivepress rule run <id>` | Runs an enabled rule now. `--dry-run` only lists the posts it would pick. | Yes |
 | `wp revivepress rule enable <id>...` | Enables rules and arms their schedule. | Yes |
 | `wp revivepress rule disable <id>...` | Pauses rules and cancels their next run. | Yes |
-| `wp revivepress rule export [<id>...]` | Exports rules as rule files. | No (writes files) |
-| `wp revivepress rule import <file>...` | Creates a new, paused rule from each rule file. | Yes |
+| `wp revivepress rule export [<id>...]` | Exports rules as rule files. `--yes` overwrites existing files without asking. | No (writes files) |
+| `wp revivepress rule import <file>...` | Creates a new, paused rule from each rule file. `--porcelain` prints only the new rule IDs. | Yes |
 | `wp revivepress schedule list` | Lists upcoming republishes and rule runs, soonest first. | No |
 | `wp revivepress health` | Shows Content Health counts, or the stale posts with `--list`. | No |
 | `wp revivepress republish <post-id>...` (Premium) | Republishes or clones posts now. `--dry-run` checks them without changing anything. | Yes |
@@ -51,7 +51,7 @@ wp revivepress rule list --format=json --fields=id,name,enabled,next_run
 wp revivepress rule get 3 --format=json
 ```
 
-`rule list` fields: `id`, `name`, `enabled`, `schedule`, `selection`, `next_run`, `last_run`, `runs`, `post_types`.
+`rule list` fields: `id`, `name`, `enabled`, `schedule`, `selection`, `next_run`, `last_run`, `runs`, `post_types`. All but `selection` are shown by default; ask for it with `--fields`.
 
 ### Preview and run
 

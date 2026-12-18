@@ -115,6 +115,7 @@ All three fail for password-protected posts.
 | `include_ids`, `exclude_ids` | Post IDs always eligible, or never picked. | Free |
 | `randomness` | Spread each run's posts over up to this many seconds (0 = at once; up to one day). Not for `find-stale-posts`. | Free |
 | `post_position` | `one` (the republished post becomes the newest) or `two` (placed just after the current newest post). Not for `find-stale-posts`. | Free |
+| `skip_unchanged` | Skip posts that were not edited since their last republish. Rules with AI refresh on still pick them. See [Post selection](/docs/rules/post-selection/#more-filters). | Free |
 | `post_statuses` | Statuses to pick from: `publish` (default), `private`, `future`, `draft`, `pending`. | Premium |
 | `authors`, `authors_filter` | Author IDs, with `include` or `exclude`. | Premium |
 | `exclude_before` | Skip posts published before this date (`YYYY-MM-DD`). | Premium |
@@ -126,7 +127,7 @@ All three fail for password-protected posts.
 | `silent_publish` | Republish without the usual publish hooks. | Premium |
 | `keep_guid` | Keep the post GUID unchanged. | Premium |
 | `social` | Accounts to share to, per network (account IDs from `list-social-accounts`). `{}` turns sharing off. | Premium |
-| `ai_refresh` | `title`, `note`, `excerpt`, `tone`, `daily_limit`, `facts`, `meta`, `review`, `title_test`, `test_days` (14, 21 or 28). See [AI refresh on republish](/docs/ai/ai-refresh/). | Premium |
+| `ai_refresh` | `level` (`custom`, `light`, `standard` or `deep`; a preset overrides the part switches), `title`, `note`, `excerpt`, `tone`, `daily_limit`, `facts`, `web_check` (with `facts`: check facts on the web), `meta`, `review`, `title_test`, `test_days` (14, 21 or 28), `image` (`off`, `generate` or `library`) and `image_style` (`photo`, `illustration` or `flat`). See [AI refresh on republish](/docs/ai/ai-refresh/). | Premium |
 | `ai_select` | `enabled`, `min_score`, `low_action` (`skip` or `exclude`), `daily_limit`. See [Evergreen selection](/docs/ai/evergreen-selection/). | Premium |
 | `search` | Search Console targeting: `mode` (`off`, `declining`, `striking`, `seasonal`), `drop`, `min_position`, `max_position`, `min_impressions`, `lead_days`, `fallback`, `protect_top`, `protect_position`. See [Search Console targeting](/docs/insights/search-targeting/). | Premium |
 | `woo` | `in_stock_only`, `skip_hidden`, `on_sale_only`, `min_rating`. Only when WooCommerce is active. See [WooCommerce](/docs/tools/woocommerce/). | Premium |
@@ -151,7 +152,7 @@ The `schedule` object uses site-local dates (`YYYY-MM-DD`) and times (`HH:MM`, 2
 | `after` | For `after` (Premium): `number` (1–365) and `unit` (`minutes`, `hours`, `days`, `weeks`, `months`, `years`). |
 | `on_date` | For `date` (Premium): the date. |
 | `dates` | For `custom` (Premium): up to 500 date-times (`YYYY-MM-DD HH:MM`). |
-| `end`, `end_after`, `end_on` | Premium. When a recurring schedule stops: `never`, `after` a number of runs, or `on` a date. |
+| `end`, `end_after`, `end_on` | Premium. When a recurring or custom-dates schedule stops: `never`, `after` a number of runs, or `on` a date. |
 | `last_status` | Premium. Post status to apply after a one-time or finished schedule (`default` keeps the status). |
 
 Example of a recurring schedule:

@@ -407,7 +407,7 @@ add_filter( 'revivepress/seo/indexnow_on_publish', '__return_true' );
 | `revivepress/ai/post_locale` | Filter | `string $locale`, `WP_Post $post` | `string`. Language AI writing answers in. |
 | `revivepress/ai/editor_enabled` | Filter | `bool $applies`, `WP_Post $post` | `bool`. Show the "Write with AI" helpers. |
 | `revivepress/ai/editor_post_types` | Filter | `string[] $types` | `string[]`. Post types that show the AI tools in the editor (from **Show on these post types** on RevivePress → AI Tools). |
-| `revivepress/ai/editor_box/sections` | Filter | `array $sections`, `WP_Post $post` | `array`. Tabs of the RevivePress AI box (classic editor): tab ID => `label`, `icon` (a Dashicon name), `order`, `render` (callable given the post). Built-in: `write` (20), `refresh` (30, Premium). |
+| `revivepress/ai/editor_box/sections` | Filter | `array $sections`, `WP_Post $post` | `array`. Tabs of the RevivePress AI box (classic editor): tab ID => `label`, `icon` (a Dashicon name), `render` (callable given the post). Tabs appear in the order they are added, so set the order with the hook priority. Built-in: `write` (priority 20), `refresh` (priority 30, Premium). |
 | `revivepress/ai/ability_classes` | Filter | `string[] $classes` | `string[]`. Ability classes; each must extend `RevivePress\AI\Abilities\Ability`. |
 | `revivepress/ai/page_nav` | Filter | `array $nav` (sections keyed by panel ID) | `array`. Sections of the RevivePress → AI Tools screen. |
 | `revivepress/ai/page_panels` | Action | none | Print the panels added with `revivepress/ai/page_nav`. |
@@ -441,11 +441,9 @@ These hooks connect parts of RevivePress to each other or exist for automated te
 
 | Hook | Purpose |
 | --- | --- |
-| `revivepress/run_rule` | Runs a rule tick. A filter that starts at `false`; the handler returns `true` when it handled the tick. When nothing handles it, `wp revivepress rule run` and the `run-rule-now` ability report that the rule did not run. |
-| `revivepress/rule_schedule_config`, `revivepress/rule_selection_config` | Resolve a rule's stored config for the engine. |
+| `revivepress/rule_selection_config` | Resolves a rule's stored config for post selection. |
 | `revivepress/single_post_updated` | Asks the engine to arm or re-arm a post's own schedule after the metabox is saved. |
-| `revivepress/tools/{action}` | Handlers of the database tools on the Settings screen. |
-| `revivepress/social/connect_{provider}`, `revivepress/social/accounts/{provider}` | Social account connection and the account list on the Settings screen. |
+| `revivepress/social/accounts/{provider}` | The account list of a network on the Settings screen. |
 | `revivepress/insights/redirect`, `revivepress/seo/before_exit` | Let tests intercept redirects and `exit`. |
 
 Hooks that Action Scheduler runs (such as `revivepress/run` and `revivepress/seo/sync`) are listed in the [Data reference](/docs/developers/data-reference/#action-scheduler-hooks). Do not call them yourself.

@@ -53,6 +53,7 @@ Adds Content Health, a way to undo a republish, a "From the archive" block, WP-C
 
 ### Changed
 
+- **Republish Tags** and **Event Logs** moved down the RevivePress menu, just before **Scheduled Tasks**.
 - **Declining clicks** targeting is now **Losing traffic**. It compares the last 28 days with the same weeks a year ago, falls back to impressions, and skips posts with too few clicks to judge. The first Search Console sync now fetches 16 months of history. See [Losing traffic](/docs/insights/search-targeting/#losing-traffic).
 - The **RevivePress → AI** menu is now **RevivePress → AI Tools**.
 - The AI request limit moved from the AI Provider tab to **Usage & Costs**, next to the monthly token limit.
@@ -67,6 +68,22 @@ Adds Content Health, a way to undo a republish, a "From the archive" block, WP-C
 ### Fixed
 
 - "Refresh suggestions" and its confirmation ran together in the LinkBoost panel of the Content Calendar.
+- A rule's **Force exclude posts**, **Skip sticky posts** and **Skip unchanged posts** were ignored for posts listed in **Force include posts**.
+- The Content Calendar and the monthly client report stopped with an error on WordPress 5.3 to 5.6.
+- A Pinterest account could be activated before a board was chosen, and then every share failed. Choose a board (or, for Google Business Profile, a location) first.
+- Dates in the rule list, the rule builder, the schedule preview, the post box and the posts list showed English month names on sites in other languages.
+- The "published … ago" time in the posts list was off by the site's time-zone offset.
+- The upcoming republishes AI tool could miss the soonest runs on sites with more than 1,000 scheduled posts.
+- A list of post IDs written with spaces ("12 34") was read as one ID (1234).
+- The upgrade notice also showed on new installs.
+- In the free version, updating could switch the activity log setting off again.
+- X shared no image when the original featured image was over 5 MB; it now shares a smaller size.
+- The AI caption tool could not write for all 12 networks at once.
+
+### For developers
+
+- Removed the internal hooks `revivepress/run_rule`, `revivepress/rule_schedule_config`, `revivepress/tools/{action}` and `revivepress/social/connect_{provider}`. RevivePress now calls that code directly.
+- Tabs added with `revivepress/ai/editor_box/sections` no longer take an `order` key: they appear in the order they are added, so set the order with the hook priority.
 
 ## 2.1.0
 
