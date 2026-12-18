@@ -460,3 +460,50 @@
 	}
 }
 
+
+/* ---------------------------------------------------------------------------
+   Page transitions. Moving between any two pages, website or docs, is one
+   smooth step: the header stays exactly where it is while the page under it
+   fades across. Browsers without cross-document view transitions simply load
+   the next page as before.
+   ------------------------------------------------------------------------ */
+@view-transition {
+	navigation: auto;
+}
+
+.site-head__bar {
+	view-transition-name: site-head;
+}
+
+::view-transition-group(site-head) {
+	animation-duration: 0.3s;
+}
+
+::view-transition-old(root) {
+	animation: 180ms cubic-bezier(0.4, 0, 1, 1) both vt-out;
+}
+
+::view-transition-new(root) {
+	animation: 320ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both vt-in;
+}
+
+@keyframes vt-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes vt-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}

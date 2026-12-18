@@ -1,0 +1,321 @@
+---
+/**
+ * Site-wide search, opened with ⌘K / Ctrl+K, "/" or the header's search
+ * button on every marketing page. It searches the website and the docs
+ * together through the Pagefind index Starlight builds (marketing pages
+ * opt in with data-pagefind-body in layouts/Base.astro). Before anything is
+ * typed it lists the places people look for most. The docs keep Starlight's
+ * own search modal, which reads the same index.
+ *
+ * Pagefind only exists in a production build; in `astro dev` the palette
+ * says so and still offers the quick links.
+ */
+const quick = [
+	{ group: 'Website', label: 'Features', href: '/features/' },
+	{ group: 'Website', label: 'Pricing', href: '/pricing/' },
+	{ group: 'Website', label: 'Free vs Premium', href: '/free-vs-premium/' },
+	{ group: 'Docs', label: 'Quick start', href: '/docs/getting-started/quick-start/' },
+	{ group: 'Docs', label: 'Create a rule', href: '/docs/rules/create-a-rule/' },
+	{ group: 'Docs', label: 'Connect social accounts', href: '/docs/social/connect-accounts/' },
+	{ group: 'Docs', label: 'AI refresh', href: '/docs/ai/ai-refresh/' },
+	{ group: 'Docs', label: 'Troubleshooting', href: '/docs/help/troubleshooting/' },
+	{ group: 'Docs', label: 'Changelog', href: '/docs/help/changelog/' },
+];
+---
+
+<dialog class="palette" data-palette aria-label="Search the site and docs">
+	<div class="palette__box">
+		<div class="palette__field">
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+			<input type="search" placeholder="Search features, pricing and docs" aria-label="Search" aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" data-palette-input />
+			<button type="button" class="palette__close" data-palette-close>Esc</button>
+		</div>
+
+		<p class="palette__status" aria-live="polite" data-palette-status></p>
+
+		<ul class="palette__list" id="palette-list" role="listbox" aria-label="Results" data-palette-list>
+			{quick.map((q) => (
+				<li role="option" aria-selected="false">
+					<a href={q.href}>
+						<span class="palette__title">{q.label}</span>
+						<span class="palette__where">{q.group}</span>
+					</a>
+				</li>
+			))}
+		</ul>
+
+		<p class="palette__keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> to move <kbd>Enter</kbd> to open</p>
+	</div>
+</dialog>
+
+<script>
+	type Result = { url: string; meta: { title?: string }; excerpt: string };
+	type Pagefind = { debouncedSearch: (q: string) => Promise<{ results: { data: () => Promise<Result> }[] } | null> };
+
+	const dialog = document.querySelector<HTMLDialogElement>('[data-palette]');
+	if (dialog) {
+		const input = dialog.querySelector<HTMLInputElement>('[data-palette-input]')!;
+		const list = dialog.querySelector<HTMLUListElement>('[data-palette-list]')!;
+		const status = dialog.querySelector<HTMLElement>('[data-palette-status]')!;
+		const quickHTML = list.innerHTML;
+		let pagefind: Pagefind | null | undefined;
+		let active = -1;
+
+		const load = async () => {
+			if (pagefind !== undefined) return pagefind;
+			try {
+				const url = '/pagefind/pagefind.js';
+				pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
+			} catch {
+				pagefind = null;
+			}
+			return pagefind;
+		};
+
+		const items = () => [...list.querySelectorAll<HTMLLIElement>('li')];
+		const setActive = (i: number) => {
+			const all = items();
+			if (!all.length) return;
+			active = (i + all.length) % all.length;
+			all.forEach((li, n) => li.setAttribute('aria-selected', String(n === active)));
+			all[active].scrollIntoView({ block: 'nearest' });
+		};
+
+		const where = (url: string) => (url.startsWith('/docs/') ? 'Docs' : 'Website');
+		const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+		// Pagefind excerpts are its own HTML with <mark>; keep only those tags.
+		const cleanExcerpt = (html: string) => escape(html.replace(/<(?!\/?mark>)[^>]*>/g, '')).replace(/&lt;(\/?)mark&gt;/g, '<$1mark>');
+
+		let seq = 0;
+		const search = async () => {
+			const q = input.value.trim();
+			const mine = ++seq;
+			if (!q) {
+				list.innerHTML = quickHTML;
+				status.textContent = '';
+				active = -1;
+				return;
+			}
+			const pf = await load();
+			if (mine !== seq) return;
+			if (!pf) {
+				status.textContent = 'Search works on the live site (it needs a production build). Quick links below.';
+				return;
+			}
+			const found = await pf.debouncedSearch(q);
+			if (!found || mine !== seq) return;
+			const data = await Promise.all(found.results.slice(0, 8).map((r) => r.data()));
+			if (mine !== seq) return;
+			status.textContent = data.length ? `${data.length} result${data.length === 1 ? '' : 's'}` : `Nothing found for “${q}”. Try another word, or browse the docs.`;
+			list.innerHTML = data
+				.map(
+					(d) => `<li role="option" aria-selected="false"><a href="${escape(d.url)}"><span class="palette__title">${escape(d.meta.title ?? d.url)}</span><span class="palette__where">${where(d.url)}</span><span class="palette__excerpt">${cleanExcerpt(d.excerpt)}</span></a></li>`,
+				)
+				.join('');
+			active = -1;
+			if (data.length) setActive(0);
+		};
+
+		const open = () => {
+			if (dialog.open) return;
+			dialog.showModal();
+			input.select();
+			load();
+		};
+
+		input.addEventListener('input', search);
+		input.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowDown') setActive(active + 1);
+			else if (e.key === 'ArrowUp') setActive(active - 1);
+			else if (e.key === 'Enter') {
+				const link = items()[active < 0 ? 0 : active]?.querySelector('a');
+				if (link) location.href = link.href;
+			} else return;
+			e.preventDefault();
+		});
+		dialog.querySelector('[data-palette-close]')!.addEventListener('click', () => dialog.close());
+		// A click on the dimmed backdrop closes it.
+		dialog.addEventListener('click', (e) => {
+			if (e.target === dialog) dialog.close();
+		});
+
+		document.addEventListener('keydown', (e) => {
+			const typing = e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]');
+			if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+				e.preventDefault();
+				open();
+			}
+		});
+		document.querySelectorAll<HTMLAnchorElement>('.head-search').forEach((a) =>
+			a.addEventListener('click', (e) => {
+				e.preventDefault();
+				open();
+			}),
+		);
+	}
+</script>
+
+<style>
+	.palette {
+		width: min(40rem, calc(100vw - 2rem));
+		max-height: min(34rem, calc(100dvh - 6rem));
+		margin: 12vh auto auto;
+		padding: 0;
+		border: 1px solid var(--line-2);
+		border-radius: 20px;
+		background: rgba(10, 13, 40, 0.92);
+		color: var(--ink);
+		box-shadow:
+			0 40px 120px -30px rgba(47, 109, 255, 0.55),
+			0 20px 60px -20px rgba(0, 0, 0, 0.9);
+		backdrop-filter: blur(24px);
+		-webkit-backdrop-filter: blur(24px);
+	}
+
+	.palette[open] {
+		animation: palette-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.palette::backdrop {
+		background: rgba(3, 4, 18, 0.6);
+		backdrop-filter: blur(4px);
+	}
+
+	@keyframes palette-in {
+		from {
+			opacity: 0;
+			transform: translateY(-8px) scale(0.98);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.palette[open] {
+			animation: none;
+		}
+	}
+
+	.palette__box {
+		display: grid;
+		grid-template-rows: auto auto 1fr auto;
+		max-height: inherit;
+	}
+
+	.palette__field {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.9rem 1.1rem;
+		border-bottom: 1px solid var(--line);
+		color: var(--ink-3);
+	}
+
+	.palette__field input {
+		flex: 1;
+		min-width: 0;
+		border: 0;
+		background: transparent;
+		color: var(--ink);
+		font: inherit;
+		font-size: 1.1rem;
+		outline: none;
+	}
+
+	.palette__field input::placeholder {
+		color: var(--ink-3);
+	}
+
+	.palette__close {
+		padding: 0.2rem 0.5rem;
+		border: 1px solid var(--line-2);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--ink-3);
+		font: inherit;
+		font-size: 0.75rem;
+		cursor: pointer;
+	}
+
+	.palette__status {
+		margin: 0;
+		padding: 0 1.1rem;
+		color: var(--ink-3);
+		font-size: 0.85rem;
+	}
+
+	.palette__status:not(:empty) {
+		padding-top: 0.75rem;
+	}
+
+	.palette__list {
+		overflow-y: auto;
+		margin: 0;
+		padding: 0.5rem;
+		list-style: none;
+	}
+
+	.palette__list :global(a) {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.2rem 1rem;
+		padding: 0.7rem 0.8rem;
+		border-radius: 12px;
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	.palette__list :global(li[aria-selected='true'] a),
+	.palette__list :global(a:hover),
+	.palette__list :global(a:focus-visible) {
+		background: rgba(47, 109, 255, 0.18);
+		outline: none;
+	}
+
+	.palette__list :global(.palette__title) {
+		font-weight: 600;
+	}
+
+	.palette__list :global(.palette__where) {
+		color: var(--ink-3);
+		font-size: 0.8rem;
+	}
+
+	.palette__list :global(.palette__excerpt) {
+		grid-column: 1 / -1;
+		color: var(--ink-2);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	.palette__list :global(mark) {
+		background: transparent;
+		color: var(--brand-text);
+		font-weight: 600;
+	}
+
+	.palette__keys {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0.7rem 1.1rem;
+		border-top: 1px solid var(--line);
+		color: var(--ink-3);
+		font-size: 0.8rem;
+	}
+
+	.palette__keys kbd {
+		padding: 0.05rem 0.35rem;
+		border: 1px solid var(--line-2);
+		border-radius: 5px;
+		font: inherit;
+		font-size: 0.75rem;
+	}
+
+	.palette__keys kbd + kbd {
+		margin-left: -0.1rem;
+	}
+
+	.palette__keys kbd:nth-of-type(3) {
+		margin-left: 0.75rem;
+	}
+</style>

@@ -1,0 +1,240 @@
+---
+/**
+ * Before and after an AI refresh, as a reader sees the post on the blog.
+ * Drag the handle (or use the arrow keys on it) to wipe between the
+ * original and the refreshed version. The post, product and dates are
+ * fictional and match the sample in AiLevels. Without JavaScript the two
+ * versions show side by side at 50%.
+ *
+ * Both versions are drawn from the same rows, and every row keeps room for
+ * the longer of its two texts, so the lines meet at the handle.
+ */
+const rows = [
+	{ cls: 'meta', before: 'Published March 4, 2024 in Gear guides', after: '<mark>Updated December 18, 2026</mark> in Gear guides' },
+	{ cls: 'note', before: '', after: '<mark>We reviewed this guide and brought it up to date.</mark>' },
+	{ cls: 'title', before: 'The best pocket cameras for travel in 2024', after: '<mark>The best pocket cameras for travel, tested again for 2026</mark>' },
+	{ cls: 'lede', before: 'Our favourite small cameras this year.', after: '<mark>Six small cameras we still carry, with what changed since our first test.</mark>' },
+	{
+		cls: 'body',
+		before: 'We carried six cameras through three trips. <span class="cp__old">The Pocket Lens 3 is the newest model</span>, and still the one we would buy first.',
+		after: 'We carried six cameras through three trips. <mark>The Pocket Lens 5 replaced the Pocket Lens 3 in March 2026</mark>, and it is now the one we would buy first.',
+	},
+];
+const layers = [
+	{ kind: 'before', label: 'Original post, March 2024' },
+	{ kind: 'after', label: 'The same post after an AI refresh' },
+] as const;
+---
+
+<figure class="compare-post" data-compare style="--pos:50%">
+	<div class="compare-post__frame theme-light">
+		{layers.map((l) => (
+			<article class={`cp cp--${l.kind}`} aria-label={l.label}>
+				<div class={`cp__art cp__art--${l.kind}`} aria-hidden="true"></div>
+				{rows.map((r) => {
+					const Tag = r.cls === 'title' ? 'h3' : 'p';
+					return (
+						<Tag class={`cp__row cp__${r.cls}`}>
+							<span class={l.kind === 'before' ? 'cp__text' : 'cp__ghost'} aria-hidden={l.kind === 'before' ? undefined : 'true'} set:html={r.before || '&nbsp;'} />
+							<span class={l.kind === 'after' ? 'cp__text' : 'cp__ghost'} aria-hidden={l.kind === 'after' ? undefined : 'true'} set:html={r.after} />
+						</Tag>
+					);
+				})}
+			</article>
+		))}
+
+		<div class="compare-post__handle" aria-hidden="true">
+			<span>
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg>
+			</span>
+		</div>
+
+		<input class="compare-post__range" type="range" min="0" max="100" value="50" step="1" aria-label="Compare the original post and the refreshed post: left shows more of the original, right more of the refreshed one" />
+	</div>
+
+	<figcaption class="compare-post__labels">
+		<span>Original, March 2024</span>
+		<span class="is-after">After an AI refresh</span>
+	</figcaption>
+</figure>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
+		const range = root.querySelector<HTMLInputElement>('.compare-post__range')!;
+		const set = () => root.style.setProperty('--pos', `${range.value}%`);
+		range.addEventListener('input', set);
+		set();
+	});
+</script>
+
+<style>
+	.compare-post {
+		margin: 0;
+	}
+
+	.compare-post__frame {
+		position: relative;
+		display: grid;
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: var(--radius-l, 24px);
+		background: #fff;
+		box-shadow:
+			0 40px 100px -40px rgba(47, 109, 255, 0.55),
+			0 30px 60px -30px rgba(0, 0, 0, 0.8);
+		user-select: none;
+	}
+
+	/* Both versions share one grid cell, so the frame is as tall as the longer one. */
+	.cp {
+		grid-area: 1 / 1;
+		padding: clamp(1.25rem, 3vw, 2.25rem);
+		color: #1d2433;
+		background: #fff;
+	}
+
+	.cp--before {
+		clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+	}
+
+	.cp--after {
+		clip-path: inset(0 0 0 var(--pos));
+	}
+
+	/* Each row holds both texts in one cell; the other version's text keeps
+	   its room but stays invisible. */
+	.cp__row {
+		display: grid;
+	}
+
+	.cp__row > span {
+		grid-area: 1 / 1;
+	}
+
+	.cp__ghost {
+		visibility: hidden;
+	}
+
+	.cp__art {
+		aspect-ratio: 16 / 4.2;
+		margin-bottom: 1.25rem;
+		border-radius: 12px;
+	}
+
+	.cp__art--before {
+		background:
+			radial-gradient(40% 70% at 30% 60%, #c9b9a3, transparent 70%),
+			linear-gradient(135deg, #9aa3ad, #6f7782);
+		filter: saturate(0.55);
+	}
+
+	.cp__art--after {
+		background:
+			radial-gradient(30% 60% at 72% 40%, rgba(255, 214, 150, 0.95), transparent 70%),
+			radial-gradient(45% 80% at 25% 70%, #78b3ff, transparent 70%),
+			linear-gradient(135deg, #2f6dff, #ff9a5c);
+	}
+
+	.cp__meta {
+		margin: 0;
+		color: #5b6475;
+		font-size: 0.85rem;
+	}
+
+	.cp__note {
+		margin: 0.5rem 0 0;
+		font-size: 0.9rem;
+		color: #3a4354;
+	}
+
+	.cp__title {
+		margin: 0.6rem 0 0;
+		color: #0d1424;
+		font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	.cp__lede {
+		margin: 0.6rem 0 0;
+		color: #3a4354;
+		font-size: 1.05rem;
+	}
+
+	.cp__body {
+		margin: 1rem 0 0;
+		color: #3a4354;
+		line-height: 1.65;
+	}
+
+	.cp :global(.cp__old) {
+		color: #8b2a1f;
+		text-decoration: underline wavy rgba(220, 80, 60, 0.55);
+		text-underline-offset: 4px;
+	}
+
+	.cp :global(mark) {
+		padding: 0.05em 0.2em;
+		border-radius: 4px;
+		background: #dfe9ff;
+		color: inherit;
+		box-decoration-break: clone;
+		-webkit-box-decoration-break: clone;
+	}
+
+	.compare-post__handle {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: var(--pos);
+		width: 2px;
+		background: #2f6dff;
+		box-shadow: 0 0 18px rgba(47, 109, 255, 0.8);
+		transform: translateX(-1px);
+		pointer-events: none;
+	}
+
+	.compare-post__handle span {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: #2f6dff;
+		color: #fff;
+		box-shadow: 0 6px 20px rgba(47, 109, 255, 0.55), 0 0 0 4px rgba(255, 255, 255, 0.9);
+		transform: translate(-50%, -50%);
+	}
+
+	/* The whole frame is the slider: invisible, but it takes drags, taps and keys. */
+	.compare-post__range {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: ew-resize;
+		touch-action: pan-y;
+	}
+
+	.compare-post__frame:has(.compare-post__range:focus-visible) .compare-post__handle span {
+		outline: 3px solid #fff;
+		outline-offset: 4px;
+	}
+
+	.compare-post__labels {
+		display: flex;
+		justify-content: space-between;
+		margin-top: 0.9rem;
+		color: var(--ink-3);
+		font-size: 0.9rem;
+	}
+
+	.compare-post__labels .is-after {
+		color: var(--brand-text);
+	}
+</style>

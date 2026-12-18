@@ -4,6 +4,10 @@ import HeroFeed from '../components/HeroFeed.astro';
 import NetIcon from '../components/NetIcon.astro';
 import RulePlayground from '../components/RulePlayground.astro';
 import AiLevels from '../components/AiLevels.astro';
+import ArchiveGrid from '../components/ArchiveGrid.astro';
+import RefreshCompare from '../components/RefreshCompare.astro';
+import SocialPreviews from '../components/SocialPreviews.astro';
+import BlogCheck from '../components/BlogCheck.astro';
 import { NETWORKS } from '../data/networks';
 import { LINKS, PROOF, PLANS, REVIEWS } from '../data/site';
 
@@ -76,8 +80,10 @@ const faq = [
 
 		<div class="wrap">
 			<div class="product rise rise--product" style="--d:380ms">
-				<!-- The dawn rises with the product, just above its top edge. -->
+				<!-- The dawn rises with the product, just above its top edge. The sun
+				     sits behind the horizon and climbs as the visitor scrolls. -->
 				<div class="horizon" aria-hidden="true"></div>
+				<div class="sunrise" aria-hidden="true"><div class="sun"></div></div>
 				<figure class="shot product__shot">
 					<div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><em>RevivePress, Content Health</em></div>
 					<img src="/screens/content-health.webp" alt="Content Health in RevivePress: tiles for Aging, Stale and Very stale posts, and the list of stale posts with Exclude and Republish links." width="1600" height="1327" fetchpriority="high" />
@@ -120,6 +126,18 @@ const faq = [
 			<ul class="marquee__track">
 				{[...works, ...works].map((w, i) => <li aria-hidden={i >= works.length ? 'true' : undefined}>{w}</li>)}
 			</ul>
+		</div>
+	</section>
+
+	<!-- The archive coming back to life -->
+	<section class="section section--tint archive-section" aria-labelledby="archive-title">
+		<div class="wrap">
+			<div class="intro intro--center">
+				<h2 id="archive-title">Years of posts, back in the light.</h2>
+				<p class="lede">Most blogs stop showing a post a few weeks after it goes out. Here is one blog's whole archive, before and after its rules start bringing the good ones back.</p>
+			</div>
+			<ArchiveGrid />
+			<BlogCheck />
 		</div>
 	</section>
 
@@ -265,10 +283,30 @@ const faq = [
 			</div>
 			<AiLevels />
 		</div>
+
+		<div class="wrap readers">
+			<div class="intro intro--center">
+				<h3 class="readers__title">What your readers see</h3>
+				<p class="lede">Drag across the post to compare it before and after a refresh.</p>
+			</div>
+			<RefreshCompare />
+		</div>
+	</section>
+
+	<!-- One post, every network -->
+	<section class="section section--tint" aria-labelledby="share-title">
+		<div class="wrap">
+			<div class="intro intro--center">
+				<span class="pill pill--premium">Premium</span>
+				<h2 id="share-title">One post, written for every network.</h2>
+				<p class="lede">When a post comes back, RevivePress can share it to 11 networks, each with a caption AI writes for that network and an image card made from the post.</p>
+			</div>
+			<SocialPreviews />
+		</div>
 	</section>
 
 	<!-- Try a schedule -->
-	<section class="section section--tint" aria-labelledby="try-title">
+	<section class="section" aria-labelledby="try-title">
 		<div class="wrap">
 			<div class="intro intro--center">
 				<span class="pill">Try it</span>
@@ -280,7 +318,7 @@ const faq = [
 	</section>
 
 	<!-- Reviews -->
-	<section class="section" aria-labelledby="reviews-title">
+	<section class="section section--tint" aria-labelledby="reviews-title">
 		<div class="wrap">
 			<div class="intro intro--center">
 				<p class="reviews__score"><span class="hero__stars" aria-hidden="true">★★★★★</span> <b class="num">{PROOF.rating}</b> out of 5</p>
@@ -298,7 +336,7 @@ const faq = [
 	</section>
 
 	<!-- Plans -->
-	<section class="section section--tint" aria-labelledby="plans-title">
+	<section class="section" aria-labelledby="plans-title">
 		<div class="wrap">
 			<div class="intro intro--center">
 				<span class="pill">Pricing</span>
@@ -335,7 +373,7 @@ const faq = [
 	</section>
 
 	<!-- FAQ -->
-	<section class="section" aria-labelledby="faq-title">
+	<section class="section section--tint" aria-labelledby="faq-title">
 		<div class="wrap faq-wrap">
 			<div class="intro intro--center">
 				<h2 id="faq-title">Questions, answered.</h2>
@@ -368,6 +406,20 @@ const faq = [
 </Base>
 
 <style>
+	/* ---------------- Archive and readers' view ---------------- */
+	.archive-section {
+		padding-top: clamp(3rem, 6vw, 5rem);
+	}
+
+	.readers {
+		max-width: 920px;
+		margin-top: clamp(4rem, 8vw, 6rem);
+	}
+
+	.readers__title {
+		font-size: var(--step-2, 1.75rem);
+	}
+
 	/* ---------------- Hero ---------------- */
 	.hero {
 		position: relative;
@@ -381,8 +433,88 @@ const faq = [
 		-webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 6rem), transparent);
 	}
 
-	.product .horizon {
+	/* Where the horizon edge sits, above the product; the sun rises from it. */
+	.product {
 		--h-top: calc(-1 * clamp(2.25rem, 4.5vw, 3.75rem));
+	}
+
+	/* The sun, behind the horizon. Without scroll-driven animation (or with
+	   reduced motion) it simply peeks over the edge. */
+	/* The sky just above the horizon edge; the sun climbs inside it, so the
+	   part still "below the horizon" is cut off at the edge. */
+	.sunrise {
+		position: absolute;
+		left: 50%;
+		top: var(--h-top);
+		z-index: -1;
+		width: min(80rem, 150vw);
+		height: 34rem;
+		overflow: hidden;
+		transform: translate(-50%, -100%);
+		mix-blend-mode: screen;
+		pointer-events: none;
+	}
+
+	.sun {
+		position: absolute;
+		left: 50%;
+		top: 100%;
+		width: min(72rem, 150vw);
+		aspect-ratio: 2.6;
+		border-radius: 50%;
+		background: radial-gradient(
+			closest-side,
+			rgba(255, 236, 210, 0.95),
+			rgba(255, 190, 122, 0.75) 22%,
+			rgba(255, 143, 90, 0.35) 48%,
+			rgba(77, 132, 255, 0.12) 72%,
+			transparent
+		);
+		filter: blur(6px);
+		transform: translate(-50%, -40%);
+		opacity: 0.6;
+	}
+
+	/* A warm wash that fills the sky as the sun comes up. */
+	.hero .sky::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(70% 45% at 50% 78%, rgba(255, 170, 110, 0.2), transparent 70%);
+		opacity: 0;
+	}
+
+	@supports (animation-timeline: scroll()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.sun {
+				animation: sunrise linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 75vh;
+			}
+
+			.hero .sky::before {
+				animation: dawn-wash linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 75vh;
+			}
+		}
+	}
+
+	@keyframes sunrise {
+		from {
+			transform: translate(-50%, -10%) scale(0.8);
+			opacity: 0.2;
+		}
+		to {
+			transform: translate(-50%, -42%) scale(1);
+			opacity: 0.8;
+		}
+	}
+
+	@keyframes dawn-wash {
+		to {
+			opacity: 1;
+		}
 	}
 
 	/* Above the product's layer, which holds the horizon. */
@@ -434,8 +566,10 @@ const faq = [
 		align-items: center;
 		gap: 0.4rem 0.75rem;
 		margin-top: 1.5rem;
-		color: var(--ink-3);
+		color: var(--ink-2);
 		font-size: 0.925rem;
+		/* Stays readable once the sun has risen behind it. */
+		text-shadow: 0 1px 12px rgba(4, 6, 26, 0.9);
 	}
 
 	.hero__stars {

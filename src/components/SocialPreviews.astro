@@ -1,0 +1,331 @@
+---
+/**
+ * One republished post, as it goes out to each of the 11 networks: a
+ * caption written for that network (AI captions), the image card made from
+ * the post, and the link. Pick a network to see its version. The blog,
+ * account and captions are fictional; the cards are simple generic layouts,
+ * not copies of each network's own design. Without JavaScript, the first
+ * network shows.
+ */
+import { NETWORKS } from '../data/networks';
+import NetIcon from './NetIcon.astro';
+
+type Shape = 'link' | 'square' | 'pin' | 'chat';
+const copy: Record<string, { shape: Shape; caption: string; tags?: string }> = {
+	facebook: {
+		shape: 'link',
+		caption: 'We tested our pocket camera picks again for 2026. Two of last year’s favourites lost their place, and one surprise made the list.',
+	},
+	twitter: { shape: 'link', caption: 'Our pocket camera guide, tested again for 2026. Two old picks are out.', tags: '#travel #photography' },
+	pinterest: { shape: 'pin', caption: 'Pocket cameras for travel, tested again for 2026: size, battery and low light compared.' },
+	tumblr: { shape: 'square', caption: 'Six small cameras we still carry, and what changed since our first test.', tags: '#cameras #travel #gear' },
+	linkedin: {
+		shape: 'link',
+		caption: 'We re-ran our pocket camera tests for 2026. What changed: battery life finally matters more than megapixels. Full results in the updated guide.',
+	},
+	threads: { shape: 'square', caption: 'Re-tested every camera in our travel guide. Honestly did not expect the Pocket Lens 5 to win.' },
+	instagram: { shape: 'square', caption: 'Our pocket camera guide is fresh for 2026. Link in bio.', tags: '#travelcamera #gear' },
+	mastodon: { shape: 'link', caption: 'Updated: the best pocket cameras for travel, tested again for 2026.', tags: '#Photography #Travel' },
+	bluesky: { shape: 'link', caption: 'Pocket cameras for travel, tested again for 2026. Two old picks out, one surprise in.' },
+	telegram: { shape: 'chat', caption: 'Fresh for 2026: our pocket camera guide, re-tested on three trips.' },
+	discord: { shape: 'chat', caption: 'The travel camera guide just got its 2026 update.' },
+};
+const nets = NETWORKS.map((n) => ({ ...n, ...copy[n.id] }));
+---
+
+<div class="sp" data-social>
+	<div class="sp__tabs" role="tablist" aria-label="Pick a network">
+		{nets.map((n, i) => (
+			<button type="button" role="tab" id={`sp-tab-${n.id}`} aria-controls={`sp-panel-${n.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} title={n.name}>
+				<NetIcon id={n.id} size={20} />
+				<span class="sr-only">{n.name}</span>
+			</button>
+		))}
+	</div>
+
+	<div class="sp__stage">
+		{nets.map((n, i) => (
+			<div class={`sp__panel sp__panel--${n.shape}`} role="tabpanel" id={`sp-panel-${n.id}`} aria-labelledby={`sp-tab-${n.id}`} hidden={i !== 0}>
+				<article class="sp__post theme-light">
+					<header class="sp__head">
+						<span class="sp__avatar" aria-hidden="true">G</span>
+						<span class="sp__who">
+							<b>Gear &amp; Go</b>
+							<small>Shared by RevivePress, just now</small>
+						</span>
+						<span class="sp__net" title={n.name}><NetIcon id={n.id} size={18} /></span>
+					</header>
+
+					<p class="sp__caption">
+						{n.caption}
+						{n.tags && <span class="sp__tags"> {n.tags}</span>}
+					</p>
+
+					<div class="sp__card">
+						<div class="sp__image" aria-hidden="true">
+							<span class="sp__image-brand">Gear &amp; Go</span>
+							<span class="sp__image-title">The best pocket cameras for travel, tested again for 2026</span>
+						</div>
+						<div class="sp__link">
+							<small>gearandgo.example</small>
+							<b>The best pocket cameras for travel, tested again for 2026</b>
+						</div>
+					</div>
+				</article>
+				<p class="sp__label">{n.name}: {n.shape === 'pin' ? 'a tall pin' : n.shape === 'square' ? 'a square image post' : n.shape === 'chat' ? 'a channel message with a link preview' : 'a link post'}, caption written for {n.name}.</p>
+			</div>
+		))}
+	</div>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-social]').forEach((root) => {
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+		const select = (tab: HTMLButtonElement, focus = false) => {
+			tabs.forEach((t) => {
+				const on = t === tab;
+				t.setAttribute('aria-selected', String(on));
+				t.tabIndex = on ? 0 : -1;
+				root.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!.hidden = !on;
+			});
+			if (focus) tab.focus();
+		};
+		tabs.forEach((t, i) => {
+			t.addEventListener('click', () => select(t));
+			t.addEventListener('keydown', (e) => {
+				const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+				if (e.key === 'Home') select(tabs[0], true);
+				else if (e.key === 'End') select(tabs[tabs.length - 1], true);
+				else if (step) select(tabs[(i + step + tabs.length) % tabs.length], true);
+				else return;
+				e.preventDefault();
+			});
+		});
+	});
+</script>
+
+<style>
+	.sp {
+		display: grid;
+		justify-items: center;
+		gap: 1.75rem;
+	}
+
+	.sp__tabs {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 6px;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.sp__tabs button {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		cursor: pointer;
+		transition: background-color 0.2s ease, transform 0.2s ease;
+	}
+
+	/* Brand marks in white on the dark site, like the rest of the page. */
+	.sp__tabs :global(svg) {
+		fill: var(--ink-2);
+	}
+
+	.sp__tabs button:hover {
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	.sp__tabs button[aria-selected='true'] {
+		background: var(--brand);
+		box-shadow: 0 6px 20px -6px rgba(47, 109, 255, 0.8);
+	}
+
+	.sp__tabs button[aria-selected='true'] :global(svg) {
+		fill: #fff;
+	}
+
+	.sp__tabs button:focus-visible {
+		outline: 2px solid var(--brand-text);
+		outline-offset: 2px;
+	}
+
+	.sp__stage {
+		display: grid;
+		width: 100%;
+		justify-items: center;
+	}
+
+	.sp__panel {
+		display: grid;
+		justify-items: center;
+		gap: 1rem;
+		width: 100%;
+		animation: sp-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.sp__panel[hidden] {
+		display: none;
+	}
+
+	@keyframes sp-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px) scale(0.985);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.sp__panel {
+			animation: none;
+		}
+	}
+
+	.sp__post {
+		width: min(100%, 34rem);
+		padding: 1.1rem;
+		border-radius: 18px;
+		background: #fff;
+		color: #1d2433;
+		box-shadow:
+			0 40px 100px -40px rgba(47, 109, 255, 0.55),
+			0 30px 60px -30px rgba(0, 0, 0, 0.8);
+	}
+
+	.sp__panel--pin .sp__post {
+		width: min(100%, 22rem);
+	}
+
+	.sp__panel--square .sp__post {
+		width: min(100%, 26rem);
+	}
+
+	.sp__head {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+	}
+
+	.sp__avatar {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		background: linear-gradient(135deg, #2f6dff, #ff9a5c);
+		color: #fff;
+		font-weight: 700;
+	}
+
+	.sp__who {
+		display: grid;
+		line-height: 1.25;
+	}
+
+	.sp__who small {
+		color: #5b6475;
+		font-size: 0.8rem;
+	}
+
+	.sp__net {
+		margin-left: auto;
+	}
+
+	.sp__caption {
+		margin: 0.9rem 0;
+		color: #1d2433;
+		line-height: 1.55;
+	}
+
+	.sp__tags {
+		color: #2f6dff;
+	}
+
+	.sp__card {
+		overflow: hidden;
+		border: 1px solid #e3e7ef;
+		border-radius: 14px;
+	}
+
+	/* The image card RevivePress makes from the post: brand and title on the post's colours. */
+	.sp__image {
+		position: relative;
+		display: grid;
+		align-content: end;
+		gap: 0.4rem;
+		aspect-ratio: 1.91;
+		padding: 1.1rem;
+		background:
+			radial-gradient(30% 60% at 78% 30%, rgba(255, 214, 150, 0.95), transparent 70%),
+			radial-gradient(45% 80% at 20% 80%, #78b3ff, transparent 70%),
+			linear-gradient(135deg, #1a3fa8, #ff9a5c);
+		color: #fff;
+	}
+
+	.sp__panel--square .sp__image {
+		aspect-ratio: 1;
+	}
+
+	.sp__panel--pin .sp__image {
+		aspect-ratio: 4 / 5;
+	}
+
+	.sp__image-brand {
+		font-size: 0.75rem;
+		font-weight: 600;
+		opacity: 0.85;
+	}
+
+	.sp__image-title {
+		max-width: 18ch;
+		font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		text-shadow: 0 2px 16px rgba(10, 20, 60, 0.45);
+	}
+
+	.sp__link {
+		display: grid;
+		gap: 0.15rem;
+		padding: 0.75rem 0.9rem;
+		background: #f6f8fb;
+	}
+
+	.sp__link small {
+		color: #5b6475;
+		font-size: 0.78rem;
+	}
+
+	.sp__link b {
+		font-size: 0.95rem;
+		line-height: 1.3;
+	}
+
+	/* Square and tall posts carry the link in the caption, not under the image. */
+	.sp__panel--square .sp__link,
+	.sp__panel--pin .sp__link {
+		display: none;
+	}
+
+	/* A chat channel: the message sits in a bubble with the preview inside. */
+	.sp__panel--chat .sp__caption {
+		padding: 0.75rem 0.9rem;
+		border-radius: 14px 14px 14px 4px;
+		background: #eef3ff;
+	}
+
+	.sp__label {
+		margin: 0;
+		color: var(--ink-3);
+		font-size: 0.9rem;
+		text-align: center;
+	}
+</style>

@@ -39,6 +39,8 @@ export default defineConfig({
 				MobileMenuFooter: './src/components/docs/MobileMenuFooter.astro',
 			},
 			head: [{ tag: 'meta', attrs: { name: 'theme-color', content: '#04061a' } }],
+			// Each docs page's share image (src/pages/og/).
+			routeMiddleware: './src/routeData.ts',
 			sidebar: [
 				group('Getting started', 'getting-started'),
 				group('Republish rules', 'rules'),

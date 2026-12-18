@@ -8,16 +8,23 @@ import '../styles/global.css';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import Checkout from '../components/Checkout.astro';
+import SearchPalette from '../components/site/SearchPalette.astro';
 
 interface Props {
 	title: string;
 	description: string;
+	/** Include the page in site search (the 404 page is left out). */
+	searchable?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, searchable = true } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
 const fullTitle = path === '/' ? title : `${title} | RevivePress`;
+// This page's share image (src/pages/og/); pages without one use the home's.
+const ogSlug = path.replace(/^\/|\/$/g, '') || 'index';
+const OG_PAGES = ['index', 'features', 'pricing', 'free-vs-premium', 'account', 'affiliate-program'];
+const ogImage = new URL(`/og/${OG_PAGES.includes(ogSlug) ? ogSlug : 'index'}.png`, Astro.site);
 ---
 
 <!doctype html>
@@ -35,16 +42,20 @@ const fullTitle = path === '/' ? title : `${title} | RevivePress`;
 		<meta property="og:title" content={fullTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
-		<meta property="og:image" content={new URL('/screens/rule-builder.png', Astro.site)} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
 		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content={ogImage} />
 	</head>
 	<body>
 		<a class="sr-only" href="#main">Skip to content</a>
 		<SiteHeader path={path} />
-		<main id="main">
+		<main id="main" data-pagefind-body={searchable ? '' : undefined}>
 			<slot />
 		</main>
 		<SiteFooter />
 		<Checkout />
+		<SearchPalette />
 	</body>
 </html>

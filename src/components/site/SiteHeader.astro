@@ -2,8 +2,8 @@
 /**
  * The one header of wprevivepress.com: the same floating glass bar on every
  * page and in the docs. Pages leave the `search` slot empty and get a search
- * button that opens the docs with search open; the docs put Starlight's own
- * search there (see components/docs/Header.astro).
+ * button that opens the site-wide palette (SearchPalette; without JavaScript
+ * it opens the docs with search open); the docs put Starlight's own search there (see components/docs/Header.astro).
  */
 import { LINKS } from '../../data/site';
 import { NAV, isCurrent } from '../../data/nav';
@@ -45,9 +45,10 @@ const hasSearch = Astro.slots.has('search');
 			{hasSearch ? (
 				<slot name="search" />
 			) : (
-				<a class="head-search" href="/docs/#search" aria-label="Search the docs">
+				<a class="head-search" href="/docs/#search" aria-label="Search the site and docs" aria-keyshortcuts="Meta+K Control+K">
 					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-					<span>Search docs</span>
+					<span>Search</span>
+					<kbd aria-hidden="true">⌘K</kbd>
 				</a>
 			)}
 		</div>
