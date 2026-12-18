@@ -7,6 +7,8 @@ import '@fontsource-variable/outfit';
 import '../styles/global.css';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
+import AnalyticsTag from '../components/analytics/Tag.astro';
+import Consent from '../components/analytics/Consent.astro';
 import Checkout from '../components/Checkout.astro';
 import SearchPalette from '../components/site/SearchPalette.astro';
 import outfitLatin from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
@@ -72,6 +74,7 @@ const jsonLd = noindex
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImage} />
 		{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+		<AnalyticsTag />
 	</head>
 	<body>
 		<a class="sr-only" href="#main">Skip to content</a>
@@ -82,5 +85,6 @@ const jsonLd = noindex
 		<SiteFooter />
 		<Checkout />
 		<SearchPalette />
+		<Consent />
 	</body>
 </html>

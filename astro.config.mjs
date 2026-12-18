@@ -48,6 +48,7 @@ export default defineConfig({
 			// The marketing site has its own 404 page.
 			disable404Route: true,
 			components: {
+				Head: './src/components/docs/Head.astro',
 				Header: './src/components/docs/Header.astro',
 				ThemeProvider: './src/components/docs/ThemeProvider.astro',
 				Footer: './src/components/docs/Footer.astro',

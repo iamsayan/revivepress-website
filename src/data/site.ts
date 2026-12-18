@@ -4,6 +4,20 @@
  * The Freemius values are public: they are the ones the checkout and the
  * customer portal already use on the current site (plugin 5789, store 523).
  */
+/**
+ * Google Analytics 4: the property's Measurement ID, "G-" and ten letters or
+ * digits (Google Analytics > Admin > Data streams > the web stream). While it
+ * is empty the site loads no analytics, no cookie banner and no "Cookie
+ * settings" link. PUBLIC_GA_ID in the build environment, if set, wins.
+ */
+const GA_MEASUREMENT_ID = 'G-6714WNB4MZ';
+
+export const ANALYTICS = {
+	measurementId: (import.meta.env.PUBLIC_GA_ID as string | undefined) || GA_MEASUREMENT_ID,
+	/** Where gtag.js is loaded from. PUBLIC_GTAG_SRC is only for local tests. */
+	src: (import.meta.env.PUBLIC_GTAG_SRC as string | undefined) || 'https://www.googletagmanager.com/gtag/js',
+};
+
 export const LINKS = {
 	free: 'https://wordpress.org/plugins/wp-auto-republish/',
 	freeReviews: 'https://wordpress.org/support/plugin/wp-auto-republish/reviews/',
@@ -25,6 +39,7 @@ export const LINKS = {
 	affiliateLogin: 'https://users.freemius.com/store/523/affiliation',
 	/** The old site's Terms of service page is gone; the docs hold the licensing terms. */
 	terms: '/docs/account/licensing-terms/',
+	privacy: '/privacy/',
 };
 
 /**

@@ -5,7 +5,7 @@
  * (data/nav.ts), then the copyright, policies and trademark notice.
  */
 import { FOOTER, FOOTER_LEGAL } from '../../data/nav';
-import { LINKS, TRADEMARKS } from '../../data/site';
+import { ANALYTICS, LINKS, TRADEMARKS } from '../../data/site';
 import { WPORG } from '../../data/wporg';
 
 const fill = `${(Number(WPORG.rating) / 5) * 100}%`;
@@ -89,6 +89,7 @@ const GH_LOGO = 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.
 				{FOOTER_LEGAL.map((link) => (
 					<li><a href={link.href}>{link.label}</a></li>
 				))}
+				{ANALYTICS.measurementId && <li><button type="button" data-cookie-settings>Cookie settings</button></li>}
 			</ul>
 		</div>
 		<p class="site-foot__legal">{TRADEMARKS}</p>

@@ -1,0 +1,292 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS } from '../data/site';
+
+/** Change this date whenever the policy changes. */
+const updated = '18 December 2026';
+const email = LINKS.supportEmail;
+
+/** The sections, for the "On this page" list. */
+const sections = [
+	{ id: 'who-we-are', title: 'Who we are' },
+	{ id: 'analytics', title: 'Analytics' },
+	{ id: 'cookies-and-storage', title: 'Cookies and storage' },
+	{ id: 'buying-revivepress', title: 'Buying RevivePress' },
+	{ id: 'support-roadmap-and-affiliates', title: 'Support, roadmap and affiliates' },
+	{ id: 'who-else-handles-your-data', title: 'Who else handles your data' },
+	{ id: 'how-long-we-keep-it', title: 'How long we keep it' },
+	{ id: 'your-rights', title: 'Your rights' },
+	{ id: 'changes', title: 'Changes' },
+];
+---
+
+<Base title="Privacy policy" description="What the RevivePress website collects, why, who else handles it, and how to see, change or delete your data or turn analytics cookies off." crumb="Privacy policy">
+	<section class="page-hero">
+		<div class="wrap">
+			<h1>Privacy policy</h1>
+			<p class="lede">What this website collects, why, and what you can do about it.</p>
+			<p class="muted">Last updated {updated}</p>
+		</div>
+	</section>
+
+	<div class="wrap policy-layout">
+		<nav class="policy-toc" aria-labelledby="policy-toc-title">
+			<h2 id="policy-toc-title">On this page</h2>
+			<ul>
+				{sections.map((x) => (
+					<li><a href={`#${x.id}`}>{x.title}</a></li>
+				))}
+			</ul>
+		</nav>
+
+	<article class="policy">
+		<h2 id="who-we-are">Who we are</h2>
+		<p>
+			RevivePress (“we”) makes the RevivePress plugin for WordPress and runs this website, wprevivepress.com, including its
+			documentation. For anything about your data, email <a href={`mailto:${email}`}>{email}</a>.
+		</p>
+		<p>
+			This policy covers the website, buying RevivePress and getting support. The plugin runs on your own site and keeps its
+			data there; the <a href="/docs/developers/data-reference/">data reference</a> lists what it stores.
+		</p>
+
+		<h2 id="analytics">Analytics</h2>
+		<p>
+			We use Google Analytics to see which pages people visit and which ones help them, so we can improve the site and the
+			docs. It records:
+		</p>
+		<ul>
+			<li>the pages you view, the page that sent you here, and how long you stay;</li>
+			<li>your approximate location (country and city), device type, browser and screen size;</li>
+			<li>what you search for on this site, and whether you start or complete a purchase.</li>
+		</ul>
+		<p>
+			Google Analytics does not log or store IP addresses, and we do not use it for advertising or to identify you. Google
+			processes this data for us under its{" "}
+			<a href="https://business.safety.google/adsprocessorterms/" rel="noopener">data processing terms</a>; see also{" "}
+			<a href="https://policies.google.com/privacy" rel="noopener">Google’s privacy policy</a>.
+		</p>
+		<p>
+			<strong>Your choice.</strong> In the EU, the EEA, the UK and Switzerland, analytics cookies are off until you accept them in
+			the cookie banner. Elsewhere they are on unless you turn them off. Either way, you can change your mind at any time with{" "}
+			<button class="policy__link" type="button" data-cookie-settings>Cookie settings</button> (also at the foot of every page).
+		</p>
+
+		<h2 id="cookies-and-storage">Cookies and storage</h2>
+		<div class="policy__table">
+			<table>
+				<thead>
+					<tr><th scope="col">Name</th><th scope="col">Set by</th><th scope="col">Purpose</th><th scope="col">Kept for</th></tr>
+				</thead>
+				<tbody>
+					<tr><td><code>_ga</code>, <code>_ga_…</code></td><td>Google Analytics</td><td>Tell visits from the same browser apart.</td><td>Up to 2 years</td></tr>
+					<tr><td><code>rp-consent</code></td><td>This site (browser storage)</td><td>Remember your cookie choice.</td><td>13 months</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p>
+			The checkout and the customer portal on <a href={LINKS.accountPage}>My account</a> are provided by Freemius and may set
+			their own cookies when you open them, to keep you signed in and to complete a payment.
+		</p>
+
+		<h2 id="buying-revivepress">Buying RevivePress</h2>
+		<p>
+			Payments, licenses and invoices are handled by <a href="https://freemius.com/" rel="noopener">Freemius</a>, which sells
+			RevivePress on our behalf. Freemius collects your name, email address and billing details. Card and PayPal details go
+			to Freemius and its payment providers; we never see them. Freemius shares your name, email address, license and
+			purchase details with us so we can support you and send license and renewal emails. See{" "}
+			<a href="https://freemius.com/privacy/" rel="noopener">Freemius’ privacy policy</a>.
+		</p>
+
+		<h2 id="support-roadmap-and-affiliates">Support, roadmap and affiliates</h2>
+		<ul>
+			<li>
+				<strong>Support.</strong> When you submit a ticket or email us, we keep what you send (your name, email address, the
+				message and any files or site details you include) to answer you and to look back at earlier tickets.
+			</li>
+			<li>
+				<strong>Roadmap.</strong> The public <a href={LINKS.ideas} rel="noopener">roadmap</a> runs on LoopedIn. If you vote or
+				comment there, LoopedIn’s own privacy policy applies.
+			</li>
+			<li>
+				<strong>Affiliates.</strong> If you apply to the <a href={LINKS.affiliate}>affiliate program</a>, we keep your
+				application, and Freemius keeps your referrals and the PayPal address for payouts.
+			</li>
+		</ul>
+
+		<h2 id="who-else-handles-your-data">Who else handles your data</h2>
+		<p>We do not sell your data or share it for advertising. These services handle it for us, for the reasons above:</p>
+		<ul>
+			<li><strong>Cloudflare</strong> hosts this website and sees your IP address to deliver pages and block attacks.</li>
+			<li><strong>Google</strong> provides Google Analytics.</li>
+			<li><strong>Freemius</strong> handles checkout, licenses, the customer portal and affiliate payouts.</li>
+			<li><strong>Our help desk and email providers</strong> store support tickets and emails.</li>
+		</ul>
+		<p>Some of these services are outside your country, including in the United States, and use safeguards such as standard contractual clauses for these transfers.</p>
+
+		<h2 id="how-long-we-keep-it">How long we keep it</h2>
+		<p>
+			Analytics data is deleted after 14 months. Support tickets and emails are kept while they help us support you. Purchase
+			records are kept as long as tax and accounting law requires.
+		</p>
+
+		<h2 id="your-rights">Your rights</h2>
+		<p>
+			You can ask us for a copy of your data, to correct or delete it, or to stop using it, and you can withdraw your consent
+			to analytics cookies at any time. Email <a href={`mailto:${email}`}>{email}</a> and we will answer within 30 days. If you
+			are in the EU, the EEA, the UK or Switzerland, you can also complain to your data protection authority.
+		</p>
+
+		<h2 id="changes">Changes</h2>
+		<p>When this policy changes, we update it here and change the date at the top.</p>
+	</article>
+	</div>
+</Base>
+
+<style>
+	/* The site's page width: the section list on the left, the policy text
+	   on the right at a comfortable reading width. */
+	.policy-layout {
+		display: grid;
+		grid-template-columns: 15rem minmax(0, 46rem);
+		justify-content: space-between;
+		gap: clamp(2.5rem, 6vw, 6rem);
+		padding-bottom: clamp(3rem, 6vw, 5rem);
+	}
+
+	.policy-toc {
+		position: sticky;
+		top: 104px;
+		align-self: start;
+	}
+
+	.policy-toc h2 {
+		margin: 0 0 0.9rem;
+		color: var(--ink);
+		font-size: 0.9375rem;
+		font-weight: 600;
+		letter-spacing: 0;
+	}
+
+	.policy-toc ul {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		border-left: 1px solid var(--line);
+		list-style: none;
+	}
+
+	.policy-toc a {
+		display: block;
+		margin-left: -1px;
+		padding: 0.35rem 0 0.35rem 1rem;
+		border-left: 1px solid transparent;
+		color: var(--ink-3);
+		font-size: 0.9rem;
+		text-decoration: none;
+		transition: color 0.15s, border-color 0.15s;
+	}
+
+	.policy-toc a:hover {
+		border-left-color: var(--brand-text);
+		color: var(--ink);
+	}
+
+	.policy h2 {
+		scroll-margin-top: 104px;
+	}
+
+	@media (max-width: 900px) {
+		.policy-layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.policy-toc {
+			display: none;
+		}
+	}
+
+	.policy {
+		color: var(--ink-2);
+		font-size: 1rem;
+		line-height: 1.7;
+	}
+
+	.policy h2 {
+		margin: 2.75rem 0 0.75rem;
+		color: var(--ink);
+		font-size: 1.35rem;
+		letter-spacing: -0.01em;
+	}
+
+	.policy h2:first-child {
+		margin-top: 0;
+	}
+
+	.policy p,
+	.policy ul {
+		margin: 0 0 1rem;
+	}
+
+	.policy ul {
+		display: grid;
+		gap: 0.5rem;
+		padding-left: 1.25rem;
+	}
+
+	.policy a,
+	.policy__link {
+		color: var(--brand-text);
+	}
+
+	.policy strong {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.policy__link {
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+		cursor: pointer;
+	}
+
+	.policy__table {
+		margin: 0 0 1rem;
+		overflow-x: auto;
+		border: 1px solid var(--line);
+		border-radius: var(--r-sm);
+	}
+
+	.policy table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+
+	.policy th,
+	.policy td {
+		padding: 0.7rem 0.9rem;
+		border-bottom: 1px solid var(--line);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.policy tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.policy th {
+		color: var(--ink);
+		font-weight: 600;
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.policy code {
+		color: var(--ink);
+		font-size: 0.85em;
+	}
+</style>

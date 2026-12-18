@@ -1,0 +1,59 @@
+---
+/**
+ * Google Analytics 4 with Google Consent Mode v2, in every page's <head>
+ * (layouts/Base.astro and, for the docs, components/docs/Head.astro).
+ *
+ * - Visitors in the EU/EEA, the UK and Switzerland start with analytics
+ *   storage denied: until they accept in the banner (analytics/Consent.astro),
+ *   Google gets only cookieless pings and no cookies are set. Google decides
+ *   the region from the visitor's IP address.
+ * - Everyone else starts with analytics allowed and can turn it off with
+ *   "Cookie settings" in the footer.
+ * - Advertising storage is always denied: the site shows no ads.
+ * - A choice is stored in localStorage (rp-consent) for 13 months and is
+ *   applied here, before gtag.js loads, so a page view never runs on the
+ *   wrong setting.
+ *
+ * Renders nothing while no Measurement ID is set (data/site.ts).
+ */
+import { ANALYTICS } from '../../data/site';
+
+const id = ANALYTICS.measurementId.trim();
+
+// EU member states, the rest of the EEA (Iceland, Liechtenstein, Norway),
+// the UK and Switzerland.
+const regions = [
+	'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
+	'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH',
+];
+const src = `${ANALYTICS.src}?id=${encodeURIComponent(id)}`;
+---
+
+{id && (
+	<>
+		<script is:inline define:vars={{ id, regions }}>
+			window.dataLayer = window.dataLayer || [];
+			function gtag() {
+				dataLayer.push(arguments);
+			}
+			window.gtag = gtag;
+
+			var ads = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+			gtag('consent', 'default', Object.assign({ analytics_storage: 'denied', region: regions, wait_for_update: 500 }, ads));
+			gtag('consent', 'default', Object.assign({ analytics_storage: 'granted' }, ads));
+
+			// A choice made earlier, if it is less than 13 months old.
+			try {
+				var saved = JSON.parse(localStorage.getItem('rp-consent') || 'null');
+				if (saved && (saved.v === 'granted' || saved.v === 'denied') && Date.now() - saved.t < 395 * 864e5) {
+					gtag('consent', 'update', { analytics_storage: saved.v });
+				}
+			} catch (e) {}
+
+			gtag('set', 'ads_data_redaction', true);
+			gtag('js', new Date());
+			gtag('config', id);
+		</script>
+		<script is:inline async src={src}></script>
+	</>
+)}

@@ -57,8 +57,25 @@ import { CHECKOUT } from '../data/site';
 		}
 	};
 
+	// The start of a checkout, from any checkout link (overlay or new page).
+	const trackStart = (link: HTMLAnchorElement) => {
+		if (typeof w.gtag !== 'function') return;
+		const url = new URL(link.href);
+		const licenses = url.pathname.match(/\/licenses\/(\d+)/)?.[1];
+		const trial = url.searchParams.get('trial');
+		w.gtag('event', trial ? 'begin_trial' : 'begin_checkout', {
+			currency: 'USD',
+			items: [{
+				item_id: url.pathname.match(/\/plan\/(\d+)/)?.[1] || cfg.plan,
+				item_name: 'RevivePress Premium',
+				item_variant: [licenses && `${licenses} ${licenses === '1' ? 'site' : 'sites'}`, url.searchParams.get('billing_cycle')].filter(Boolean).join(', ') || undefined,
+			}],
+		});
+	};
+
 	document.addEventListener('click', (event) => {
 		const link = (event.target as Element).closest<HTMLAnchorElement>(SELECTOR);
+		if (link && event.button === 0) trackStart(link);
 		if (!link || !w.FS || !w.FS.Checkout) return;
 		if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
 

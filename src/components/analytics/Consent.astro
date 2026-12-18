@@ -1,0 +1,191 @@
+---
+/**
+ * The cookie banner, the "Cookie settings" links (any element with
+ * data-cookie-settings) and search tracking, at the end of every page's
+ * <body>. Works with analytics/Tag.astro, which sets the consent defaults.
+ *
+ * The banner shows by itself only to visitors whose device clock is set to a
+ * European time zone (where the defaults deny analytics until they choose),
+ * and to anyone who opens "Cookie settings". "Accept" and "Decline" carry the
+ * same weight. Declining also deletes the Google Analytics cookies.
+ *
+ * Renders nothing while no Measurement ID is set (data/site.ts).
+ */
+import { ANALYTICS, LINKS } from '../../data/site';
+
+const id = ANALYTICS.measurementId.trim();
+---
+
+{id && (
+	<section class="cookies" aria-labelledby="cookies-title" hidden data-cookies>
+		<h2 id="cookies-title">Analytics cookies</h2>
+		<p>
+			With your OK, Google Analytics sets cookies that show us which pages help people. No ads, and nothing is sold.{' '}
+			<a href={LINKS.privacy}>Privacy policy</a>
+		</p>
+		<p class="cookies__now" data-cookies-now hidden></p>
+		<div class="cookies__actions">
+			<button class="btn btn--ghost btn--sm" type="button" data-cookies-choice="granted">Accept</button>
+			<button class="btn btn--ghost btn--sm" type="button" data-cookies-choice="denied">Decline</button>
+		</div>
+	</section>
+)}
+
+<script>
+	const KEY = 'rp-consent';
+	const MAX_AGE = 395 * 864e5; // 13 months
+	const w = window as any;
+	const banner = document.querySelector<HTMLElement>('[data-cookies]');
+
+	// In the docs the banner renders inside the content column, which is its
+	// own stacking layer under the sidebar: move it to the end of <body> so
+	// nothing can cover it.
+	if (banner && banner.parentElement !== document.body) document.body.appendChild(banner);
+
+	const saved = (): string | null => {
+		try {
+			const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+			return s && Date.now() - s.t < MAX_AGE ? s.v : null;
+		} catch {
+			return null;
+		}
+	};
+
+	// European time zones, plus the EU's islands outside "Europe/".
+	const inEurope = () => {
+		try {
+			const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+			return (
+				!tz ||
+				tz.startsWith('Europe/') ||
+				['Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Azores', 'Atlantic/Reykjavik', 'Atlantic/Faroe', 'Arctic/Longyearbyen', 'Asia/Nicosia', 'Asia/Famagusta'].includes(tz)
+			);
+		} catch {
+			return true;
+		}
+	};
+
+	// Google Analytics' cookies (_ga, _ga_<id>), on this host and its parents.
+	const clearCookies = () => {
+		const parts = location.hostname.split('.');
+		const domains = [''];
+		for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join('.')}`);
+		document.cookie.split(';').forEach((c) => {
+			const name = c.split('=')[0].trim();
+			if (!name.startsWith('_ga')) return;
+			domains.forEach((d) => (document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`));
+		});
+	};
+
+	const show = (focus: boolean) => {
+		if (!banner) return;
+		const now = banner.querySelector<HTMLElement>('[data-cookies-now]')!;
+		const v = saved();
+		now.hidden = !v;
+		now.textContent = v === 'granted' ? 'You allowed analytics cookies.' : 'You declined analytics cookies.';
+		banner.hidden = false;
+		if (focus) banner.querySelector<HTMLButtonElement>('[data-cookies-choice]')?.focus();
+	};
+
+	banner?.addEventListener('click', (event) => {
+		const button = (event.target as Element).closest<HTMLButtonElement>('[data-cookies-choice]');
+		if (!button) return;
+		const v = button.dataset.cookiesChoice!;
+		try {
+			localStorage.setItem(KEY, JSON.stringify({ v, t: Date.now() }));
+		} catch {}
+		w.gtag?.('consent', 'update', { analytics_storage: v });
+		if (v === 'denied') clearCookies();
+		banner.hidden = true;
+	});
+
+	document.addEventListener('click', (event) => {
+		if (!(event.target as Element).closest('[data-cookie-settings]')) return;
+		event.preventDefault();
+		show(true);
+	});
+
+	if (banner && !saved() && inEurope()) show(false);
+
+	// Searches in the site's search palette and the docs search, once the
+	// visitor pauses typing. GA4 reports them under "search_term".
+	let timer = 0;
+	let last = '';
+	document.addEventListener('input', (event) => {
+		const input = event.target as HTMLInputElement;
+		if (!input.matches?.('input[type="search"], .pagefind-ui__search-input') || typeof w.gtag !== 'function') return;
+		clearTimeout(timer);
+		timer = window.setTimeout(() => {
+			const term = input.value.trim().toLowerCase();
+			if (term.length < 3 || term === last) return;
+			last = term;
+			w.gtag('event', 'search', { search_term: term });
+		}, 1500);
+	});
+</script>
+
+<style>
+	.cookies {
+		position: fixed;
+		inset: auto auto 1rem 1rem;
+		z-index: 1000;
+		display: grid;
+		gap: 0.75rem;
+		width: min(24rem, calc(100vw - 2rem));
+		padding: 1.1rem 1.15rem 1.15rem;
+		border: 1px solid var(--line-2);
+		border-radius: calc(var(--r) + 2px);
+		background: rgba(8, 11, 36, 0.97);
+		box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
+		color: var(--ink-2);
+		font-family: var(--font);
+		font-size: 0.9rem;
+		line-height: 1.5;
+		backdrop-filter: blur(18px);
+		-webkit-backdrop-filter: blur(18px);
+	}
+
+	.cookies[hidden] {
+		display: none;
+	}
+
+	.cookies h2 {
+		margin: 0;
+		color: var(--ink);
+		font-size: 1rem;
+		font-weight: 600;
+		letter-spacing: 0;
+	}
+
+	.cookies p {
+		margin: 0;
+	}
+
+	.cookies a {
+		color: var(--brand-text);
+	}
+
+	.cookies__now {
+		color: var(--ink-3);
+		font-size: 0.85rem;
+	}
+
+	.cookies__actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.6rem;
+		margin-top: 0.15rem;
+	}
+
+	.cookies__actions .btn {
+		justify-content: center;
+		width: 100%;
+	}
+
+	@media (max-width: 480px) {
+		.cookies {
+			inset: auto 0.75rem 0.75rem;
+			width: auto;
+		}
+	}
+</style>

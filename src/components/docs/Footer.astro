@@ -3,7 +3,8 @@
  * Docs footer: Starlight's own (pagination), then a short line of site links.
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
-import { LINKS, TRADEMARKS } from '../../data/site';
+import { ANALYTICS, LINKS, TRADEMARKS } from '../../data/site';
+import Consent from '../analytics/Consent.astro';
 ---
 
 <Default />
@@ -13,8 +14,11 @@ import { LINKS, TRADEMARKS } from '../../data/site';
 	<a href={LINKS.support}>Submit a ticket</a>
 	<a href={LINKS.ideas}>Roadmap</a>
 	<a href={LINKS.changelog}>Changelog</a>
+	<a href={LINKS.privacy}>Privacy policy</a>
+	{ANALYTICS.measurementId && <button class="rp-foot__button" type="button" data-cookie-settings>Cookie settings</button>}
 </p>
 <p class="rp-legal">{TRADEMARKS}</p>
+<Consent />
 
 <style>
 	.rp-legal {
@@ -39,6 +43,16 @@ import { LINKS, TRADEMARKS } from '../../data/site';
 		text-decoration: none;
 	}
 
+	.rp-foot__button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--sl-color-gray-3);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.rp-foot__button:hover,
 	.rp-foot a:hover {
 		color: var(--sl-color-white);
 	}
