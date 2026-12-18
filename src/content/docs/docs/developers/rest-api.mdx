@@ -120,11 +120,13 @@ See [Social sharing](/docs/social/overview/).
 | `/ai/assistant/chat` (Premium) | `POST` | Manage capability | Send a message. Parameter: `message`. |
 | `/ai/assistant/approve`, `/ai/assistant/reject` (Premium) | `POST` | Manage capability | Approve or reject a pending action. Parameter: `token`. |
 | `/ai/assistant/reset`, `/ai/assistant/open`, `/ai/assistant/delete` (Premium) | `POST` | Manage capability | Start a new chat, reopen a past chat, delete a past chat. Parameter for open and delete: `id`. |
-| `/ai/review/analyze` (Premium) | `POST` | `edit_post` on the post | Analyze a post for AI Content Refresh Pro. |
-| `/ai/review/{post_id}` (Premium) | `GET` | `edit_post` on the post | Read the stored proposals. |
-| `/ai/review/{post_id}/decide` (Premium) | `POST` | `edit_post` on the post | Approve or reject proposals. |
-| `/ai/review/{post_id}/undo` (Premium) | `POST` | `edit_post` on the post | Undo applied proposals. |
+| `/ai/review/analyze` (Premium) | `POST` | `edit_post` on the post, and Refresh with AI enabled for the post type and the user's role | Analyze a post for AI Content Refresh Pro. |
+| `/ai/review/{post_id}` (Premium) | `GET` | `edit_post` on the post; unless `source=queue` (rule review queue), also Refresh with AI enabled | Read the stored proposals. |
+| `/ai/review/{post_id}/decide` (Premium) | `POST` | `edit_post` on the post; unless `source=queue` (rule review queue), also Refresh with AI enabled | Approve or reject proposals. |
+| `/ai/review/{post_id}/undo` (Premium) | `POST` | `edit_post` on the post, and Refresh with AI enabled | Undo applied proposals. |
 | `/title-test/{post_id}/end` (Premium) | `POST` | `edit_post` on the post | End a running title test and keep one title. Body: `variant` (`a` = previous title, `b` = AI title). Returns the test and the saved title, excerpt and content. `404` when no test runs. |
+
+"Refresh with AI enabled" means the post type and the user's role are allowed under **RevivePress → AI Tools → In the Editor** (and the `revivepress/ai_review/editor_enabled` filter returns `true`). Otherwise these routes answer `403` (`revivepress_review_editor_disabled`).
 
 The Assistant is a Premium feature; see [AI Assistant](/docs/ai/assistant/). Its routes are only registered by the Premium edition; in the free edition they answer `404` (`rest_no_route`). AI routes need a connected AI provider to do any work; see [AI overview](/docs/ai/overview/).
 

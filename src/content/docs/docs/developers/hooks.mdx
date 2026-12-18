@@ -36,7 +36,7 @@ Action. Fires after a post was successfully republished or duplicated, as the la
 | --- | --- | --- |
 | `$payload['post_id']` | int | The source post ID. |
 | `$payload['new_post_id']` | int | The affected post: the same ID for a republish, the new post for a duplicate. |
-| `$payload['mode']` | string | `republish` or `clone`. `scheduled` when a Rewrite & Republish copy went live; `post_id` and `new_post_id` are then both the original post, which took over the copy's changes (the copy is deleted). |
+| `$payload['mode']` | string | `republish` or `clone`. `scheduled` when a Rewrite & Republish copy was merged into its original; `post_id` and `new_post_id` are then both the original post, which took over the copy's changes (the copy is deleted). |
 | `$payload['source']` | string | What scheduled the run: `rule:N`, `single`, `manual`, and so on. `scheduled` for a Rewrite & Republish copy. |
 | `$payload['run_at_utc']` | int | The scheduled UTC timestamp, or `0`. |
 | `$payload['republished_at_local']` | string | The new local post date (`Y-m-d H:i:s`). |
@@ -165,6 +165,7 @@ add_filter( 'revivepress/rule_selected_posts', function ( $ids, $rule_id, $confi
 | `revivepress/clone_process_args` | Filter (Premium) | `array $args` (for `wp_insert_post()`), `int $post_id`, `WP_Post $post`, `array $ctx` | `array`. Duplicate. |
 | `revivepress/clone_post_link` | Filter (Premium) | `string $post_name`, `int $post_id` | `string`. Slug of an immediate duplicate. |
 | `revivepress/clone_meta_denylist` | Filter (Premium) | `string[] $keys` | `string[]`. Meta keys not copied to a duplicate. |
+| `revivepress/rewrite_meta_keep` | Filter (Premium) | `string[] $keep`, `int $original_id`, `int $copy_id` | `string[]`. Meta keys that Rewrite & Republish leaves as they are on the original when it merges the copy. By default: core edit and trash state, and WooCommerce stock, stock status, total sales, rating and review counts. |
 | `revivepress/republished_post_title` | Filter (Premium) | `string $title`, `int $post_id` | `string`. Title picked from the post's alternative titles. |
 | `revivepress/republished_post_link` | Filter (Premium) | `string $post_name`, `int $post_id` | `string`. New slug when the post is set to update its URL with the new title. |
 | `revivepress/second_position_interval` | Filter | `int $minutes` (default: random 1–15) | `int`. Gap after the second-newest post when the position is "Below the newest post". |

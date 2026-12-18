@@ -68,10 +68,10 @@ RevivePress adds its own date tags that always use the **original** publish date
 
 When your structure contains the WordPress date tags, administrators see a notice with a **Fix Permalink Structure** button. It replaces the tags for you and opens **Settings → Permalinks**. You can also type the tags into a custom structure yourself; they are listed with the other available tags on that screen. **Dismiss Notice** hides the notice if you want URLs to change on every republish.
 
-With the RevivePress tags, a URL whose date does not match the post's original date returns a 404 page, so each post has one valid URL. When you deactivate RevivePress, it switches its tags back to the WordPress date tags.
+With the RevivePress tags, each post has one valid URL. A URL whose date does not match the post's original date sends visitors to the post's current URL with a permanent (301) redirect. For example, an old link from before you fixed the permalink structure still works. If the post is not public, for example a draft or a private post, that URL returns a 404 page instead. When you deactivate RevivePress, it switches its tags back to the WordPress date tags.
 
 <Aside type="caution" title="Changing permalinks on a live site">
-If some posts were already republished with the WordPress date tags, their URLs change back to the original date when you switch. Add redirects for any links you need to keep.
+If some posts were already republished with the WordPress date tags, their URLs change back to the original date when you switch. Links with the old date are redirected to the new URL, as long as the post's slug stays the same. Add your own redirects for any other links you need to keep.
 </Aside>
 
 ### Is republishing bad for SEO?
@@ -125,12 +125,12 @@ Yes. After a republish, the free edition flushes the object cache and the full p
 
 Yes. Turn on **Republish translations together (WPML / Polylang)** in **Settings → System & Diagnostics** (the option appears when WPML or Polylang is active). Then:
 
-- when RevivePress republishes a post, its published translations get the same new date in the same run;
+- when RevivePress republishes a post, its published translations get exactly the same new date in the same run;
 - rules pick only one post of each translation group, so no language is republished twice;
 - undoing the republish puts the translations back too;
 - with Premium, the rule's AI refresh updates each translation in its own language;
-- with Premium, per-post schedule settings saved in the editor are written to every translation;
-- with Premium and Polylang, the RevivePress settings of a post are copied to new translations (except the original publish date and the Rewrite & Republish links).
+- with Premium, per-post schedule settings saved in the editor are written to every translation (alternate titles excepted: each translation keeps its own);
+- with Premium and Polylang, the RevivePress settings of a post are copied to new translations (except the original publish date, the Rewrite & Republish links and the alternate titles).
 
 See [System and diagnostics](/docs/settings/system-and-diagnostics/).
 

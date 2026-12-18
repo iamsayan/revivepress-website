@@ -261,6 +261,7 @@ The **Connection health** card checks that AI apps can reach and sign in to your
 | The app only sees read tools. | Turn on **Allow AI apps to make changes**. For OAuth apps, revoke the app under **Connected AI apps**, reconnect, and tick **Also allow changes**. |
 | "This account cannot manage RevivePress." | Connect as a user who can manage RevivePress. |
 | "Rate limit reached for RevivePress tool calls." | Wait the number of seconds given, then try again. |
+| An **Invalid connection request** page with a **Return to the app** button. | The app sent a connection request the site cannot accept. The page names the reason. Start the connection again from the app, or contact the app's developer if it keeps happening. |
 
 ## Security and limits
 
@@ -268,7 +269,7 @@ The **Connection health** card checks that AI apps can reach and sign in to your
 - **Requests from web pages on other sites are refused.** A request that carries a browser `Origin` header from another site is rejected.
 - **The user must still be allowed.** If the user behind a connection can no longer manage RevivePress (by default, `manage_options`), the connection stops working.
 - **Every call is checked.** Each tool runs through the ability's own permission check and input validation. Tools that touch one post also check that the user can edit that post.
-- **Failed sign-ins are rate limited.** After 10 failed sign-in attempts from one IP address within 15 minutes, that address is blocked until the 15 minutes are over.
+- **Failed sign-ins are rate limited.** After 10 failed sign-in attempts from one IP address within 15 minutes, further failed attempts from that address are refused until the 15 minutes are over. Apps with a valid sign-in or application password keep working, even from the same address. For example, colleagues in one office are not locked out by one misconfigured app.
 - **Tool calls are rate limited.** Each user can make 120 tool calls per 10 minutes. Past that, the app is told how many seconds to wait.
 - **App registrations are rate limited.** 20 OAuth app registrations per IP address per hour.
 - **AI writing tools use your hourly limit.** `suggest-titles` and the other writing tools count against the user's **AI requests per hour**.
@@ -279,6 +280,6 @@ IP addresses are not stored; the counters use a hash of the address.
 
 - **One endpoint.** All AI apps talk to `/wp-json/revivepress/v1/mcp` on your site. The **Server URL** on the screen follows your site's permalink and REST settings, so use that one.
 - **Tools are abilities.** Every RevivePress [ability](/docs/ai/abilities/) is offered to the app as a tool with the same name, such as `site-overview` or `list-rules`. The four Premium abilities are only offered in Premium.
-- **OAuth 2.1.** Apps register themselves (dynamic client registration), PKCE with `S256` is required, and the approval page expires if left too long. Access tokens last one hour and are renewed automatically with a refresh token that lasts 30 days. An app that registered but never finished connecting is removed after a day.
+- **OAuth 2.1.** Apps register themselves (dynamic client registration), PKCE with `S256` is required, and the approval page expires if left too long. Access tokens last one hour and are renewed automatically with a refresh token that lasts 30 days. An app that registered but never finished connecting is removed after a day. When 100 apps are registered, the oldest app that never finished connecting is removed to make room for a new one.
 - **Protocol.** The endpoint speaks JSON-RPC 2.0 over Streamable HTTP with plain JSON responses, and supports MCP protocol versions 2025-11-25, 2025-06-18 and 2025-03-26.
 - **Filters.** `revivepress/mcp/rate_limit` changes a limit, `revivepress/mcp/client_ip` maps the client IP behind a trusted proxy, and `revivepress/mcp/allowed_origins` allows more browser origins. See [Hooks](/docs/developers/hooks/) and [REST API](/docs/developers/rest-api/).

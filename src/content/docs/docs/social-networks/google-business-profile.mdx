@@ -172,7 +172,7 @@ To pick up a location you added on Google after connecting, connect the account 
 | `redirect_uri_mismatch` | The redirect URI in Google Cloud differs from the one in the guide. Copy it again exactly. |
 | "Google returned no refresh token" | Remove the app from your Google account's third-party access and connect again. |
 | "This Google account manages no Business Profile" | Sign in with an owner or manager of the profile. |
-| "rate limit reached" (HTTP 429) | Google has not approved your project's API access yet (its quota is 0), or you posted a lot in a short time. RevivePress retries once after a minute. |
+| "rate limit reached" (HTTP 429) | Google has not approved your project's API access yet (its quota is 0), or you posted a lot in a short time. RevivePress retries once after a minute. The retry is dropped if you turned social sharing **Off** for the post in the meantime. |
 | "HTTP 403, API not enabled" | Enable the three APIs in Step 3. |
 | "HTTP 403, PERMISSION_DENIED" | The Google account cannot post for this location, or the project has no API access. Check that the account is an owner or manager of the profile. |
 | "No Business Profile location selected" | Pick a location on the account card. |

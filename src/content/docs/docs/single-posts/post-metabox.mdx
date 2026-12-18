@@ -47,7 +47,7 @@ The metabox is off until you enable it.
 
 See [Editor & Actions settings](/docs/settings/editor-and-actions/) for the rest of this tab.
 
-A post's own schedule only runs while per-post schedules are available for it: **Enable single post republish metabox** is on, the post's type is in **Allowed post types**, and Premium is active. If one of these is no longer true when a run is due, the run is skipped with the log line "Skipped: per-post republishing is turned off for this post." and the schedule stops. To start it again, make the schedule available again, then open the post, change its schedule or publish it, and save.
+A post's own schedule only runs while per-post schedules are available for it: **Enable single post republish metabox** is on, the post's type is in **Allowed post types**, and Premium is active. If one of these is no longer true when a run is due, the run is skipped with the log line "Skipped: per-post republishing is turned off for this post." A one-time schedule ends there. A repeating schedule moves on to its next run, so it picks up again once per-post schedules are available again. For example, if you turn the setting off for a week, a daily schedule skips seven runs and then continues.
 
 <Aside type="note">
 A pending Rewrite & Republish copy never shows the metabox. The copy follows its original post. See [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/).
@@ -60,7 +60,7 @@ The metabox works the same way in both editors:
 - In the **classic editor**, it appears below the content area.
 - In the **block editor**, it appears in the meta box area below the content.
 
-Your choices are saved when you save or update the post. The schedule is only worked out again when you change one of its fields. Publishing or scheduling the post also works it out again, in both editors.
+Your choices are saved when you save or update the post. The schedule is only worked out again when you change one of its fields. Publishing the post, scheduling it or publishing it as private also works it out again, in both editors.
 
 <Screenshot src="/screenshots/post-metabox.png" caption="The RevivePress metabox below the post content in the classic editor: When to republish set to Disable with Rules active and the last run, and Republish behavior with Republish action and Alternate titles" />
 
@@ -181,7 +181,7 @@ This section (click its title to open it) sets how this post is shared when it r
 | Choice | What it does |
 | --- | --- |
 | **Default** | Shares to the accounts the applicable rule selected. Nothing else to set. |
-| **Custom** | Shares only to the accounts you tick here. Leave all unticked to skip sharing for this post. |
+| **Custom** | Shares only to the accounts you tick here. Leave all unticked to skip sharing for this post. The [evergreen re-share queue](/docs/social/evergreen-queue/) follows this choice too. |
 | **Off** | Never shares this post, whatever the rules select. |
 
 If no account is connected yet, the section says so and points you to **Settings → Social**. Accounts that are expired keep their place in a custom selection and are used again once you reconnect them. With [Write with AI](/docs/ai/write-with-ai/), this section also offers AI captions.
@@ -191,6 +191,8 @@ See [Social sharing overview](/docs/social/overview/) and [Connect accounts](/do
 ## Multilingual sites
 
 If **Republish translations together (WPML / Polylang)** is on in [System & Diagnostics](/docs/settings/system-and-diagnostics/), saving the metabox writes the same settings to every translation of the post that you are allowed to edit.
+
+**Alternate titles** are the exception, because they are written in one language. The candidate titles, **Use each title once** and **Update URL slug** are saved only to the post you edit. Each translation keeps its own.
 
 ## Related pages
 

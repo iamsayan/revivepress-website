@@ -20,6 +20,8 @@ Released December 18, 2026.
 ### Security
 
 - Contributors could set per-post schedules through the REST API.
+- Refresh with AI requests ignored the roles and post types set under In the Editor.
+- AI apps could reach write actions through the WordPress MCP adapter with changes turned off.
 
 ### Fixed
 
@@ -45,10 +47,25 @@ Released December 18, 2026.
 - The Calendar kept showing runs after a rule's "End after N runs" limit.
 - Dialogs ran off phone screens, and the posts list title column had no room on smaller screens.
 - Accessibility, contrast and right-to-left layout issues.
+- Rewrite & Republish could reset WooCommerce stock and review counts, briefly publish the copy, or restore a trashed original.
+- Undo left the alternate title, URL slug and history entry of the run.
+- Translations were republished with the source post's alternate titles, or dated now instead of with the source post.
+- Old post URLs returned 404 with RevivePress date permalinks instead of redirecting.
+- Per-post schedules stopped for good while the per-post feature was briefly off.
+- Free rules could target custom post types and taxonomies, which are Premium features.
+- Insights counted views without a baseline, measured duplicates on the original and missed Rewrite & Republish.
+- Client reports showed a drop in Search Console numbers from Google's 2–3 day data delay.
+- Switching the Search Console property during a sync skipped its history.
+- The re-share queue ignored a post's Custom social accounts, and X and Tumblr connect errors hid the reason.
+- MCP sign-in lockouts also blocked valid apps, and junk registrations could block new connections.
+- The post editor or rule builder could silently refuse to save because of a hidden field.
+- Other users' private posts showed in the dashboard widget, and the Republish Info column missed rule post types.
 
 ### Improved
 
 - The schedule engine recovers better from crashed runs and lost background tasks.
+- The original-date sort no longer overrides other sort orders or WooCommerce shop pages.
+- LiteSpeed Cache 3+ purge, Escape closes dialogs, translated weekday names.
 
 ## 2.1.1
 

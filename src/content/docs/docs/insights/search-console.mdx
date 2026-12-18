@@ -98,7 +98,7 @@ Choosing **— Choose a property —** only pauses syncing and keeps the data. P
 | Behavior | Details |
 | --- | --- |
 | First sync | Loads up to 16 months of history (480 days, about all that Search Console keeps), once per property. Sites connected before RevivePress 2.1.1 load it once with their next daily sync. A large site can take a few runs a minute apart. |
-| Daily sync | Runs once a day and fetches the days since the last sync, re-reading the last 3 days. |
+| Daily sync | Runs once a day and fetches the days since the last sync, re-reading the last 3 days. If syncing stopped for a while, for example for more than 90 days, it fetches every missing day, up to 16 months back. |
 | Data used | Google's **final** data per page and day. Google publishes it 2–3 days late, so the newest days are always a few days behind. |
 | Dates | Search Console dates are in Pacific Time, as Google reports them. |
 | Matching | Each page URL is matched to a post. AMP and paged variants (`/amp/`, `/page/2/`) are matched to the main post. URLs that do not belong to a post are skipped. |

@@ -18,7 +18,7 @@ import { Aside, Badge, Steps } from '@astrojs/starlight/components';
 
 RevivePress has two ways to republish a post that do more than change its date:
 
-- **Rewrite & Republish** makes a copy you can edit in private. When the copy publishes, its changes are written into the original post, which keeps its web address (URL) and comments. The copy is then deleted. Use it to rework a live article without showing half-finished changes.
+- **Rewrite & Republish** makes a copy you can edit in private. When the copy's publish date comes, its changes are written into the original post, which keeps its web address (URL) and comments. The copy is then deleted. Use it to rework a live article without showing half-finished changes.
 - **Duplicate** publishes a copy right away and leaves the original as it is. Use it when you want both versions online.
 
 ## Rewrite & Republish
@@ -49,9 +49,9 @@ The copy always stays scheduled (waiting to publish). If you save it with a date
 The copy also appears on the [Content Calendar](/docs/tools/calendar/) as a **Rewrite & Republish copy**, with a link to the original post.
 </Aside>
 
-### What happens when the copy publishes
+### What happens when the copy's date comes
 
-When WordPress publishes the scheduled copy, RevivePress writes the copy's changes into the original post. Readers see the new text at the old address, with the old comments. In detail, RevivePress:
+When the copy's publish date comes, RevivePress writes the copy's changes into the original post. This happens just before WordPress would publish the copy, so the copy is never published at its own web address. Readers see the new text at the old address, with the old comments. In detail, RevivePress:
 
 1. Copies these from the copy to the original: title, content, excerpt, password, comment and ping settings, categories, tags and other terms, and custom fields (including the featured image and the page template).
 2. Sets the original's publish date to now. A private original stays private; any other original is published.
@@ -65,15 +65,18 @@ The original keeps everything that belongs to it:
 - its place in menus, and its role as **Homepage** or **Posts page** (set in **Settings → Reading**),
 - its child pages,
 - its own RevivePress settings from the [post metabox](/docs/single-posts/post-metabox/), such as its schedule.
+- for a WooCommerce product: its current stock, stock status, total sales, review and rating counts, and its visibility settings (such as catalog visibility and **Featured**). Sales and reviews that came in while the copy waited are not lost.
 
 Changes to the copy's slug, author, parent or menu order are not carried over. If you removed the featured image on the copy, the original loses it too. Custom fields that only the original has (for example, added by another plugin after you made the copy) stay.
 
-If the original cannot be updated, it stays as it was, and the error is logged on the copy in the [Event Logs](/docs/tools/event-logs/).
+Page builder caches, such as Elementor's CSS files, are rebuilt from the updated content.
 
-The update is logged on the original as a **Scheduled Post** event in the [Event Logs](/docs/tools/event-logs/). The usual after-republish tasks then run for the original: clearing the [cache](/docs/getting-started/glossary/#cache) (saved copies of your pages), the email notification, social sharing and [LinkBoost](/docs/tools/linkboost/) suggestions.
+If the original cannot be updated, it stays as it was. The copy goes back to draft, and the error is logged on the copy in the [Event Logs](/docs/tools/event-logs/). For example, if the original is in the Trash at that time, it stays in the Trash and the copy becomes a draft.
+
+The update is logged on the original as a **Scheduled Post** event in the [Event Logs](/docs/tools/event-logs/). Nothing announces the copy. The original is announced like any other republish, so plugins that act when a post is published (for example, Jetpack Social) see the original post. The usual after-republish tasks then run for the original: clearing the [cache](/docs/getting-started/glossary/#cache) (saved copies of your pages), the email notification, social sharing and [LinkBoost](/docs/tools/linkboost/) suggestions.
 
 <Aside type="caution" title="Edits on the original are overwritten">
-When the copy publishes, the copy's title, content, excerpt, terms and custom fields replace the original's. Anything you changed in those on the original after creating the copy is lost. Make all edits on the copy.
+When the copy's date comes, the copy's title, content, excerpt, terms and custom fields replace the original's. Anything you changed in those on the original after creating the copy is lost. Make all edits on the copy.
 </Aside>
 
 ### Cancel a rewrite
@@ -128,5 +131,7 @@ These hooks let a developer change how duplicates are made:
 
 - `revivepress/clone_meta_denylist` filters the custom fields that are not copied to a duplicate.
 - `revivepress/clone_process_args` filters the new post's data before it is created.
+
+The `revivepress/rewrite_meta_keep` filter lists the custom fields that Rewrite & Republish leaves as they are on the original.
 
 See [Hooks](/docs/developers/hooks/).

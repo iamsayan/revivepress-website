@@ -62,7 +62,7 @@ Button: **Re-Generate Schedules**. This tool is shown only in Premium.
 
 Rebuilds the scheduled republish events:
 
-- Every enabled rule is armed again from its current settings. A one-time rule that already ran, and a rule that reached its **After N runs** limit, stay finished.
+- Every enabled rule is armed again from its current settings. A one-time rule that already ran, and a rule that reached its **After N runs** limit, stay finished. A one-time rule that never ran but has no run planned is planned again.
 - Single post schedules that stopped after repeated failures are armed again. Schedules that are no longer enabled on their post are removed.
 - A check runs a few seconds later and recreates any missing background jobs.
 

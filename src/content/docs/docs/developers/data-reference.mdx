@@ -250,7 +250,7 @@ When it is on, uninstalling deletes:
 - all RevivePress options listed above, and the `rvp_ai_chats_*` and `rvp_rule_cycle_*` options,
 - its transients (`rvp_ai_*`, `rvp_mcp_*`, `rvp_insights_*`, `rvp_seo_*`, `wpar_daily_*` and the others above),
 - post meta with the prefixes `wpar_`, `_wpar_`, `rvp_` and `_rvp_`,
-- user meta with the prefixes `rvp_` and `wpar_`,
+- user meta with the prefixes `rvp_` and `wpar_`. On multisite the user meta table is shared by the whole network, so it is only cleaned when every site has the option on,
 - the legacy 1.x post types `republish_rule` and `republish_log`,
 - the tables `rvp_logs`, `rvp_schedules`, `rvp_rules`, `revivepress_oauth`, `rvp_stats`, `rvp_stats_hours` and `rvp_search`,
 - the `uploads/revivepress-cards` folder,

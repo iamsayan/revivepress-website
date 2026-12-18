@@ -106,7 +106,7 @@ wp revivepress schedule list --state=failed --format=json
 | `--type` | `post`, `rule` or `all`. | `all` |
 | `--state` | Comma-separated states: `active`, `queued`, `running`, `idle`, `paused`, `failed`. | `active,queued,running` |
 | `--rule` | Only posts queued by this rule, and the rule's own row. | All |
-| `--limit` | Most rows shown per type, soonest first. `--rule` is applied before the limit. | `100` |
+| `--limit` | Most rows shown in all, soonest first. With `--type=all`, rules and posts together count toward the limit. `--rule` is applied before the limit. | `100` |
 
 Fields: `type`, `id`, `title`, `state`, `run_at`, `source`, `attempt`, `runs`, `last_run`. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
 

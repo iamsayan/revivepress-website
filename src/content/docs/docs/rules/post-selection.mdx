@@ -51,15 +51,17 @@ With some rules, a republished post would stay first in line and be picked on ev
 - rules with the **Create Duplicate** action (the original keeps its date),
 - rules with any **Pick order** except **Oldest first**, for example **Newest first**, **Title, A to Z** or **Random**.
 
-Such a rule picks each eligible post once before it picks any post again. When every eligible post has had its turn, a new round starts. For example, a **Title, A to Z** rule with one post per run works through your posts from A to Z, then starts again at A. The [Rule summary](/docs/rules/preview-and-testing/) shows the posts the next run would pick.
+Such a rule picks each eligible post once before it picks any post again. When every eligible post has had its turn, a new round starts. For example, a **Title, A to Z** rule with one post per run works through your posts from A to Z, then starts again at A.
+
+A run where [AI selection](/docs/ai/evergreen-selection/) or [Search targeting](/docs/insights/search-targeting/) skips every candidate does not start a new round. That run republishes nothing, and the round goes on from where it was. The [Rule summary](/docs/rules/preview-and-testing/) shows the posts the next run would pick.
 
 ## Options
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| **Post types** | Content types the rule picks from. | **Posts** |
+| **Post types** | Content types the rule picks from. Custom post types are Premium. | **Posts** |
 | **Post statuses** (Premium) | Current status a post must have. | **Published** |
-| **Taxonomies & terms** | Include or exclude posts by category, tag or other terms. | Empty (all posts) |
+| **Taxonomies & terms** | Include or exclude posts by category, tag or other terms. Custom taxonomies are Premium. | Empty (all posts) |
 | **Author filter** (Premium) | Include or exclude posts by author. | Empty (all authors) |
 | **Pick order** | Which eligible posts are picked first. | **Oldest first** |
 | **Post age window** | Minimum and maximum age of a post. | Empty (no limit) |
@@ -71,7 +73,9 @@ The sections below explain each option.
 
 ## Post types
 
-"Choose which content types this rule applies to." A [post type](/docs/getting-started/glossary/#post-type) is a kind of content in WordPress, such as posts, pages or WooCommerce products. You see one checkbox for every public post type on your site (for example **Posts**, **Pages**, **Media**, or **Products** with WooCommerce).
+"Choose which content types this rule applies to." A [post type](/docs/getting-started/glossary/#post-type) is a kind of content in WordPress, such as posts, pages or WooCommerce products. You see one checkbox for every public post type on your site (for example **Posts**, **Pages**, or **Products** with WooCommerce). Media files and Elementor templates are not offered.
+
+On the free edition, a rule can pick only **Posts** and **Pages**. Other post types, such as WooCommerce products, are listed under **Custom post types** as a locked Premium option. If a rule already has a custom post type selected (for example, from before your Premium license ended), saving it on the free edition drops that type.
 
 Select at least one. Without a post type the rule cannot pick anything, and the builder will not save it ("Select at least one post type — otherwise no posts can be picked.").
 
@@ -91,6 +95,8 @@ Categories and tags are both *taxonomies*: ways of grouping posts. Each category
 - **Include**: only posts in the chosen terms are eligible.
 - **Exclude**: posts in any of the chosen terms are never picked.
 - Terms of a taxonomy that none of the rule's post types use are ignored.
+
+On the free edition, you can pick only post categories and tags. Other taxonomies, such as product categories, are listed under **Custom taxonomies** as a locked Premium option. Saving a rule on the free edition drops terms of custom taxonomies.
 
 When you include terms from several taxonomies:
 
@@ -166,7 +172,7 @@ These options sit in a collapsed **More filters** section. It opens on its own w
 
 | Option | What it does |
 | --- | --- |
-| **Exclude published before** (Premium) | "Posts published before this date are never picked (dd/mm/yyyy). If the Post age window also sets a maximum age, the stricter of the two applies." Enter the date as `dd/mm/yyyy`, for example `31/12/2019`. |
+| **Exclude published before** (Premium) | "Posts published before this date are never picked (dd/mm/yyyy). If the Post age window also sets a maximum age, the stricter of the two applies." Enter the date as `dd/mm/yyyy`, for example `31/12/2019`. Leading zeros are optional (`5/3/2019` is 5 March 2019), and `yyyy-mm-dd` (`2019-03-05`) also works. |
 | **Force include posts** | Post IDs that stay eligible even when they do not match the other filters (terms, authors, age and so on), for example `12, 45, 102`. They must still be one of the rule's post types and statuses. **Force exclude posts**, a post's own opt-out and posts already waiting to republish still win, and they take their turn in the **Pick order**, so they are not always picked on the next run. |
 | **Force exclude posts** | "Comma-separated post IDs that this rule must never pick." For example `7, 88`. |
 | **Featured image required** (Premium) | "Only posts with a featured image will be eligible for republishing." |

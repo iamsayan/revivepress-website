@@ -42,11 +42,11 @@ The toolbar at the top has two switches. Changing them only changes what you see
 | **Compare** | **7 days before vs after**, **30 days before vs after** | 7 days |
 | Reporting period | **Last 30 days**, **Last 90 days**, **Last 12 months** | Last 90 days |
 
-The reporting period decides which republishes are analyzed (those that happened in that period) and the range of the chart. Up to 500 of the most recent republishes in the period are analyzed.
+The reporting period decides which republishes are analyzed (those that happened in that period) and the range of the chart. Up to 500 of the most recent republishes in the period are analyzed. The **Republishes** tile counts all of them, even past 500.
 
 ## How the comparison works
 
-For every republish in the reporting period, RevivePress compares two stretches of time of the same length. This includes every copy created by a **Duplicate** action.
+For every republish in the reporting period, RevivePress compares two stretches of time of the same length. This includes [Rewrite & Republish](/docs/single-posts/rewrite-and-republish/) updates, measured on the original post.
 
 - **Before**: the N days before the republish day.
 - **After**: the republish day and the N−1 days that follow, cut off at today.
@@ -59,11 +59,18 @@ While a window is still open, the change compares **daily averages**, not totals
 
 Only successful republishes count. Failed runs (logged as errors) are left out.
 
+Some rows are listed in the table but left out of **Extra views**, **Average lift**, **Posts with no lift** and **Top 5 winners**:
+
+- **Duplicates.** A **Duplicate** creates a new post, so there is nothing to compare. The row shows "—" and **new copy, not measured**.
+- **Republishes without data for the days before.** If the "before" days start before the first day RevivePress counted views, the before number would be too low. For example, you turned on view counting last week, or old views were removed. The row shows **no data for the days before**.
+
+If the same post is republished again before a window ends, the days the two windows share count once in the totals, for the later republish.
+
 ## Summary tiles
 
 | Tile | What it shows |
 | --- | --- |
-| **Republishes** | Republishes and duplicates in the period, with the total views counted in the period. |
+| **Republishes** | Republishes, Rewrite & Republish updates and duplicates in the period, with the total views counted in the period. |
 | **Extra views** | The sum of extra views across all republishes, compared with the days before each republish. |
 | **Average lift** | The average change in daily views after republishing, across republishes that had views before. |
 | **Posts with no lift** | Posts whose full window has passed and whose views did not grow. |
@@ -105,11 +112,11 @@ The **Every republish** table has one row per republish in the period, newest fi
 | Column | What it shows |
 | --- | --- |
 | **Post** | The post, linked to its editor. When the post has a running or finished [title test](/docs/ai/ai-refresh/#test-the-new-title), a line under it gives the status or result, for example "Title test: A (previous title) won, CTR 4.0% vs 2.0%." |
-| **Republished** | The date, and whether it was a **Republish** or a **Duplicate**. Open windows show **in progress**. |
-| **Before** / **After** | Views in the before and after windows. |
-| **Change** | The percentage change. **no views before** means the post had no views before, so no percentage can be calculated. |
-| **Sources after** | The top four sources of views in the after window. |
-| **Search clicks**, **Impressions**, **Avg. position** | Google Search data for the after window. These columns appear only when [Search Console](/docs/insights/search-console/) is connected and has data for at least one row. |
+| **Republished** | The date, and whether it was a **Republish**, a **Rewrite & Republish** or a **Duplicate**. Open windows show **in progress**. |
+| **Before** / **After** | Views in the before and after windows. "—" for a duplicate. |
+| **Change** | The percentage change. **no views before** means the post had no views before, so no percentage can be calculated. **no data for the days before** means view counting had not started yet on those days. **new copy, not measured** marks a duplicate. |
+| **Sources after** | The top four sources of views in the after window. "—" for a duplicate. |
+| **Search clicks**, **Impressions**, **Avg. position** | Google Search data for the after window (not for duplicates). These columns appear only when [Search Console](/docs/insights/search-console/) is connected and has data for at least one row. |
 
 ## When your readers arrive
 

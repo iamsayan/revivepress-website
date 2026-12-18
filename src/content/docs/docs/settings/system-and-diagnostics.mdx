@@ -65,11 +65,11 @@ WPML and Polylang are plugins that let you publish a post in several languages. 
 
 When it is on:
 
-- When RevivePress republishes a post, each published translation of that post gets the same new date in the same run. This works for rules, per-post schedules and [one-click republishing](/docs/single-posts/republish-now/). Drafts, other unpublished translations and translations excluded from republishing are left alone.
+- When RevivePress republishes a post, each published translation of that post gets exactly the same new date and time in the same run, also with **Post position** set to **Below the newest post**. This works for rules, per-post schedules and [one-click republishing](/docs/single-posts/republish-now/). Drafts, other unpublished translations and translations excluded from republishing are left alone.
 - Rules treat a post and its translations as one. A rule picks only one post of the group, and never picks a translation that was just republished together with another language.
 - [Undoing the republish](/docs/single-posts/undo-a-republish/) of the post also puts its translations back to their earlier dates, unless you changed a translation's date since.
 - **Premium:** if the rule refreshes posts with AI, each translation gets the same AI refresh, written in its own language. See [AI refresh](/docs/ai/ai-refresh/).
-- **Premium:** when you save the [post metabox](/docs/single-posts/post-metabox/), the same republish settings are saved to each translation of the post.
+- **Premium:** when you save the [post metabox](/docs/single-posts/post-metabox/), the same republish settings are saved to each translation of the post. [Alternate titles](/docs/single-posts/post-metabox/#alternate-titles) are not copied: each translation keeps its own titles, **Use each title once** and **Update URL slug** settings.
 
 For example, a rule picks your English post "Best hiking trails". Its French and German translations are published, and its Spanish translation is a draft. The English, French and German posts all get today's date. The Spanish draft stays as it is.
 

@@ -65,7 +65,12 @@ If you prefer to keep the historical order, change **Archive sorting behavior**:
 | **Original Publish Date — Oldest First (Ascending)** | Posts sort by their original publish date, oldest first. |
 | **Original Publish Date — Newest First (Descending)** | Posts sort by their original publish date, newest first. |
 
-The setting applies to the main post list of the blog page, a static front page and every archive (category, tag, author, date, custom taxonomy and post type archives). It does not change admin screens, widgets or custom queries. Posts that were never republished sort by their normal publish date, so they stay in the list.
+The setting applies to the main post list of the blog page, a static front page and every archive (category, tag, author, date, custom taxonomy and post type archives). It does not change admin screens, widgets or custom queries. It only replaces the default date order:
+
+- If a visitor or your theme picks another order, for example with a sort menu or `?orderby=title` in the address, that order wins.
+- WooCommerce shop, product category and product tag pages keep the WooCommerce catalog order.
+
+Posts that were never republished sort by their normal publish date, so they stay in the list.
 
 <Aside type="caution" title="Sorting by original date hides the effect of republishing">
 With an original-date order, a republished post keeps its old position on your blog page and archives, so readers browsing them no longer see it at the top. Keep the default unless you want this.
