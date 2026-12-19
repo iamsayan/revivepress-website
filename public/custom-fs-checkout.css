@@ -114,20 +114,11 @@
 	height: 1.5em;
 }
 
-/* ---------- Switches: a little wider, flat knob ---------- */
-.fs-switch__background {
-	width: 40px;
-}
-
-.fs-switch__indicator {
-	--fs-ds-appearance-control-height-xs: 20px;
-	top: 4px;
-	left: 4px;
-	box-shadow: none;
-}
-
-.fs-switch__button--is-active .fs-switch__indicator {
-	left: calc(100% - var(--fs-ds-appearance-control-height-xs));
+/* Freemius sets a 5px top margin and a 14px line height on the label,
+   tuned for its own font; with Outfit the words then sit below the icon. */
+.fs-payment-method-chooser__label {
+	margin: 0;
+	line-height: 1.2;
 }
 
 /* ---------- Buttons: label only, no trailing arrow ---------- */
