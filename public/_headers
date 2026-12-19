@@ -15,3 +15,9 @@
 # The sign-in portal and 404 page are kept out of search results.
 /account/*
   X-Robots-Tag: noindex, follow
+
+# The font for the Freemius customer portal (customer-portal.css), which
+# loads it from customers.freemius.com: fonts need a CORS header.
+/fonts/*
+  Access-Control-Allow-Origin: https://customers.freemius.com
+  Cache-Control: public, max-age=31536000

@@ -52,8 +52,9 @@ export const FOOTER = [
 
 /** The footer's bottom row: the policies that apply to every purchase. */
 export const FOOTER_LEGAL = [
+	{ href: LINKS.terms, label: 'Terms of service' },
 	{ href: LINKS.privacy, label: 'Privacy policy' },
-	{ href: LINKS.terms, label: 'Licensing terms' },
+	{ href: LINKS.licensingTerms, label: 'Licensing terms' },
 	{ href: '/docs/account/refund-policy/', label: 'Refund policy' },
 	{ href: '/docs/account/support-policy/', label: 'Support policy' },
 ];

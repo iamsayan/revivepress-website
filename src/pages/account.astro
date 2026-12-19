@@ -13,7 +13,7 @@ import { LINKS, PORTAL } from '../data/site';
 
 	<section class="account hero-follow" aria-label="Customer portal">
 		<div class="wrap">
-			<!-- Freemius' portal is a page on users.freemius.com in an iframe; it
+			<!-- Freemius' portal is a page on customers.freemius.com in an iframe; it
 			     is inserted after this anchor. data-state follows the sign-in. -->
 			<div class="account__card theme-light" data-portal data-state="loading" data-store={PORTAL.storeId} data-product={PORTAL.productId} data-key={PORTAL.publicKey} data-page={PORTAL.pageUrl}>
 				<div id="fs_dashboard_anchor" hidden></div>
@@ -115,7 +115,7 @@ import { LINKS, PORTAL } from '../data/site';
 	} else {
 		w.jQuery = w.jQuery || jQuery;
 		const script = document.createElement('script');
-		script.src = 'https://users.freemius.com/dashboard.js';
+		script.src = 'https://customers.freemius.com/js/v1/';
 		script.async = true;
 		script.onerror = fail;
 		script.onload = open;

@@ -1,0 +1,81 @@
+/*
+ * RevivePress customer portal (customers.freemius.com, the redesigned
+ * portal), embedded on https://wprevivepress.com/account/ inside a white card.
+ *
+ * Set its URL in Freemius: Stores > RevivePress store > Settings >
+ * Customer Portal > Customization > "Customer Portal CSS stylesheet":
+ *   https://wprevivepress.com/customer-portal.css
+ *
+ * Only the portal's own CSS variables are changed (their defaults are in
+ * Freemius' :root), so a portal update should not break it. The old portal
+ * used /freemius.css instead.
+ */
+
+/* The site's font, served from this site (public/fonts/, with a CORS
+   header for the portal in public/_headers). No Google Fonts request. */
+@font-face {
+	font-family: 'Outfit Variable';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('https://wprevivepress.com/fonts/outfit-latin-wght.woff2') format('woff2-variations');
+}
+
+:root {
+	/* Brand: the site's blue instead of Freemius' purple. */
+	--fs-ds-theme-primary: #005ae0;
+	--fs-ds-theme-primary-button-background: #005ae0;
+	--fs-ds-theme-primary-button: #fff;
+	--fs-ds-theme-accent: #cfe0fb;
+	--fs-ds-theme-discount-badge-background: #005ae0;
+	--fs-ds-theme-label-success: #0f7a4d;
+	--fs-ds-theme-label-info: #005ae0;
+	--fs-ds-theme-callout-tip-border: #005ae0;
+	--fs-ds-theme-callout-tip-background: #e7effd;
+	--fs-ds-theme-chip-active: #d9f5e6;
+
+	/* Warnings in the site's red, not pink. */
+	--fs-ds-theme-warn: #c8283c;
+	--fs-ds-theme-warn-background: #fdecee;
+	--fs-ds-theme-warn-button-background: #fdecee;
+	--fs-ds-theme-warning-text: #a3172b;
+	--fs-ds-theme-form-required-field: #c8283c;
+	--fs-ds-theme-label-failure: #c8283c;
+	--fs-ds-theme-chip-rejected: #fbd5da;
+	--fs-ds-theme-code: #a3172b;
+	--fs-ds-theme-code-background: #f2f5fa;
+
+	/* Surfaces: white, to blend into the card on /account/, with the
+	   site's light greys for headings, buttons and hovers. */
+	--fs-ds-theme-background: #fff;
+	--fs-ds-theme-toolbar-background: #fff;
+	--fs-ds-theme-content-background: #fff;
+	--fs-ds-theme-hover-background: #f2f5fa;
+	--fs-ds-theme-logo-background: #fff;
+	--fs-ds-theme-footer-background: #fff;
+	--fs-ds-theme-heading-background: #f2f5fa;
+	--fs-ds-theme-button-background: #f2f5fa;
+	--fs-ds-theme-table-row-background: #e7effd;
+	--fs-ds-theme-inline-code-background: #e9eef6;
+	--fs-ds-theme-chip-default: #e9eef6;
+
+	/* Text and lines: the site's inks. */
+	--fs-ds-theme-primary-text: #0a1a33;
+	--fs-ds-theme-foreground: #364660;
+	--fs-ds-theme-logo-foreground: #364660;
+	--fs-ds-theme-secondary-text: #5e6c83;
+	--fs-ds-theme-input-text: #5e6c83;
+	--fs-ds-theme-footer-text: #5e6c83;
+	--fs-ds-theme-inline-code-text: #0a1a33;
+	--fs-ds-theme-form-checkbox-hover: #0a1a33;
+	--fs-ds-theme-border: #dce3ed;
+	--fs-ds-theme-form-underline-field: #c9d3e1;
+	--fs-ds-theme-account-deletion-border: #c9d3e1;
+	--fs-ds-theme-table-row-border: #dce3ed;
+
+	/* Type and shape. */
+	--fs-ds-typography-font-family: 'Outfit Variable', 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--fs-ds-typography-font-weight-medium: 500;
+	--fs-ds-typography-font-weight-bold: 620;
+	--fs-ds-appearance-border-radius: 10px;
+}

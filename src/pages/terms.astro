@@ -1,0 +1,212 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS } from '../data/site';
+import '../styles/policy.css';
+
+/** Change this date whenever the terms change. */
+const updated = '19 December 2026';
+const email = LINKS.supportEmail;
+
+/** The sections, for the "On this page" list. */
+const sections = [
+	{ id: 'about-these-terms', title: 'About these terms' },
+	{ id: 'the-free-plugin', title: 'The free plugin' },
+	{ id: 'buying-premium', title: 'Buying Premium' },
+	{ id: 'trials-renewals-and-cancelling', title: 'Trials, renewals and cancelling' },
+	{ id: 'your-license', title: 'Your license' },
+	{ id: 'refunds', title: 'Refunds' },
+	{ id: 'support', title: 'Support' },
+	{ id: 'services-you-connect', title: 'Services you connect' },
+	{ id: 'your-content-and-your-site', title: 'Your content and your site' },
+	{ id: 'acceptable-use', title: 'Acceptable use' },
+	{ id: 'affiliates', title: 'Affiliates' },
+	{ id: 'warranty-and-liability', title: 'Warranty and liability' },
+	{ id: 'changes', title: 'Changes' },
+	{ id: 'contact', title: 'Contact' },
+];
+---
+
+<Base title="Terms of service" description="The terms for using the RevivePress website, the free plugin and RevivePress Premium: purchases, trials, renewals, licenses, refunds, support and liability." crumb="Terms of service">
+	<section class="page-hero">
+		<div class="wrap">
+			<h1>Terms of service</h1>
+			<p class="lede">The terms for using this website, the RevivePress plugin and RevivePress Premium.</p>
+			<p class="muted">Last updated {updated}</p>
+		</div>
+	</section>
+
+	<div class="wrap policy-layout">
+		<nav class="policy-toc" aria-labelledby="policy-toc-title">
+			<h2 id="policy-toc-title">On this page</h2>
+			<ul>
+				{sections.map((x) => (
+					<li><a href={`#${x.id}`}>{x.title}</a></li>
+				))}
+			</ul>
+		</nav>
+
+	<article class="policy">
+		<h2 id="about-these-terms">About these terms</h2>
+		<p>
+			RevivePress (“we”) makes the RevivePress plugin for WordPress and runs this website, wprevivepress.com, including its
+			documentation. These terms apply when you use the website, download the plugin, start a trial or buy RevivePress Premium.
+			By doing any of these, you agree to them.
+		</p>
+		<p>
+			They work together with our <a href={LINKS.privacy}>privacy policy</a>,{' '}
+			<a href="/docs/account/licensing-terms/">licensing terms</a>, <a href="/docs/account/refund-policy/">refund policy</a> and{' '}
+			<a href="/docs/account/support-policy/">support policy</a>. If you buy for a company or a client, you confirm that you
+			may accept these terms for them.
+		</p>
+
+		<h2 id="the-free-plugin">The free plugin</h2>
+		<p>
+			The free version of RevivePress is distributed on <a href={LINKS.free} rel="noopener">WordPress.org</a> under the GNU
+			General Public License, version 3 (GPLv3). You may use it on as many sites as you like, at no cost. WordPress.org’s own
+			terms apply to downloads and to its support forum.
+		</p>
+
+		<h2 id="buying-premium">Buying Premium</h2>
+		<ul>
+			<li>
+				<strong>Who sells it.</strong> RevivePress Premium is sold through <a href="https://freemius.com/" rel="noopener">Freemius</a>,
+				which handles the checkout, payments, taxes, invoices and licenses on our behalf. Freemius’ checkout terms also apply to
+				your purchase.
+			</li>
+			<li>
+				<strong>Prices.</strong> Prices on the <a href="/pricing/">pricing page</a> are in US dollars, without VAT or sales tax.
+				The checkout shows the final price, with any tax for your country, before you pay.
+			</li>
+			<li>
+				<strong>Plans.</strong> Each plan covers a number of sites (1, 5 or 100) and is billed either every year or once, for
+				life. Lifetime plans include updates and support for as long as we develop and sell RevivePress Premium.
+			</li>
+			<li>
+				<strong>Discounts.</strong> A reduced price or coupon applies to the payment it is shown for. Yearly renewals are charged
+				at the full price unless the offer says otherwise.
+			</li>
+			<li>
+				<strong>Price changes.</strong> We may change prices. A change never affects a payment you have already made, and we tell
+				existing customers before a new price applies to their renewal.
+			</li>
+		</ul>
+
+		<h2 id="trials-renewals-and-cancelling">Trials, renewals and cancelling</h2>
+		<ul>
+			<li>
+				<strong>Free trial.</strong> The 7-day trial includes every Premium feature and needs no credit card. When it ends, the
+				Premium features switch off unless you buy a plan. Your rules and settings are kept.
+			</li>
+			<li>
+				<strong>Automatic renewal.</strong> Yearly plans renew automatically at the end of each year, using the payment method
+				you bought with, until you cancel.
+			</li>
+			<li>
+				<strong>Cancelling.</strong> You can cancel a subscription at any time in <a href={LINKS.accountPage}>My account</a>, so
+				it does not renew. You keep Premium, its updates and support until the end of the year you paid for.
+			</li>
+			<li>
+				<strong>When a license ends.</strong> The Premium features switch off and updates and support stop. Your rules,
+				settings and posts are kept, and the free features keep working.
+			</li>
+		</ul>
+
+		<h2 id="your-license">Your license</h2>
+		<p>
+			A Premium license lets you activate RevivePress Premium on as many sites as your plan covers, your own or your clients’,
+			and to receive updates and support while it is active. You may move a license from one site to another. You may not
+			resell licenses or give them away as part of another product or offer. The{' '}
+			<a href="/docs/account/licensing-terms/">licensing terms</a> have the details.
+		</p>
+		<p>
+			RevivePress Premium’s code is also released under the GPLv3. The license key, the updates, the support and the
+			RevivePress name and logo are not part of that license: they come only with a valid purchase.
+		</p>
+
+		<h2 id="refunds">Refunds</h2>
+		<p>
+			Purchases come with a 7-day money-back guarantee: if RevivePress Premium has a problem that makes it unusable and we
+			cannot fix it within 7 days of the purchase, we refund the full amount. Renewals and upgrades are not covered. See the{' '}
+			<a href="/docs/account/refund-policy/">refund policy</a> for what is covered and how to ask. This does not limit any
+			right to a refund you have under the law of your country.
+		</p>
+
+		<h2 id="support">Support</h2>
+		<p>
+			Premium customers get help by <a href={LINKS.support}>support ticket</a> while their license is active; users of the
+			free plugin get help in the WordPress.org forum. Support covers RevivePress itself, not custom work. The{' '}
+			<a href="/docs/account/support-policy/">support policy</a> says what is included and how quickly we usually reply.
+		</p>
+
+		<h2 id="services-you-connect">Services you connect</h2>
+		<p>
+			Some features work with services that we do not run, such as AI providers, social networks, Google Search Console and
+			email providers. You connect them with your own accounts or keys, and their terms, prices and limits apply to you. We
+			are not responsible for what those services do, charge or change, or for them being unavailable. If a service changes
+			or closes its API, a feature that depends on it may stop working.
+		</p>
+		<p>
+			Text and images made with AI can be wrong. Check them before you publish.
+		</p>
+
+		<h2 id="your-content-and-your-site">Your content and your site</h2>
+		<ul>
+			<li>
+				RevivePress runs on your own WordPress site. Your posts, settings and data stay there and remain yours; we do not get a
+				copy of them.
+			</li>
+			<li>
+				You decide what RevivePress republishes, rewrites or shares, and you are responsible for that content and for following
+				the rules of the sites and networks you publish to.
+			</li>
+			<li>
+				RevivePress changes posts, for example their dates. Keep regular backups of your site, and try new rules on a few posts
+				first.
+			</li>
+		</ul>
+
+		<h2 id="acceptable-use">Acceptable use</h2>
+		<p>When you use this website, the plugin or our support, please do not:</p>
+		<ul>
+			<li>use RevivePress to send spam or to publish content that is illegal or that you have no right to publish;</li>
+			<li>try to get around license checks, or share license keys outside the sites your plan covers;</li>
+			<li>attack, overload or try to break into this website, our services or our support system;</li>
+			<li>abuse or harass the people who give you support.</li>
+		</ul>
+		<p>
+			If you do, we may refuse support or disable your license, after warning you where we reasonably can. You can contact us
+			if you think we made a mistake.
+		</p>
+
+		<h2 id="affiliates">Affiliates</h2>
+		<p>
+			The <a href={LINKS.affiliate}>affiliate program</a> has its own conditions, shown on its page and when you apply. Payouts
+			are handled by Freemius.
+		</p>
+
+		<h2 id="warranty-and-liability">Warranty and liability</h2>
+		<p>
+			We work hard to make RevivePress reliable, but we provide the website and the plugin “as is”, without a promise that
+			they will be free of errors or always available, as far as the law allows.
+		</p>
+		<p>
+			As far as the law allows, we are not liable for indirect or consequential losses, such as lost data, revenue, profit,
+			search rankings or traffic. Our total liability for any claim is limited to the amount you paid us for RevivePress
+			Premium in the 12 months before the claim. Nothing in these terms limits liability that cannot be limited by law, or
+			your rights as a consumer.
+		</p>
+
+		<h2 id="changes">Changes</h2>
+		<p>
+			We may update these terms, for example when the product or the law changes. When we do, we change the date at the top
+			of this page. If a change is significant, we tell customers by email before it applies. Using the website or Premium
+			after a change means you accept the new terms.
+		</p>
+
+		<h2 id="contact">Contact</h2>
+		<p>
+			Questions about these terms: email <a href={`mailto:${email}`}>{email}</a> or <a href={LINKS.support}>submit a ticket</a>.
+		</p>
+	</article>
+	</div>
+</Base>
