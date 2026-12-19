@@ -5,10 +5,14 @@
  * Set its URL in Freemius: Plans > Customization > "Custom Checkout CSS file":
  *   https://wprevivepress.com/custom-fs-checkout.css
  *
- * Only the checkout's own CSS variables are changed (their defaults are on
- * its :root, and again on .dashboard-mode for the checkout inside WP Admin),
- * so a checkout update should not break it. Freemius' default accent is
- * WordPress blue; this uses the site's blue and font.
+ * The first part only changes the checkout's own CSS variables (their
+ * defaults are on its :root, and again on .dashboard-mode for the checkout
+ * inside WP Admin), so a checkout update should not break it. Freemius'
+ * default accent is WordPress blue; this uses the site's blue and font.
+ *
+ * The rules after it follow the checkout's markup (flat controls, a quieter
+ * top bar, clearer selected options, more room between sections). They may
+ * need a touch-up after a big checkout update.
  */
 
 /* The site's font, served from this site (public/fonts/, with a CORS
@@ -18,7 +22,7 @@
 	font-style: normal;
 	font-weight: 100 900;
 	font-display: swap;
-	src: url('https://wprevivepress.com/fonts/outfit-latin-wght.woff2') format('woff2-variations');
+	src: url('https://wprevivepress.com/fonts/outfit-latin-wght.woff2?v=2') format('woff2-variations');
 }
 
 :root,
@@ -40,4 +44,146 @@
 	--fs-ds-typography-font-base: 'Outfit Variable', 'Outfit', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 	--fs-ds-appearance-border-radius: 8px;
 	--fs-ds-appearance-border-radius-lg: 14px;
+
+	/* Flat fields with the site's border colour; blue on hover. */
+	--fs-ds-box-shadow-control: none;
+	--fs-ds-theme-control-border-color: #dce3ed;
+	--fs-ds-theme-control-border-hover-color: #005ae0;
+}
+
+/* ---------- Fields ---------- */
+.fs-input-container {
+	padding-bottom: 22px;
+}
+
+.fs-input-container__label {
+	font-size: 15px;
+}
+
+.fs-checkout-form__form .row {
+	grid-gap: 16px;
+}
+
+.fs-card-icon,
+.fs-input-container__custom-icon {
+	color: #b7c2d3;
+}
+
+/* ---------- Sections: more room between account, billing and payment ---------- */
+.fs-checkout-form__form {
+	padding-top: 8px;
+}
+
+#account_details,
+#billing {
+	padding-block: 28px;
+}
+
+.billing-details__header {
+	padding-top: 28px;
+}
+
+.fs-upsell {
+	margin-top: 10px;
+}
+
+.fs-checkout-cta-group {
+	margin-top: 28px;
+}
+
+/* ---------- Selected billing cycle and payment method: a blue outline ---------- */
+.fs-billing-cycle-outer .fs-billing-cycle__list-item--selected,
+.fs-payment-method-chooser__radio:checked + .fs-payment-method-chooser__container {
+	border-color: #005ae0;
+	box-shadow: 0 0 0 1px #005ae0;
+}
+
+.fs-payment-method-chooser__radio:checked + .fs-payment-method-chooser__container {
+	color: #005ae0;
+}
+
+.fs-payment-method-chooser__container {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 56px;
+}
+
+.fs-payment-method-chooser__container .fs-svg {
+	width: 1.5em;
+	height: 1.5em;
+}
+
+/* ---------- Switches: a little wider, flat knob ---------- */
+.fs-switch__background {
+	width: 40px;
+}
+
+.fs-switch__indicator {
+	--fs-ds-appearance-control-height-xs: 20px;
+	top: 4px;
+	left: 4px;
+	box-shadow: none;
+}
+
+.fs-switch__button--is-active .fs-switch__indicator {
+	left: calc(100% - var(--fs-ds-appearance-control-height-xs));
+}
+
+/* ---------- Buttons: label only, no trailing arrow ---------- */
+.fs-checkout-cta-group .fs-cta--is-icon-right .fs-icon {
+	display: none;
+}
+
+/* ---------- Top bar of the dialog: transparent, close button only ---------- */
+fs-signal-bar {
+	position: absolute;
+	z-index: 1;
+	width: 100%;
+}
+
+.fs-signal-bar {
+	height: 40px;
+	padding: 0 14px;
+	background-color: transparent;
+}
+
+.fs-signal-bar__button--dummy,
+.fs-signal-bar__button--toggle-size {
+	display: none;
+}
+
+.fs-signal-bar__button--close {
+	width: auto;
+	height: auto;
+	background-color: transparent !important;
+}
+
+.fs-signal-bar__button--close .fs-svg {
+	width: 14px;
+	height: 14px;
+	color: #8a97ad;
+}
+
+.fs-signal-bar__button--close:hover .fs-svg {
+	color: #0a1a33;
+}
+
+/* ---------- Order summary ---------- */
+.fs-checkout-form__details {
+	padding: 20px 10px 10px;
+}
+
+#order_summary .fs-line-items .fs-line-item {
+	margin-inline: 0;
+}
+
+/* Two columns (wide screens): the summary on the left on a pale tint,
+   rounded on its outer corners only. */
+@media screen and (min-width: 1141px) {
+	.fs-checkout-form.fs-checkout-form--is-two-column .fs-checkout-form__details {
+		order: initial;
+		background-color: #f6f9fd;
+		border-radius: var(--fs-ds-appearance-border-radius-lg) 0 0 var(--fs-ds-appearance-border-radius-lg) !important;
+	}
 }
