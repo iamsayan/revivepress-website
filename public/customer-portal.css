@@ -46,7 +46,7 @@
 
 	/* Surfaces: white, to blend into the card on /account/, with the
 	   site's light greys for headings, buttons and hovers. */
-	--fs-ds-theme-background: #fff;
+	--fs-ds-theme-background: transparent;
 	--fs-ds-theme-toolbar-background: #fff;
 	--fs-ds-theme-content-background: #fff;
 	--fs-ds-theme-hover-background: #f2f5fa;
@@ -77,6 +77,11 @@
 	--fs-ds-typography-font-weight-medium: 500;
 	--fs-ds-typography-font-weight-bold: 620;
 	--fs-ds-appearance-border-radius: 10px;
+	--fs-ds-typography-font-size-md: 15px;
+
+	/* Shared by the rules below. */
+	--rvp-row-spacing: 22px;
+	--rvp-row-border: #e9eef6;
 }
 
 /* ---------- Beyond the variables ----------
@@ -114,4 +119,243 @@ app-login form .login__store-scope-note {
 .mat-select-panel {
 	border-radius: 10px !important;
 	box-shadow: 0 12px 28px -8px rgba(10, 26, 51, 0.22) !important;
+}
+
+/* Sidebar menu: a light list, not a stack of grey buttons. Items have no
+   background; hover is a faint grey and the current page is pale blue
+   with blue text. Two IDs, so these beat the portal's own rules. */
+#sidenav_left #sidenav_left_content ul li {
+	min-height: 0;
+}
+
+#sidenav_left #sidenav_left_content ul li + li {
+	margin-top: 2px;
+}
+
+#sidenav_left #sidenav_left_content ul li a.mat-button {
+	--fs-ds-theme-button-background: transparent;
+	min-height: 44px;
+	padding: 0 14px !important;
+	border-radius: 10px;
+	background-color: transparent !important;
+	color: #364660 !important;
+	font-weight: 500;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+#sidenav_left #sidenav_left_content ul li a.mat-button:hover {
+	background-color: #f2f5fa !important;
+	color: #0a1a33 !important;
+}
+
+#sidenav_left #sidenav_left_content ul li a.mat-button.--active,
+#sidenav_left #sidenav_left_content ul li a.mat-button.--active:hover {
+	background-color: #e7effd !important;
+	color: #005ae0 !important;
+}
+
+#sidenav_left #sidenav_left_content ul li a.mat-button .mat-button-focus-overlay {
+	display: none !important;
+}
+
+#sidenav_left #sidenav_left_content ul li a.mat-button:focus-visible {
+	outline: 2px solid #005ae0;
+	outline-offset: -2px;
+}
+
+/* ---------- Click feedback and form fields ---------- */
+.mat-button-focus-overlay {
+	background-color: rgba(10, 26, 51, 0.04);
+}
+
+mat-form-field.mat-form-field {
+	font-size: 15px !important;
+}
+
+mat-form-field.mat-form-field:hover .mat-form-field-underline {
+	background-color: #8a97ad !important;
+}
+
+.mat-tab-group.mat-primary .mat-tab-label:not(.mat-tab-disabled):focus,
+.mat-tab-group.mat-primary .mat-tab-link:not(.mat-tab-disabled):focus,
+.mat-tab-nav-bar.mat-primary .mat-tab-label:not(.mat-tab-disabled):focus,
+.mat-tab-nav-bar.mat-primary .mat-tab-link:not(.mat-tab-disabled):focus {
+	background-color: #e7effd !important;
+}
+
+/* ---------- Top bar: breadcrumb and sign-out ---------- */
+#main_content_container .mat-toolbar {
+	margin-bottom: 28px;
+}
+
+#main_content_container .mat-toolbar .mat-toolbar-row {
+	padding-right: 0;
+	background-color: transparent;
+}
+
+#main_content_container .mat-toolbar .toolbar__sidenav-toggle--visible {
+	margin-left: -10px !important;
+}
+
+#main_content_container .mat-toolbar .toolbar__breadcrumbs--margin {
+	margin-left: 0 !important;
+}
+
+#main_content_container .mat-toolbar .breadcrumb {
+	--fs-ds-typography-font-size-lg: 15px !important;
+}
+
+#main_content_container .mat-toolbar .breadcrumb .mat-button {
+	line-height: 39px !important;
+}
+
+/* "Sign out" as text, without the icon beside it. */
+#main_content_container .mat-toolbar .signout-button .signout-icon {
+	display: none !important;
+}
+
+/* ---------- Tables (sites, licenses, downloads, invoices) ---------- */
+#main_content .filters {
+	padding: 0 var(--rvp-row-spacing) !important;
+}
+
+/* The line of help text above the filters. */
+#main_content .filters > p {
+	display: none !important;
+}
+
+#main_content .mat-table .mat-header-row,
+#main_content .mat-table .mat-row {
+	padding: 0 var(--rvp-row-spacing) !important;
+}
+
+/* Internal IDs and the premium/free flag mean nothing to a customer. */
+#main_content .mat-table .mat-column-id,
+#main_content .mat-table .mat-column-is_premium {
+	display: none !important;
+}
+
+#main_content .filters,
+#main_content .mat-header-row,
+#main_content .mat-row,
+#main_content app-site-details header.details-row,
+#main_content app-site-details label.details-row {
+	border-color: var(--rvp-row-border) !important;
+}
+
+/* License keys: a quiet grey box with the copy button, without the
+   show/hide button in front of it. */
+#main_content .mat-table .mat-column-license_key > .ng-star-inserted {
+	padding: 0 0 0 10px !important;
+	margin: 0 24px 0 0 !important;
+	border-radius: 8px;
+}
+
+#main_content .mat-table .mat-column-license_key > .ng-star-inserted .mat-icon-button:first-of-type {
+	display: none !important;
+}
+
+#main_content .mat-table .mat-column-license_key > .ng-star-inserted .mat-icon-button:last-of-type img {
+	width: 16px !important;
+}
+
+#main_content .mat-table .mat-column-license_key > .ng-star-inserted code {
+	font-size: 12px !important;
+}
+
+#main_content .mat-table .mat-row:not(:hover) .mat-column-license_key > .ng-star-inserted {
+	background-color: #f2f5fa !important;
+}
+
+/* The Websites list already links each site to its license. */
+app-sites .mat-table .mat-column-license_key {
+	display: none !important;
+}
+
+/* Download and action buttons show their label, not only an icon. */
+#main_content .mat-table .mat-column-download a div {
+	justify-content: start !important;
+}
+
+#main_content .mat-table .mat-column-download .fs-sr-only,
+#main_content .mat-table .mat-column-actions .fs-sr-only {
+	position: initial !important;
+}
+
+#main_content .mat-table .mat-column-renewal_data {
+	margin-left: 0 !important;
+}
+
+/* Invoices. */
+app-payments .mat-table .mat-column-download_invoice {
+	flex: 0 0 160px !important;
+	max-width: 160px !important;
+}
+
+app-payments .mat-table .mat-column-amount {
+	margin-left: initial !important;
+}
+
+/* ---------- Site details panel ---------- */
+app-site-details header.details-row h2,
+app-site-details label.details-row,
+app-site-details .mat-expansion-panel-header-title {
+	font-size: 15px !important;
+}
+
+app-site-details label.details-row .label {
+	margin-top: 0 !important;
+	font-size: 13px !important;
+}
+
+app-site-details .sidenav-close-button .mat-icon {
+	font-size: 15px !important;
+	line-height: 25px !important;
+}
+
+app-site-details header.details-row {
+	padding-right: 8px !important;
+}
+
+app-site-details .details-row,
+app-site-details .site-details__license-usage,
+app-site-details .details-row-no-vertical-gutter,
+app-site-details .mat-expansion-panel-header {
+	padding-inline: var(--rvp-row-spacing) !important;
+}
+
+app-site-details .mat-form-field .license-key {
+	font-size: 13px !important;
+}
+
+app-site-details mat-accordion {
+	border-top: 1px solid var(--rvp-row-border) !important;
+}
+
+/* ---------- Pop-up menus ---------- */
+.mat-menu-panel .mat-menu-item .mat-button,
+.mat-select-panel .mat-option .mat-option-text {
+	font-size: 15px !important;
+}
+
+/* ---------- Profile, FAQ and affiliate pages ---------- */
+app-profile .content-card,
+app-faq-page .content-card {
+	padding: 25px !important;
+}
+
+/* The "Verified" badge on the email field. */
+app-profile #email .label.label-success {
+	top: -14px !important;
+	font-size: 12px !important;
+	background-color: #e7effd !important;
+}
+
+#main_content app-affiliate .cards-grid {
+	grid-template-columns: initial !important;
+}
+
+#main_content app-affiliate .mat-tab-header {
+	border-color: var(--rvp-row-border);
+	border-radius: 0;
 }
