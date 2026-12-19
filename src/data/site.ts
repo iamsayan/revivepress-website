@@ -59,9 +59,9 @@ export const LINKS = {
  *
  * Freemius also loads stylesheets from this site by URL, so keep their
  * names and place (public/, served from the root, as on the old site):
- * /customer-portal.css (the redesigned portal, with /fonts/), /freemius.css
- * (the legacy portal, until Freemius retires it), /custom-fs-checkout.css,
- * /custom-fs-pricing.css and /contact.css (the plugin's pricing and contact pages).
+ * /customer-portal.css (the customer portal, with /fonts/) and
+ * /custom-fs-checkout.css (the checkout). The plugin's own pricing page is styled from the plugin
+ * (assets/css/freemius-pricing.css); Freemius' contact form takes no custom CSS.
  */
 export const PORTAL = {
 	storeId: '523',

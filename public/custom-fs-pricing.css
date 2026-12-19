@@ -1,8 +1,0 @@
-/* RevivePress pricing page inside the plugin (Freemius' pricing app). */
-#packages ul > li article.featured h2 {
-	background-color: #005ae0 !important;
-}
-
-#packages ul > li article.featured .offer .price var {
-	color: #005ae0 !important;
-}

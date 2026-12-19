@@ -149,10 +149,11 @@ import { LINKS, PORTAL } from '../data/site';
 	}
 
 	/* Freemius builds this container and its iframe; they are not in Astro's
-	   scope. The script pins the iframe absolutely at 100% height. */
+	   scope. The script pins the iframe absolutely at 100% height. The
+	   sign-in form needs about 40rem, or it scrolls inside the frame. */
 	.account__card :global(#fs_dashboard_container) {
 		position: relative;
-		height: 36rem;
+		height: 40rem;
 	}
 
 	.account__card[data-state='in'] :global(#fs_dashboard_container) {
@@ -258,7 +259,7 @@ import { LINKS, PORTAL } from '../data/site';
 
 	@media (max-width: 760px) {
 		.account__card :global(#fs_dashboard_container) {
-			height: 38rem;
+			height: 40rem;
 		}
 
 		.account__card[data-state='in'] :global(#fs_dashboard_container) {

@@ -7,8 +7,7 @@
  *   https://wprevivepress.com/customer-portal.css
  *
  * Only the portal's own CSS variables are changed (their defaults are in
- * Freemius' :root), so a portal update should not break it. The old portal
- * used /freemius.css instead.
+ * Freemius' :root), so a portal update should not break it.
  */
 
 /* The site's font, served from this site (public/fonts/, with a CORS
@@ -78,4 +77,41 @@
 	--fs-ds-typography-font-weight-medium: 500;
 	--fs-ds-typography-font-weight-bold: 620;
 	--fs-ds-appearance-border-radius: 10px;
+}
+
+/* ---------- Beyond the variables ----------
+   The portal is an Angular Material app: these selectors follow its
+   markup and may need a touch-up after a big portal update. */
+
+/* Freemius' footer: the page around the portal has its own. */
+#footer {
+	display: none !important;
+}
+
+/* Sign-in form: no icons in the fields, and no note about other stores
+   (customers here only buy RevivePress). */
+app-login form mat-form-field .mat-input-prefix,
+app-login form .login__store-scope-note {
+	display: none !important;
+}
+
+/* One product in the store, so the product columns repeat the same name
+   and icon on every row. */
+.mat-table .mat-column-product,
+.mat-table .mat-column-product_title,
+.mat-table .mat-column-product_type,
+.mat-table .mat-column-product_type_icon,
+.mat-table .mat-column-icon {
+	display: none !important;
+}
+
+/* Cards and pop-up menus with the site's corners and soft shadow. */
+.content-card {
+	border: 1px solid #dce3ed;
+}
+
+.mat-menu-panel,
+.mat-select-panel {
+	border-radius: 10px !important;
+	box-shadow: 0 12px 28px -8px rgba(10, 26, 51, 0.22) !important;
 }
