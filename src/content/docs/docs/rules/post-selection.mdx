@@ -57,17 +57,19 @@ A run where [AI selection](/docs/ai/evergreen-selection/) or [Search targeting](
 
 ## Options
 
+The card shows the four options most rules need. The rest sit in a collapsed **More filters** section, which opens on its own when one of them is in use.
+
 | Option | What it does | Default |
 | --- | --- | --- |
 | **Post types** | Content types the rule picks from. Custom post types are Premium. | **Posts** |
-| **Post statuses** (Premium) | Current status a post must have. | **Published** |
-| **Taxonomies & terms** | Include or exclude posts by category, tag or other terms. Custom taxonomies are Premium. | Empty (all posts) |
-| **Author filter** (Premium) | Include or exclude posts by author. | Empty (all authors) |
 | **Pick order** | Which eligible posts are picked first. | **Oldest first** |
 | **Post age window** | Minimum and maximum age of a post. | Empty (no limit) |
 | **Posts per run** (Premium) | How many posts each run picks, or 0 for every eligible post. | 1 |
-| **Daily limit** (Premium) | Most posts the rule may pick per day. | Empty (unlimited) |
-| **More filters** | Exclude published before (Premium), Force include posts, Force exclude posts, Featured image required (Premium), Skip sticky posts (Premium), Skip unchanged posts. | Off / empty |
+| **Post statuses** (Premium, under More filters) | Current status a post must have. | **Published** |
+| **Taxonomies & terms** (under More filters) | Include or exclude posts by category, tag or other terms. Custom taxonomies are Premium. | Empty (all posts) |
+| **Author filter** (Premium, under More filters) | Include or exclude posts by author. | Empty (all authors) |
+| **Daily limit** (Premium, under More filters) | Most posts the rule may pick per day. | Empty (unlimited) |
+| **Other options under More filters** | Exclude published before (Premium), Force include posts, Force exclude posts, Featured image required (Premium), Skip sticky posts (Premium), Skip unchanged posts. | Off / empty |
 
 The sections below explain each option.
 
@@ -168,7 +170,7 @@ Use the daily limit with a frequent schedule. For example, a rule that runs ever
 
 ## More filters
 
-These options sit in a collapsed **More filters** section. It opens on its own when one of them is in use.
+**Post statuses**, **Taxonomies & terms**, **Author filter** and **Daily limit** (explained above) sit in the collapsed **More filters** section too, along with the options below. The section opens on its own when one of them is in use.
 
 | Option | What it does |
 | --- | --- |

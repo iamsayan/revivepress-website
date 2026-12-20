@@ -63,9 +63,12 @@ Each rule has its own card:
 | --- | --- |
 | Switch | Turns the rule on or off without opening it. A message confirms "Rule enabled." or "Rule disabled." Posts the rule already picked are skipped if the rule is still off when their time comes. |
 | Rule name | Opens the rule for editing. |
-| Tags | A short schedule summary and up to three post types the rule picks from (more show as "+N"). |
+| Tags | A short schedule summary with the time of day for daily, weekly, monthly and yearly rules (for example "Every Mon at 10:00 am"), and up to three post types the rule picks from (more show as "+N"). |
+| Summary line | Which posts the rule picks, in plain words, for example "1 post per run · Oldest first · Older than 6 months". Filters in use are added, such as "In News", "Max 5 a day" or "As a new copy". |
+| Why nothing was republished | Shown in amber when the last run picked no post, with the reason, for example "Last run republished nothing. No post is older than 6 months yet." See [Troubleshooting](/docs/help/troubleshooting/#2-does-the-rule-find-any-posts). |
 | **Next:** | The date and time of the next run, and how far away it is. Shown only while the rule is on and a run is planned. Otherwise it says **Not scheduled**. |
 | **Last run:** | When the rule last fired, or **Never ran**. After the first run it also shows how many runs so far ("3 runs"). |
+| Republish now (play icon) | Shown while the rule is on. Asks "Republish now?", then runs the rule once straight away, exactly as a scheduled run would. Its scheduled runs carry on as planned. A message says which posts are being republished, or why nothing was. |
 | **Edit** | Opens the rule builder. |
 | Duplicate (copy icon) | Makes a copy named "*Rule name* (copy)". The copy is turned **off**. It opens in the builder with the notice "Rule duplicated — review it and enable when ready." |
 | Export (download icon) | Downloads the rule as a JSON file. See [Import and export](/docs/rules/import-export/). |

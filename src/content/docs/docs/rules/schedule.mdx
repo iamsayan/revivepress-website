@@ -68,9 +68,11 @@ The rule fires on a repeating pattern.
 | **Repeats every** | "How often the republish recurrence should trigger." | 1 to 365, in **Minutes**, **Hours**, **Days**, **Weeks**, **Months** or **Years** | 1 **Days** |
 | **Run on weekdays** | "Runs only on the selected days. Leave all unchecked for every day." Shown for **Days**, **Hours** and **Minutes**. | Any of Sun to Sat | None checked (every day) |
 | **Monthly pattern** | "Repeat on the same day of month or same day of week." Shown for **Months**. | **Same day**, **Same weekday** | **Same day** |
-| **Daily window** | "Runs are placed inside this window; leave empty for no restriction." | A start time and an end time | Empty |
 | **Starts on** | "Date and time when the recurring schedule begins." | A date and time | Empty (required) |
-| **Ends** (Premium) | "Stop condition for this schedule." | **Never**, **After N runs**, **On a date** | **Never** |
+| **Daily window** (under More schedule options) | "Runs are placed inside this window; leave empty for no restriction." | A start time and an end time | Empty |
+| **Ends** (Premium, under More schedule options) | "Stop condition for this schedule." | **Never**, **After N runs**, **On a date** | **Never** |
+
+**Daily window**, **Ends** and **Random delay (Jitter)** sit in a collapsed **More schedule options** section at the bottom of the **Schedule** card. It opens on its own when one of them is set. Applying a **Best time to republish** suggestion opens it too, so you can see the new window.
 
 ### Starts on
 
@@ -177,7 +179,7 @@ Rules have no "When finished" option, because a rule picks many posts. To change
 
 ## Random delay (Jitter)
 
-The last row of the **Schedule** card, shown for every schedule type: "Each post a run picks republishes at a random moment up to this long after the run, so updates do not all land in the same minute. Applies to every schedule mode, and can go past the end of the Daily window." The default is **None — exact time**.
+The last row of the **Schedule** card, under **More schedule options**, shown for every schedule type: "Each post a run picks republishes at a random moment up to this long after the run, so updates do not all land in the same minute. Applies to every schedule mode, and can go past the end of the Daily window." The default is **None — exact time**.
 
 Each post is republished at a random moment between the run time and the chosen delay later. For example, with **Up to 1 hour** and a run at 09:00, one post might go out at 09:12 and another at 09:47.
 

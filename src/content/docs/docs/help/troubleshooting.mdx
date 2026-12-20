@@ -65,7 +65,18 @@ Saving a rule always recalculates and re-plans its next run.
 
 ### 2. Does the rule find any posts?
 
-A rule that runs but finds no eligible posts republishes nothing. Open the rule and check the **Post selection** card:
+A rule that runs but finds no eligible posts republishes nothing. Its card on the Dashboard then says why, in an amber line under the summary, for example "Last run republished nothing. No post is older than 6 months yet." The line goes away after a run that picks posts, or when you edit the rule. The reasons are:
+
+| Reason on the card | What to change |
+| --- | --- |
+| Its post types have no posts to pick from. | Pick other **Post types**, or **Post statuses** (Premium). |
+| No post is older than *N* yet. / No post is in its age range. | Lower the minimum age, or widen the age range. |
+| No post matches its category, tag, author or featured image filters. | Loosen the filters under **More filters**. |
+| Every matching post is already waiting to be republished. | Nothing: they are republished at their planned time. |
+| Every matching post is excluded from republishing or skipped by its settings. | Check the exclusions listed below. |
+| Search Console targeting or the AI evergreen check skipped every matching post. | Loosen the targeting, or lower the minimum evergreen score (Premium). |
+
+**Republish now** shows the same reason in its message. To check the settings yourself, open the rule and look at the **Post selection** card:
 
 - **Post types**: at least one must be selected. A rule with none never picks a post.
 - **Post age window**: posts must be older than the minimum age. For example, the **Daily evergreen boost** rule only picks posts at least 6 months old, so a blog started 2 months ago has none yet.
@@ -83,7 +94,9 @@ With a **Daily limit** (Premium), a rule skips its runs once it has picked that 
 
 ### 4. Is the background queue running?
 
-Open **RevivePress → Scheduled Tasks**. If you see RevivePress tasks with a scheduled date well in the past that are still **Pending**, the queue is not running.
+RevivePress checks this for you. When any of its background tasks is more than an hour overdue, **RevivePress → Dashboard** shows a **Scheduled republishing is running late** warning with the number of late tasks. The warning goes away by itself once the tasks have run.
+
+To look yourself, open **RevivePress → Scheduled Tasks**. If you see RevivePress tasks with a scheduled date well in the past that are still **Pending**, the queue is not running.
 
 <Screenshot src="/screenshots/scheduled-tasks.png" caption="The Scheduled Tasks screen (titled Scheduled Actions): each task's hook, status, group, scheduled date and log." />
 

@@ -41,10 +41,12 @@ Each rule has a card. Reading from left to right, it shows:
 
 - **An on/off switch** to enable or disable the rule. A disabled rule keeps its settings but does not run. Posts it already picked are skipped if it is still off when their time comes. Switching a rule off is safe and can be undone at any time.
 - **The rule name**, which opens the rule builder.
-- **Tags** with a short schedule summary and up to three post types (and "+N" for more).
+- **Tags** with a short schedule summary, including the time of day for daily and longer schedules (for example "Every Mon at 10:00 am"), and up to three post types (and "+N" for more).
+- **A summary line** under the tags, saying which posts the rule picks, for example "1 post per run · Oldest first · Older than 6 months".
+- **Why nothing was republished**, in amber, when the last run picked no post, for example "Last run republished nothing. No post is older than 6 months yet."
 - **Next:** the date and time of the next [run](/docs/getting-started/glossary/#run) and how far away it is, or **Not scheduled** when the rule is disabled or has no upcoming run.
 - **Last run:** the date and time the rule last ran, or **Never ran**, followed by the number of runs.
-- **Edit**, **Duplicate**, **Export** and **Delete** buttons. **Edit** has a text label; the other three are icon buttons.
+- **Republish now**, **Edit**, **Duplicate**, **Export** and **Delete** buttons. **Edit** has a text label; the others are icon buttons. **Republish now** (a play icon) appears only while the rule is on: it asks first, then runs the rule once straight away, as a scheduled run would.
   - **Delete** asks "Delete this rule? Its schedule is removed with it."
   - In the free edition, **Duplicate** leads to the upgrade screen, because it would create a second rule.
 

@@ -24,7 +24,8 @@ A **rule** is a saved set of instructions: when to republish, which posts to pic
 <Steps>
 
 1. Go to **RevivePress → Dashboard**. With no rule yet, it shows **Start republishing in one click**.
-2. Click **Turn on** next to the rule that fits your site:
+2. Each card shows which post the rule would pick, for example "Next: How to grow tomatoes". Rules that pick at random show one example ("For example: …"). **No matching posts yet** means your site has no post old enough for that rule, so it would wait until one is; pick another rule or build your own.
+3. Click **Turn on** next to the rule that fits your site:
 
    | Ready-made rule | What it does |
    | --- | --- |
@@ -33,11 +34,12 @@ A **rule** is a saved set of instructions: when to republish, which posts to pic
    | **Weekend revival** | On Saturdays and Sundays at 8:00, revives a random post older than 3 months. |
    | **Popular posts, twice a week** | Tuesdays and Fridays at 11:00, resurfaces your most commented post older than 3 months. |
 
-3. A message confirms the rule is on and gives the date and time of its first republish, for example "“Daily evergreen boost” is on. First republish: December 21, 2026 @ 9:00 am."
+4. A green box above your rules confirms it is on, gives the date and time of its first republish and names the post it picks next, for example "First republish: December 21, 2026 @ 9:00 am. Next up: “How to grow tomatoes”."
+5. Optional: click **Republish now** to see it work straight away instead of waiting for the first run. The rule runs once right now, exactly as a scheduled run would, and the post gets its new date within a minute or two. Its scheduled runs carry on as planned. If no post matches the rule yet, the message says why, for example that no post is old enough. Later, the play button on the rule's card does the same.
 
 </Steps>
 
-That is all. To change the time, the posts it picks or anything else, click **Review or change it** in that message, or **Edit** on the rule's card. Then see [Check that it works](#6-check-that-it-works).
+That is all. To change the time, the posts it picks or anything else, click **Review or change it** in that box, or **Edit** on the rule's card. Then see [Check that it works](#6-check-that-it-works).
 
 ## Build your own rule
 
@@ -92,9 +94,8 @@ In the **Schedule** card:
 2. Select **Recurring**. It is the only mode in the free edition; Premium also has **One-time** and **Custom dates**.
 3. Set **Repeats every**, for example `1` **Days**.
 4. Optional: under **Run on weekdays**, tick the days the rule may run. Leave all unticked for every day.
-5. Optional: set a **Daily window**, for example 09:00 to 17:00. Runs are placed inside this window.
-6. Set **Starts on** to the date and time of the first run. The time you pick here is the time of day the rule runs.
-7. Optional: choose a **Random delay (Jitter)**, for example **Up to 15 minutes**, or keep **None — exact time**. A random delay spreads republishes out, so they do not all happen at the same minute.
+5. Set **Starts on** to the date and time of the first run. The time you pick here is the time of day the rule runs.
+6. Optional: open **More schedule options** to set a **Daily window** (for example 09:00 to 17:00, so runs stay inside it) or a **Random delay (Jitter)** (for example **Up to 15 minutes**, so republishes do not all happen at the same minute). Most rules don't need either.
 
 </Steps>
 
@@ -109,9 +110,9 @@ In the **Post selection** card:
 <Steps>
 
 1. Under **Post types**, select the kinds of content this rule may pick, such as Posts. See [post type](/docs/getting-started/glossary/#post-type).
-2. Optional: under **Taxonomies & terms**, choose **Include** or **Exclude** and pick categories or tags. Leave it empty for all.
-3. Set **Pick order**, for example **Oldest first** or **Random**.
-4. Set the **Post age window**, for example older than 6 months. Only posts older than the minimum age and younger than the maximum age are picked. Leave a side empty for no limit.
+2. Set **Pick order**, for example **Oldest first** or **Random**.
+3. Set the **Post age window**, for example older than 6 months. Only posts older than the minimum age and younger than the maximum age are picked. Leave a side empty for no limit.
+4. Optional: to republish only some categories or tags, open **More filters** and use **Taxonomies & terms**. Choose **Include** or **Exclude** and pick terms. Leave it empty for all.
 
 </Steps>
 

@@ -58,7 +58,7 @@ For reliable timing:
 - If `DISABLE_WP_CRON` is set to `true` in your `wp-config.php` file, WordPress never runs WP-Cron on its own. You must then set up a real server cron job (ask your host) that requests your site's `wp-cron.php` every few minutes. Without it, nothing is republished.
 
 <Aside type="tip" title="Check the queue">
-The **RevivePress diagnostics** ability reports whether RevivePress background tasks are more than 10 minutes overdue and whether `DISABLE_WP_CRON` is set. You can run it from the [AI Assistant](/docs/ai/assistant/) (Premium) or an [MCP client](/docs/ai/mcp/). See [Troubleshooting](/docs/help/troubleshooting/).
+When RevivePress background tasks are more than an hour overdue, **RevivePress → Dashboard** shows a **Scheduled republishing is running late** warning. For a closer look, the **RevivePress diagnostics** ability reports whether RevivePress background tasks are more than 10 minutes overdue and whether `DISABLE_WP_CRON` is set. You can run it from the [AI Assistant](/docs/ai/assistant/) (Premium) or an [MCP client](/docs/ai/mcp/). See [Troubleshooting](/docs/help/troubleshooting/).
 </Aside>
 
 ## Time zones
