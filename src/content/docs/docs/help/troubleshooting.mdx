@@ -68,7 +68,7 @@ Saving a rule always recalculates and re-plans its next run.
 A rule that runs but finds no eligible posts republishes nothing. Open the rule and check the **Post selection** card:
 
 - **Post types**: at least one must be selected. A rule with none never picks a post.
-- **Post age window**: posts must be older than the minimum age. The **Global Republish** rule created on install only picks posts older than 120 days, so a new site may have none yet. For example, a blog started 2 months ago has no posts that old.
+- **Post age window**: posts must be older than the minimum age. For example, the **Daily evergreen boost** rule only picks posts at least 6 months old, so a blog started 2 months ago has none yet.
 - **Taxonomies & terms**: with **Include**, only posts in the chosen terms are picked.
 - **Post statuses** (Premium): the free edition picks published posts only.
 - **Force exclude posts**, **Exclude published before**, **Featured image required** and **Skip sticky posts** all narrow the selection.
@@ -112,7 +112,7 @@ With Premium, go to **RevivePress → Event Logs** and filter by **Republish Pos
 ## Republishes run at the wrong time
 
 - **All times use your site's time zone** from **Settings → General** in WordPress. To have daylight saving time handled, pick your city there (for example "New York") rather than a fixed offset such as "UTC+2".
-- **Random delay (Jitter)** spreads each republish over the chosen period after the rule runs, for example **Up to 1 hour**. The **Global Republish** rule created on install uses up to 1 hour. Choose **None — exact time** for exact times.
+- **Random delay (Jitter)** spreads each republish over the chosen period after the rule runs, for example **Up to 1 hour**. Choose **None — exact time** for exact times.
 - **Daily window**: a recurring rule's runs are placed inside the window.
 - **Low traffic**: see [step 4](#4-is-the-background-queue-running) above.
 
@@ -153,7 +153,7 @@ If you deactivate RevivePress, it switches the `%rvp_*%` tags back to the WordPr
 
 ## More posts were republished than expected
 
-- A fresh install creates and enables the **Global Republish** rule. If you created your own rule as well (Premium), both run. Disable the one you do not need.
+- Every enabled rule runs. If you have several (Premium), for example a ready-made rule and one you built, or the **Global Republish** rule from a 1.x upgrade, disable the ones you do not need.
 - **Posts per run** (Premium) set to all eligible posts republishes up to 500 posts per run.
 - With **Republish translations together (WPML / Polylang)** on, each republished post takes its published translations with it, so one pick can change the date of several posts.
 - Single post schedules (Premium) run in addition to rules.

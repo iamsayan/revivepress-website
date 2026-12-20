@@ -9,31 +9,53 @@ import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/docs/Screenshot.astro';
 
 <Aside type="tip" title="In short">
-This guide sets up your first rule in a few minutes. You choose when it runs, which old posts it picks and what it does to them. Then you check that it worked.
+The fastest way: go to **RevivePress → Dashboard** and click **Turn on** next to a ready-made rule. It starts right away. To choose every detail yourself, build a rule with the steps further down.
 </Aside>
 
-A **rule** is a saved set of instructions: when to republish, which posts to pick and what to do with them. This guide takes you from a fresh install to a working rule. See the [Glossary](/docs/getting-started/glossary/) if a word is new to you.
+A **rule** is a saved set of instructions: when to republish, which posts to pick and what to do with them. See the [Glossary](/docs/getting-started/glossary/) if a word is new to you.
 
 ## Before you start
 
 - Check your time zone in **Settings → General** in WordPress. Every time you enter in RevivePress uses this time zone.
 - Make sure you have some published posts that are old enough for the rule to pick.
 
+## The fastest way: turn on a ready-made rule
+
+<Steps>
+
+1. Go to **RevivePress → Dashboard**. With no rule yet, it shows **Start republishing in one click**.
+2. Click **Turn on** next to the rule that fits your site:
+
+   | Ready-made rule | What it does |
+   | --- | --- |
+   | **Daily evergreen boost** | Every morning at 9:00, brings back your oldest post that is at least 6 months old. |
+   | **Monday throwback** | Every Monday at 10:00, republishes 3 random posts from more than a year ago. |
+   | **Weekend revival** | On Saturdays and Sundays at 8:00, revives a random post older than 3 months. |
+   | **Popular posts, twice a week** | Tuesdays and Fridays at 11:00, resurfaces your most commented post older than 3 months. |
+
+3. A message confirms the rule is on and gives the date and time of its first republish, for example "“Daily evergreen boost” is on. First republish: December 21, 2026 @ 9:00 am."
+
+</Steps>
+
+That is all. To change the time, the posts it picks or anything else, click **Review or change it** in that message, or **Edit** on the rule's card. Then see [Check that it works](#6-check-that-it-works).
+
+## Build your own rule
+
+Prefer to set everything yourself? These steps take you through the rule builder.
+
 ## 1. Open your rule
 
 <Tabs>
 <TabItem label="Free">
 
-A fresh install already has one enabled rule called **Global Republish** (see [Installation](/docs/getting-started/installation/#what-happens-on-first-activation)). The free edition includes one rule, so you set up this rule instead of adding a new one.
+The free edition includes one rule.
 
 <Steps>
 
 1. Go to **RevivePress → Dashboard**.
-2. On the **Global Republish** card, click **Edit**.
+2. With no rule yet, click **Build your own rule**. If you already have a rule, click **Edit** on its card instead.
 
 </Steps>
-
-If you deleted the rule, click **Add Rule** to create a new one, as described in the Premium tab.
 
 </TabItem>
 <TabItem label="Premium">
@@ -51,7 +73,7 @@ If you deleted the rule, click **Add Rule** to create a new one, as described in
 
 <Screenshot src="/screenshots/rule-add.png" caption="The New Rule screen: Build with AI, Start from scratch, and the templates under Or start from a template." />
 
-You can also edit the **Global Republish** rule that RevivePress created on activation, or disable it if you do not need it.
+Sites upgraded from RevivePress 1.x also have a **Global Republish** rule with their old settings. You can edit it, or disable it if you do not need it.
 
 </TabItem>
 </Tabs>

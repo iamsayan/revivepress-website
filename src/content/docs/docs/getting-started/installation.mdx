@@ -9,7 +9,7 @@ import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/docs/Screenshot.astro';
 
 <Aside type="tip" title="In short">
-Install RevivePress from the WordPress plugin directory like any other plugin. It starts working right away with one ready-made rule, so check that rule before its first run.
+Install RevivePress from the WordPress plugin directory like any other plugin. Then turn on a ready-made rule on **RevivePress → Dashboard** with one click, or build your own.
 </Aside>
 
 This page covers what your site needs, how to install the free plugin and Premium, and what RevivePress does the first time it runs. It also explains how settings from version 1.x are carried over.
@@ -95,26 +95,16 @@ On a brand-new install (no earlier version of the plugin and no saved settings),
 
 1. Creates its database tables for rules and schedules (and, in Premium, the Event Logs table).
 2. Starts its background work and schedules a recurring check that runs every 5 minutes.
-3. Creates one rule called **Global Republish** and enables it. This is the one rule included in the free edition.
+It does not create a rule, so nothing is republished until you choose to. **RevivePress → Dashboard** opens on **Start republishing in one click**, with four ready-made rules. Click **Turn on** next to one and it starts right away:
 
-The **Global Republish** rule starts with these settings:
-
-| Setting | Value |
+| Ready-made rule | What it does |
 | --- | --- |
-| Post types | Posts |
-| Post statuses | Published |
-| Pick order | Oldest first |
-| Post age window | Older than 120 days |
-| Posts per run | 1 (Premium: all eligible posts) |
-| Random delay (Jitter) | Up to 1 hour |
-| Schedule | Recurring, every 1 day, on all seven days of the week, starting the day of activation at 00:00 site time |
-| Republish action | Republish Original |
+| **Daily evergreen boost** | Every morning at 9:00, brings back your oldest post that is at least 6 months old. |
+| **Monday throwback** | Every Monday at 10:00, republishes 3 random posts from more than a year ago. |
+| **Weekend revival** | On Saturdays and Sundays at 8:00, revives a random post older than 3 months. |
+| **Popular posts, twice a week** | Tuesdays and Fridays at 11:00, resurfaces your most commented post older than 3 months. |
 
-<Aside type="caution" title="Review the Global Republish rule">
-This rule is enabled, so RevivePress starts republishing right away: one post older than 120 days each day, shortly after midnight in your site's time zone. Open **RevivePress → Dashboard** and edit or disable the rule before its first run if that is not what you want. The [Quick start](/docs/getting-started/quick-start/) walks you through it.
-</Aside>
-
-<Screenshot src="/screenshots/rules-list.png" caption="RevivePress → Dashboard: the Global Republish rule is switched on and shows its next run and its last run." />
+You can change everything about the rule afterwards, or click **Build your own rule** instead. The [Quick start](/docs/getting-started/quick-start/) walks you through both.
 
 ## Upgrading from RevivePress 1.x
 
