@@ -43,7 +43,7 @@ The rule fires once, then stops.
 | Option | What it does | Values | Default |
 | --- | --- | --- | --- |
 | **Run trigger** | "Choose whether to republish relative to save time or on a specific date." | **After interval**, **On date** | **After interval** |
-| **Republish after** | "Runs once, this long after saving the rule." Shown with **After interval**. | 1 to 365, in days, weeks, months or years | 1 days |
+| **Republish after** | "Runs once, this long after saving the rule." Shown with **After interval**. | 1 to 365, in minutes, hours, days, weeks, months or years | 1 days |
 | **Publish on** | "Exact date and time when the post will republish." Shown with **On date**. | A date and time | Empty (required) |
 
 <Aside type="caution" title="Saving restarts a one-time schedule">
@@ -109,7 +109,7 @@ Shown for **Months**.
 
 ### Daily window
 
-Two times, start and end. Leave both empty for no restriction. The window only applies when both times are set.
+Two times, start and end. Leave both empty for no restriction. With only one of them filled in, the preview asks for the other before you can save.
 
 - With **Days**, a run outside the window moves to the window's start time: the same day if it is too early, the next day if it is too late. For example, a daily rule that starts at 06:00 with a 09:00 to 17:00 window runs at 09:00.
 - With **Weeks**, **Months** and **Years**, a run outside the window stays on its day. It moves to the window's start if it is too early, or to the window's end if it is too late. For example, a weekly rule that starts at 20:00 with a 09:00 to 17:00 window runs at 17:00 on the same weekday.
@@ -167,6 +167,7 @@ Example:
 - Lines without seconds (`2026-07-01 08:00`) are accepted.
 - Lines RevivePress cannot read are dropped when you save.
 - The list is sorted and duplicates are removed.
+- A line that is not a valid date is named in the preview, and must be corrected or removed before you can save. The seconds are optional.
 - Dates in the past are skipped. When every date has passed, the schedule is finished and the preview says "All custom dates are in the past — add future dates."
 
 <Aside type="note">

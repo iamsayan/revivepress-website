@@ -38,7 +38,7 @@ The preview lists when the rule **fires**. On each run, the [daily limit](/docs/
 
 ## Warnings
 
-Warnings appear in the preview card. While any warning is shown, you cannot click the **Create Rule** / **Save Rule** button.
+Warnings appear in the preview card. While any warning is shown, you cannot click the **Create Rule** / **Save Rule** button. The exception is a saved rule whose schedule you have not changed: when that schedule has ended, you can still rename the rule or change its other settings.
 
 | Warning | What to do |
 | --- | --- |
@@ -49,13 +49,17 @@ Warnings appear in the preview card. While any warning is shown, you cannot clic
 | Start date and time cannot be in the past. | Pick a later **Starts on**. A start that was already saved is accepted. |
 | Pick a date for this schedule. | Fill in **Publish on** (One-time, On date). |
 | Selected date and time cannot be in the past. | Pick a later **Publish on**. |
-| This date and time is in the past — it will run right away once saved. | Shown for a saved **Publish on** that has passed. Like every warning, it keeps **Save Rule** disabled: pick a later date to save the rule. (Turning the rule off and on with the switch on its card runs it about a minute later, unless the rule already ran on that date.) |
+| This date and time is in the past — it will run right away once saved. | Pick a later **Publish on**. |
 | Add at least one valid date (YYYY-MM-DD HH:MM:SS). | Add dates to **Dates & times** (Custom dates). |
+| Line 2 of the custom dates is not a valid date. | Correct or remove that line. |
 | All custom dates are in the past — add future dates. | Add future dates. |
 | Select an end date. / Pick an end date for this schedule. | Fill in the date for **Ends: On a date**. |
 | End date cannot be in the past. / The end date is in the past — the schedule will never run. | Pick a later end date. |
+| The daily window needs both a start and an end time. | Fill in both times of **Daily window**, or clear both. |
 | The daily window start and end are identical. | Give **Daily window** different start and end times. |
 | No upcoming runs — this schedule has finished. | The schedule has nothing left to run (for example, an end date or the last custom date has passed). |
+| The maximum post age must be more than the minimum age, or no post can match. | Correct **Post age window**. |
+| The “Exclude published before” date is too recent for the minimum post age, so no post can match. | Pick an earlier date, or lower the minimum age. |
 | The schedule is disabled — nothing will run. | The schedule has no type selected. |
 
 ## Check the rule in the list
@@ -91,7 +95,7 @@ A test run really republishes posts. It changes their publish date or creates du
 
 ### Scheduled Tasks
 
-**RevivePress → Scheduled Tasks** lists the background tasks RevivePress has planned. It opens in a new browser tab, showing RevivePress's pending tasks. Each rule's next run is one task, and each post waiting to be republished is another. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
+**RevivePress → Scheduled Tasks** lists the background tasks RevivePress has planned. It shows only RevivePress's tasks and opens on the pending ones. Each rule's next run is one task, and each post waiting to be republished is another. See [How scheduling works](/docs/getting-started/how-scheduling-works/).
 
 <Screenshot src="/screenshots/scheduled-tasks.png" caption="RevivePress → Scheduled Tasks: the Scheduled Actions list with the All view open, showing completed revivepress/rule_tick tasks" />
 

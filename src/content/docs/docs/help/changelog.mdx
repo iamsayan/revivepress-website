@@ -11,27 +11,72 @@ import { Aside } from '@astrojs/starlight/components';
 This page lists what changed in each version of RevivePress. Read the newest entry before you update a busy site, so you know what to expect.
 </Aside>
 
-What changed in each RevivePress release. The 2.x releases are listed in detail; earlier versions are summarized at the end. Unfamiliar terms are explained in the [Glossary](/docs/getting-started/glossary/).
+What changed in each RevivePress release. **Free and Premium** changes apply to both editions; **Premium** changes need [RevivePress Premium](/docs/getting-started/free-vs-premium/). The 2.x releases are listed in detail; earlier versions are summarized at the end. Unfamiliar terms are explained in the [Glossary](/docs/getting-started/glossary/).
 
 ## 2.1.3
 
-Not released yet.
+Released December 23, 2026.
 
-Easier setup for new sites.
+Easier setup for new sites, a simpler rule builder and many fixes.
 
-### Added
+### Free and Premium
+
+#### Added
 
 - One-click ready-made rules on the Dashboard of a new site, each showing which post it would republish next.
 - A Dashboard warning when scheduled republishing runs late because WP-Cron is not running.
 - Rule cards say which posts the rule picks and what time it runs.
 - When a run republishes nothing, the rule card and Republish now say why, for example that no post is old enough yet.
 - A Republish now button on each rule card, and after turning on a ready-made rule.
+- The rule builder warns about filters that cancel each other out and a half-filled daily window.
 
-### Improved
+#### Improved
 
 - New installs no longer turn on a Global Republish rule by themselves.
 - The rule builder shows the essential settings first; the rest are under More schedule options and More filters.
-- Upgrade links open the pricing page on the RevivePress website, and Renew license opens the customer portal there.
+- Upgrade links open the pricing page on the RevivePress website.
+- The Scheduled Tasks screen shows only the tasks of RevivePress, including social shares and emails, with matching counts and search.
+- All background tasks now use one Action Scheduler group, `revivepress`. Tasks already queued are moved.
+- A new or changed rule says so when no run is planned.
+- Fewer database queries on admin, AJAX and background requests.
+
+#### Fixed
+
+- Repeating background tasks, such as the 5-minute check, could be queued twice. Extra copies are now removed automatically.
+- Saving from a page left open too long did nothing; it now asks you to try again.
+- Year and month archives showed every post after using Fix Permalink Structure.
+- AI titles lost quotation marks that belong to the text.
+- Changing the Content Health post type from a later page showed an empty list.
+- Deleting a site from a multisite network left the plugin's tables behind.
+- Small display fixes in the AI box and in option buttons on phones.
+
+### Premium
+
+#### Added
+
+- The rule builder warns about custom dates it cannot read.
+
+#### Improved
+
+- Renew license opens the customer portal on the RevivePress website.
+- One-time rules can run after minutes or hours, and Exclude published before is a date picker.
+
+#### Fixed
+
+- The daily limit could reset early on sites with a persistent object cache, and could cancel a one-time rule.
+- The most viewed order of the re-share queue only looked at recent posts.
+- The re-share queue used up posts while no social account was connected.
+- Refresh with AI could add a second updated note when the first one had been styled.
+- A rule whose schedule had ended could not be edited.
+- Publishing a post again after its one-time schedule had run could republish it once more and set it back to draft.
+- Alternate titles could rename a post to "(no title)".
+- Long titles cut off the link and hashtags in X and Bluesky posts. Bluesky now shows long links shortened.
+- Undoing an AI refresh could restore the wrong excerpt on sites without an SEO plugin.
+- AI excerpts lost quotation marks that belong to the text.
+- The original text was not kept as a revision when AI changes or LinkBoost links were added to a post without revisions.
+- Emoji in the title showed as broken characters on image cards.
+- The email about a duplicate had no original publish date, and plain-text reports showed HTML codes in titles.
+- Small display fixes in the internal link box, Results, Event Logs, Search & SEO and the right-to-left Calendar.
 
 ## 2.1.2
 
@@ -39,49 +84,70 @@ Released December 18, 2026.
 
 Safer Rewrite & Republish and many fixes.
 
-### Security
+### Free and Premium
 
-- Contributors could set per-post schedules through the REST API.
-- Refresh with AI requests ignored the roles and post types set under In the Editor.
+#### Security
+
 - AI apps could reach write actions through the WordPress MCP adapter with changes turned off.
 - AI writing abilities ignored the In the Editor roles, post types and Write with AI switch.
 
-### Fixed
+#### Fixed
 
-- Rewrite & Republish deleted the original post, losing its menu items, front-page setting, child pages and settings. The original is now updated in place.
 - Posts a rule had already picked were still republished after the rule was deleted or turned off.
 - A run delayed by downtime or an idle WP-Cron dated the post in the past.
-- Duplicate rules, and rules not ordered oldest first, kept picking the same post.
+- Rules not ordered oldest first kept picking the same post.
+- Wrong run times with some time windows, DST changes, weekday filters and monthly "same weekday" schedules.
+- Republishing failed on posts whose page template no longer exists.
+- "Below the newest post" put the republished post at the top of the list.
+- Weekday-only rules were shown as "Every day".
+- Write with AI ignored the roles and post types allowed under In the Editor.
+- Dialogs ran off phone screens.
+- Accessibility, contrast and right-to-left layout issues.
+- Translations were dated now instead of with the source post.
+- Old post URLs returned 404 with RevivePress date permalinks instead of redirecting.
+- Free rules could target custom post types and taxonomies, which are Premium features.
+- MCP sign-in lockouts also blocked valid apps, and junk registrations could block new connections.
+- The post editor or rule builder could silently refuse to save because of a hidden field.
+- The banner prefix could not be emptied.
+- Old post URLs redirected feeds to the post page and dropped the query string.
+
+#### Improved
+
+- The schedule engine recovers better from crashed runs and lost background tasks.
+- LiteSpeed Cache 3+ purge, Escape closes dialogs, translated weekday names.
+
+### Premium
+
+#### Security
+
+- Contributors could set per-post schedules through the REST API.
+- Refresh with AI requests ignored the roles and post types set under In the Editor.
+
+#### Fixed
+
+- Rewrite & Republish deleted the original post, losing its menu items, front-page setting, child pages and settings. The original is now updated in place.
+- Rules that create duplicates kept picking the same post.
 - A trashed post could be restored by its schedule, and skipped runs applied the "when finished" status.
 - Finished one-time rules and ended series ran again after a rule was re-enabled.
-- Wrong run times with some time windows, DST changes, weekday filters and monthly "same weekday" schedules.
-- Republishing failed on posts whose page template no longer exists, and a pending post lost its slug.
-- "Below the newest post" put the republished post at the top of the list.
+- A pending post lost its slug when it was republished.
 - "Republish now" could apply a finished post schedule's end status, such as Draft.
 - A rule's daily limit counted posts picked the day before.
 - "End after N runs" kept counting runs from a rule's old schedule.
-- Weekday-only rules were shown as "Every day".
 - Client reports compared a month in progress with the whole previous month.
 - Reconnecting Search Console to another property mixed in the old property's data.
-- Write with AI ignored the roles and post types allowed under In the Editor.
 - Undoing an AI refresh overwrote an "Updated on" note edited by hand.
 - Sharing issues on LinkedIn, Bluesky, Telegram, Facebook, X, Instagram, Google Business Profile and Mastodon.
 - LinkBoost missed links to a post's old address after a republish.
 - The Calendar kept showing runs after a rule's "End after N runs" limit.
-- Dialogs ran off phone screens, and the posts list title column had no room on smaller screens.
-- Accessibility, contrast and right-to-left layout issues.
+- The posts list title column had no room on smaller screens.
 - Rewrite & Republish could reset WooCommerce stock and review counts, briefly publish the copy, or restore a trashed original.
 - Undo left the alternate title, URL slug and history entry of the run.
-- Translations were republished with the source post's alternate titles, or dated now instead of with the source post.
-- Old post URLs returned 404 with RevivePress date permalinks instead of redirecting.
+- Translations were republished with the source post's alternate titles.
 - Per-post schedules stopped for good while the licence was briefly inactive.
-- Free rules could target custom post types and taxonomies, which are Premium features.
 - Insights counted views without a baseline, measured duplicates on the original and missed Rewrite & Republish.
 - Client reports showed a drop in Search Console numbers from Google's 2–3 day data delay.
 - Switching the Search Console property during a sync skipped its history.
 - The re-share queue ignored a post's Custom social accounts, and X and Tumblr connect errors hid the reason.
-- MCP sign-in lockouts also blocked valid apps, and junk registrations could block new connections.
-- The post editor or rule builder could silently refuse to save because of a hidden field.
 - Other users' private posts showed in the dashboard widget, and the Republish Info column missed rule post types.
 - A failed Rewrite & Republish merge left the copy's terms and custom fields on the original.
 - A Calendar run moved earlier could run again at its old slot after the rule was saved.
@@ -89,16 +155,12 @@ Safer Rewrite & Republish and many fixes.
 - Pending Rewrite copies took up a rule's post limit.
 - Posts set to Custom social accounts could stall the re-share queue.
 - Saving settings with an inactive licence turned Event Logging off.
-- The banner prefix could not be emptied.
 - Insights counted Rewrite & Republish runs from before 2.1.2 as pure gains.
-- Old post URLs redirected feeds to the post page and dropped the query string.
 - LinkBoost listed posts that were made private.
 
-### Improved
+#### Improved
 
-- The schedule engine recovers better from crashed runs and lost background tasks.
 - The original-date sort no longer overrides other sort orders or WooCommerce shop pages.
-- LiteSpeed Cache 3+ purge, Escape closes dialogs, translated weekday names.
 - Emailed newsletter digests include an unsubscribe link.
 
 ## 2.1.1
@@ -107,7 +169,9 @@ Released December 18, 2026.
 
 Content Health, Undo and AI usage.
 
-### Added
+### Free and Premium
+
+#### Added
 
 - Content Health screen with stale posts, an Overlap tab and per-post exclusion.
 - Undo republish, from the Posts screen and Content Health.
@@ -117,38 +181,49 @@ Content Health, Undo and AI usage.
 - WP-CLI commands (wp revivepress).
 - Translation sync for WPML and Polylang.
 - AI Usage & Costs with a monthly token limit.
-- Google Business Profile sharing (Premium).
-- Title A/B tests and fresh featured images on AI refresh (Premium).
-- AI refresh levels, web fact checks and per-language refresh (Premium).
-- Seasonal peak and Losing traffic targeting from Search Console (Premium).
-- Best time to republish (Premium).
-- Low traffic and Losing traffic tabs in Content Health (Premium).
-- Newsletter digest through Mailchimp, Kit, Brevo or email (Premium).
-- Monthly client report with a printable PDF page (Premium).
 
-### Changed
+#### Changed
+
+- RevivePress → AI is now AI Tools, and menu items were reordered.
+- Run now no longer starts a rule that is already running.
+
+#### Fixed
+
+- Force-included posts ignored a rule's exclusions.
+- Dates showed English month names on non-English sites.
+- Post ID lists written with spaces were misread.
+- The upgrade notice showed on new installs.
+
+#### For developers
+
+- Removed four internal hooks; editor box tabs follow hook priority.
+
+### Premium
+
+#### Added
+
+- Google Business Profile sharing.
+- Title A/B tests and fresh featured images on AI refresh.
+- AI refresh levels, web fact checks and per-language refresh.
+- Seasonal peak and Losing traffic targeting from Search Console.
+- Best time to republish.
+- Low traffic and Losing traffic tabs in Content Health.
+- Newsletter digest through Mailchimp, Kit, Brevo or email.
+- Monthly client report with a printable PDF page.
+
+#### Changed
 
 - All email settings are now in Settings → Emails & Reports.
 - View counting moved to Settings → System & Diagnostics.
 - Each social network has one "Image" setting.
 - "Declining clicks" targeting is now "Losing traffic".
-- RevivePress → AI is now AI Tools, and menu items were reordered.
-- Run now no longer starts a rule that is already running.
 
-### Fixed
+#### Fixed
 
-- Force-included posts ignored a rule's exclusions.
 - The Calendar and client report failed on WordPress 5.3 to 5.6.
-- Dates showed English month names on non-English sites.
 - The posts list "published … ago" time was off by the time-zone offset.
 - A Pinterest account could be activated without a board.
 - X shared no image when the featured image was over 5 MB.
-- Post ID lists written with spaces were misread.
-- The upgrade notice showed on new installs.
-
-### For developers
-
-- Removed four internal hooks; editor box tabs follow hook priority.
 
 ## 2.1.0
 
@@ -156,116 +231,160 @@ Released December 12, 2026.
 
 AI rules, six new networks and a Results dashboard.
 
-### Added
+### Free and Premium
+
+#### Added
 
 - Build with AI, rule templates and a new Add Rule screen.
 - Rule summary card with the upcoming runs.
 - Write with AI for titles and "Updated on" notes.
 - AI provider choice with automatic fallback.
 - WordPress Abilities and an MCP endpoint with OAuth 2.1.
-- Bluesky, Discord, Instagram, Mastodon, Telegram and Threads sharing (Premium).
-- AI social captions and generated image cards (Premium).
-- Evergreen re-share queue and share click tracking (Premium).
-- Results dashboard, privacy-friendly view counter and weekly email report (Premium).
-- Google Search Console sync and targeting, and IndexNow (Premium).
-- AI Content Refresh Pro with review mode (Premium).
-- AI evergreen selection and the AI Assistant (Premium).
-- Content Calendar with drag-to-reschedule (Premium).
-- WooCommerce mode and product share tags (Premium).
-- Internal link suggestions after a republish (Premium).
 
-### Improved
+#### Improved
 
 - One design and one save bar across every admin screen.
 - Front-end page views run 2 database queries instead of 27.
-- Social networks use the WordPress HTTP API instead of bundled SDKs.
 - Accessibility and phone layouts.
-- Write with AI and Refresh with AI share one box in the classic editor.
 
-### Security
+#### Security
 
-- Hardened MCP sign-in, dialogs, rule import and social authorization.
+- Hardened MCP sign-in, dialogs and rule import.
 
-### Fixed
+#### Fixed
 
 - AI features failed with DeepSeek, OpenRouter, Gemini and thinking models.
-- Daily limits were exceeded, and run times drifted after DST changes.
+- Run times drifted after DST changes.
 - Two requests could run the engine at the same time.
+- Multisite uninstall skipped sites.
+
+#### For developers
+
+- New filters, the rvp_stats and rvp_search tables, and no bundled SDKs.
+
+### Premium
+
+#### Added
+
+- Bluesky, Discord, Instagram, Mastodon, Telegram and Threads sharing.
+- AI social captions and generated image cards.
+- Evergreen re-share queue and share click tracking.
+- Results dashboard, privacy-friendly view counter and weekly email report.
+- Google Search Console sync and targeting, and IndexNow.
+- AI Content Refresh Pro with review mode.
+- AI evergreen selection and the AI Assistant.
+- Content Calendar with drag-to-reschedule.
+- WooCommerce mode and product share tags.
+- Internal link suggestions after a republish.
+
+#### Improved
+
+- Social networks use the WordPress HTTP API instead of bundled SDKs.
+- Write with AI and Refresh with AI share one box in the classic editor.
+
+#### Security
+
+- Hardened social authorization.
+
+#### Fixed
+
+- Daily limits were exceeded.
 - Shares could exceed network limits or contain encoded characters.
 - Facebook temporary errors were treated as expired tokens.
 - Saving settings removed %XX sequences from share templates.
 - Rewrite & Republish lost comment meta and kept copies of deleted originals.
 - "Ends" did not apply to Custom dates schedules.
-- Logging could not be turned off, and multisite uninstall skipped sites.
+- Logging could not be turned off.
 - Reset All Plugin Settings removed social and Search Console connections.
-
-### For developers
-
-- New filters, the rvp_stats and rvp_search tables, and no bundled SDKs.
 
 ## 2.0.1
 
 Released October 3, 2026. A maintenance release with reliability fixes to the republishing engine.
 
-- Improved: Connected accounts on the Settings screen list one per row.
-- Fixed: The rules and schedules tables are now created on updates that never run the activation hook (automatic updates, WP-CLI and FTP), so rules save correctly and the migrated Global Republish rule is created on upgrade.
-- Fixed: A direct update from 1.x to 2.0 could be treated as a fresh install and skip the migration of existing rules and per-post schedules.
-- Fixed: A one-time fatal "Undefined constant WP_FS__API_TIMEOUT" during a plugin update.
-- Fixed: Republish rules could stop running after their first run, because re-arming from inside the running task was rejected as a duplicate.
-- Fixed: The recurring engine check that restores lost schedules was never recreated on fresh installs or after a deactivation. It is now always scheduled.
-- Fixed: Leftover writes of post meta that was never read back were removed.
-- Fixed: Stale capabilities of the post types removed in 2.0 are removed from roles.
-- Fixed: **Reset to Factory Defaults** no longer re-runs the 2.0 migration and re-creates deleted rules.
-- Fixed: Attachment pages returned a 404 with the `%rvp_*%` permalink tags.
-- Fixed: The site cache was not purged after a republish on the Premium build with an expired licence.
-- Fixed: The "Media" post type showed up in post type selectors on non-English sites.
-- Fixed: Closing a confirmation dialog with its X left the Tools button disabled.
+### Free and Premium
+
+#### Fixed
+
+- The rules and schedules tables are now created on updates that never run the activation hook (automatic updates, WP-CLI and FTP), so rules save correctly and the migrated Global Republish rule is created on upgrade.
+- A direct update from 1.x to 2.0 could be treated as a fresh install and skip the migration of existing rules and per-post schedules.
+- A one-time fatal "Undefined constant WP_FS__API_TIMEOUT" during a plugin update.
+- Republish rules could stop running after their first run, because re-arming from inside the running task was rejected as a duplicate.
+- The recurring engine check that restores lost schedules was never recreated on fresh installs or after a deactivation. It is now always scheduled.
+- Leftover writes of post meta that was never read back were removed.
+- Stale capabilities of the post types removed in 2.0 are removed from roles.
+- **Reset to Factory Defaults** no longer re-runs the 2.0 migration and re-creates deleted rules.
+- Attachment pages returned a 404 with the `%rvp_*%` permalink tags.
+- The "Media" post type showed up in post type selectors on non-English sites.
+- Closing a confirmation dialog with its X left the Tools button disabled.
+
+### Premium
+
+#### Improved
+
+- Connected accounts on the Settings screen list one per row.
+
+#### Fixed
+
+- The site cache was not purged after a republish on the Premium build with an expired licence.
 
 ## 2.0.0
 
 Released October 1, 2026. A major release: the scheduling core was rewritten as a rule-based engine, the admin interface was rebuilt, and social sharing was reworked.
 
-### Added
+### Free and Premium
+
+#### Added
 
 - The rule-based republishing engine and a rebuilt Republish Rules screen to create, edit, duplicate, enable or disable and delete rules.
-- An event log with a dedicated Logs screen.
 - Rule import and export.
+- Recurring schedule weekdays and a daily time window.
+- Minimum PHP version 7.4.
+
+#### Improved
+
+- Full redesign of Settings, the rule editor and the post metabox.
+- Settings organized into tabs; social network settings moved to tabs.
+- Native date and time pickers that block past dates; recurrence end dates count as end of day.
+- Front-end query settings replaced by per-rule configuration.
+
+#### Fixed
+
+- PHP 8 type errors on malformed input.
+- Recurring schedule calculations, including nth-weekday handling.
+- Post type validation and timestamp handling in global republish.
+- Uninstall left some post meta, per-user state and transients behind.
+
+### Premium
+
+#### Added
+
+- An event log with a dedicated Logs screen.
 - Per-rule social sharing, with per-post overrides and a "Share on All" action.
 - A custom dates schedule type.
-- Recurring schedule weekdays and a daily time window.
 - The **Create Duplicate** republish action.
 - Alternate titles and per-post display and email overrides in the post metabox.
 - Separate "Disable" (single post schedule off, rules still apply) and "Off" (post excluded entirely) modes, also for social sharing.
 - A daily connection health check for social accounts that renews short-lived tokens and warns before a connection breaks, an "Expires soon" state, and a dismissible notice listing accounts to reconnect.
 - A "Shared Link Format" setting to share the full permalink or the shortlink.
-- Minimum PHP version 7.4.
 
-### Improved
+#### Improved
 
-- Full redesign of Settings, the rule editor and the post metabox.
-- Settings organized into tabs; social network settings moved to tabs.
 - A post metabox schedule builder with mode cards and a live preview.
-- Native date and time pickers that block past dates; recurrence end dates count as end of day.
 - Candidate titles as a tag field.
 - Consistent social icons and a clearer locked Premium preview.
 - The metabox renders the same in the classic and block editors.
-- Front-end query settings replaced by per-rule configuration.
 - X (Twitter) uses the current v2 media upload and account endpoints.
 - Facebook, Tumblr, LinkedIn and Pinterest account import and posting are more robust.
 - Template tags in the account template editor insert at the cursor.
 
-### Fixed
+#### Fixed
 
-- PHP 8 type errors on malformed input.
-- Recurring schedule calculations, including nth-weekday handling.
-- Post type validation and timestamp handling in global republish.
 - A fatal error when starting the OAuth flow, and unreadable social credentials stored by an earlier build.
 - Facebook Page access tokens are refreshed when they expire.
 - A missing featured image no longer stops an X (Twitter) post.
 - Repeated `%post_content_LENGTH%` tags are all replaced.
 - Shares that fail are logged instead of breaking the share routine.
 - Account activation state and badges stayed out of sync.
-- Uninstall left some post meta, per-user state and transients behind.
 
 ## 1.5.x
 

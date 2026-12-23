@@ -137,7 +137,9 @@ Large or rarely read options are stored with autoload off. The ones read on ever
 | --- | --- |
 | `revivepress_version`, `revivepress_db_version`, `revivepress_install_date` | Version bookkeeping. |
 | `revivepress_state`, `rvp_schedules_state` | Engine state. |
-| `rvp_reconcile_cursor`, `rvp_unified_rule_id`, `rvp3_cursor` | Reconciler and migration bookkeeping. |
+| `wpar_daily_rule_{id}` | Posts a rule picked today, for its **Daily limit**. Removed with the rule. |
+| `rvp_ai_select_*`, `rvp_ai_refresh_*` | Posts handled by AI today, for the daily AI limits (Premium). |
+| `rvp_reconcile_cursor`, `rvp_unified_rule_id`, `rvp3_cursor`, `rvp_task_group_merged` | Reconciler and migration bookkeeping. |
 | `revivepress_cycle_lock`, `revivepress_light_reconcile`, `rvp_unify_lock`, `rvp_social_queue_lock`, `rvp_lock_ai_usage` | Short-lived locks. |
 | `rvp_rule_cycle_{rule_id}` | The post IDs a rotating rule has picked in its current round (rules with the Duplicate action, a pick order other than date, or newest first; see [Taking turns](/docs/rules/post-selection/#taking-turns)). Cleared when every eligible post has had its turn; deleted with the rule. Autoload off. |
 | `rvp_calendar_moves` | Content Calendar: original slots of runs moved earlier. |
@@ -201,15 +203,15 @@ RevivePress uses [Action Scheduler](https://actionscheduler.org/), bundled with 
 | `revivepress/seo/sync_continue` | `revivepress` | Continues or retries a sync (Premium). |
 | `revivepress/seo/indexnow` | `revivepress` | Sends queued IndexNow URLs (Premium). |
 | `revivepress/title_test` | `revivepress` | Switches a title test to the other title, ends it or decides it. Argument: the post ID (Premium). Removed on deactivation; once a day (and on the first admin page after reactivation) running tests without one are queued again. |
-| `revivepress/social/share` | `wp-auto-republish` | Shares a post to the selected accounts (Premium). |
-| `revivepress/social/retry_{network}` | `wp-auto-republish` | Retries a rate-limited share on Mastodon, Bluesky, Telegram, Discord or Google Business Profile (`google_business`) (Premium). |
-| `revivepress/social/instagram_publish`, `revivepress/social/threads_publish` | `wp-auto-republish` | Publishes once Meta finished processing the media (Premium). |
-| `revivepress/social/maintenance` | `wp-auto-republish` | Daily social account health check (Premium). |
-| `revivepress/social/queue` | `wp-auto-republish` | Evergreen re-share queue (Premium). |
-| `revivepress/social/card` | `wp-auto-republish` | Draws a social image card in the background (Premium). |
-| `revivepress/process_email_notify` | `wp-auto-republish` | Sends a republish notification email (Premium). |
-| `revivepress/deschedule_posts_task` | `wp-auto-republish` | Batches of the "deschedule posts" database tool. |
-| `revivepress/regenerate_schedule` | `wp-auto-republish` | Rebuilds per-post schedules for the "regenerate schedule" database tool (Premium handler). |
+| `revivepress/social/share` | `revivepress` | Shares a post to the selected accounts (Premium). |
+| `revivepress/social/retry_{network}` | `revivepress` | Retries a rate-limited share on Mastodon, Bluesky, Telegram, Discord or Google Business Profile (`google_business`) (Premium). |
+| `revivepress/social/instagram_publish`, `revivepress/social/threads_publish` | `revivepress` | Publishes once Meta finished processing the media (Premium). |
+| `revivepress/social/maintenance` | `revivepress` | Daily social account health check (Premium). |
+| `revivepress/social/queue` | `revivepress` | Evergreen re-share queue (Premium). |
+| `revivepress/social/card` | `revivepress` | Draws a social image card in the background (Premium). |
+| `revivepress/process_email_notify` | `revivepress` | Sends a republish notification email (Premium). |
+| `revivepress/deschedule_posts_task` | `revivepress` | Batches of the "deschedule posts" database tool. |
+| `revivepress/regenerate_schedule` | `revivepress` | Rebuilds per-post schedules for the "regenerate schedule" database tool (Premium handler). |
 
 Do not call these hooks yourself: they expect the state their scheduler prepared. Use the [hooks](/docs/developers/hooks/) instead, for example `revivepress/republished`.
 
@@ -217,13 +219,13 @@ Do not call these hooks yourself: they expect the state their scheduler prepared
 
 | Transient | Contents |
 | --- | --- |
-| `wpar_daily_rule_{id}_{Ymd}` | Posts a rule picked today, for its **Daily limit**. |
 | `rvp_insights_*` | Results dashboard cache, its generation counter, the view counter's rate-limit counters and the Best time to republish analysis (`rvp_insights_best_times`). |
 | `rvp_seo_*` | Search Console OAuth pending marker, unmatched-URL cache, IndexNow retry counter. |
 | `rvp_ai_*` | AI budgets, the live Assistant chat and pending actions, provider list cache, providers held back after a failure (`rvp_ai_provider_down`) and the last time another provider stepped in (`rvp_ai_fallback_last`). |
 | `rvp_mcp_*` | MCP rate-limit counters. |
 | `rvp_oauth_pending_{network}` | Social OAuth connection in progress. |
 | `rvp_health_*` | **Content Health** caches: the **Overlap** scan (12 hours) and, with Premium, the **Low traffic** list (`rvp_health_pruning`, a day). |
+| `rvp_template_picks` | The post each ready-made rule would pick next (5 minutes). |
 | `rvp_archive_block` | Post IDs of the [From the archive block](/docs/tools/archive-block/), per set of block options (15 minutes). |
 | `rvp_title_test_check` | Set for a day after RevivePress checked that every running title test has its next step queued (Premium). Deleted on deactivation. |
 

@@ -92,7 +92,7 @@ Next, select the account in your rules under **Social sharing → Accounts used 
 
 A post on the X account that authorized the app, with your template text and the post link. When the **Image** option gives the post a picture, the image is uploaded with the post.
 
-- **Text limit:** 280 characters, counted the way X counts them. Links count as 23. Emoji and Chinese, Japanese or Korean characters count as 2. When the text is too long, RevivePress shortens only the `%post_content%` part, so the title, link and hashtags stay in place.
+- **Text limit:** 280 characters, counted the way X counts them. Links count as 23. Emoji and Chinese, Japanese or Korean characters count as 2. When the text is too long, RevivePress shortens the `%post_content%` part first, and the excerpt or title only when that is not enough. The link and hashtags stay in place.
 - **Image:** up to 5 MB, read from your media library on your server. Images moved to an outside storage service (a CDN or object store) cannot be uploaded. When the image is skipped or refused, the post is shared as text and the Event Logs say why.
 
 ## X settings

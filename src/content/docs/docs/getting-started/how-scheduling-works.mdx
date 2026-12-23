@@ -112,7 +112,7 @@ If the check itself goes missing, the next visit to any admin screen (or the nex
 
 ### Self-repair
 
-Thanks to the background check, you do not need to fix schedules by hand. This holds after a crash, a database restore, or a cleanup plugin that deleted background tasks.
+Thanks to the background check, you do not need to fix schedules by hand. This holds after a crash, a database restore, or a cleanup plugin that deleted background tasks. If a repeating task was queued twice, the check cancels the extra copy.
 
 If you cancel a RevivePress task on the **Scheduled Tasks** screen, the planned run is not lost either: RevivePress recreates the task on the next check. To stop a run, disable the rule or change the post's schedule instead.
 
@@ -122,7 +122,7 @@ When you deactivate RevivePress, it removes its background tasks but keeps your 
 
 ## The Scheduled Tasks screen
 
-Go to **RevivePress → Scheduled Tasks**. The link opens in a new tab, already filtered to pending tasks that match "revivepress". The screen comes from Action Scheduler, the background queue that RevivePress includes, so its title is **Scheduled Actions**.
+Go to **RevivePress → Scheduled Tasks**. It opens on the pending tasks and lists only the tasks of RevivePress; the links above the list show the finished, failed and past-due ones, and the search stays within RevivePress' tasks. The screen comes from Action Scheduler, the background queue that RevivePress includes, so its title is **Scheduled Actions**.
 
 <Screenshot src="/screenshots/scheduled-tasks.png" caption="The Scheduled Tasks screen (titled Scheduled Actions): RevivePress tasks with their hook, status, arguments, group, recurrence, scheduled date and log." />
 
@@ -162,7 +162,7 @@ Because the schedule table is the authority, a lost or deleted Action Scheduler 
 | `revivepress/insights/client_report` | The monthly client report (Premium). | none |
 | `revivepress/regenerate_schedule` | Rebuilds per-post schedules after **Re-generate Republish Schedules** (Premium). | none |
 
-RevivePress tasks belong to the groups `revivepress` and `wp-auto-republish`.
+All RevivePress tasks belong to the group `revivepress`. Before version 2.1.3, social shares and emails used the group `wp-auto-republish`; the update moves those tasks.
 
 The diagnostics ability is `revivepress/diagnostics`, and the run-now ability is `revivepress/run-rule-now`. See [Abilities](/docs/ai/abilities/).
 

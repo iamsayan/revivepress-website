@@ -103,7 +103,7 @@ Accounts with a role on your app (you and your testers) can connect right away. 
 A feed post with one image and your caption.
 
 - **Image:** the featured image, or a generated card (1080×1080 JPEG) if **Image** is set to use one. See [Image cards](/docs/social/image-cards/). The image must be a JPEG with a shape between portrait 4:5 and landscape 1.91:1. Its alt text (text description) is sent too.
-- **Caption:** up to 2,200 characters and 30 hashtags. When the caption is too long, RevivePress shortens only the `%post_content%` part. Hashtags past the 30th are dropped.
+- **Caption:** up to 2,200 characters and 30 hashtags. When the caption is too long, RevivePress shortens the `%post_content%` part first. Hashtags past the 30th are dropped.
 - **Links:** links in Instagram captions are not clickable. The default template adds "Read more:" and the post address as plain text.
 
 Posts without a suitable image are skipped, and the Event Logs say why.

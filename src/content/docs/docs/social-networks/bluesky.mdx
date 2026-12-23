@@ -76,7 +76,8 @@ Next, select the account in your rules under **Social sharing → Accounts used 
 
 A post with your template text, with the link and hashtags made clickable. Below it is a link card showing the title, a summary and the featured image as a small picture (thumbnail).
 
-- **Text limit:** 300 characters. Longer text is trimmed at a word boundary. Only the `%post_content%` part is shortened, so the link and hashtags stay in place.
+- **Text limit:** 300 characters. Longer text is trimmed at a word boundary: the `%post_content%` part first, and the excerpt or title only when that is not enough. The link and hashtags stay in place.
+- **Long links:** a link over 100 characters is shown shortened, like `example.com/a-long-post…`, as in the Bluesky app. It still opens the full address.
 - **Thumbnail:** the picture the **Image** option chooses, up to 1 MB. Choose **No image: link card without a picture** for a card without one.
 
 ## Bluesky settings

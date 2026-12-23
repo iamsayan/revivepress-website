@@ -111,7 +111,7 @@ A post on the Threads profile that connected. The **Post type format** setting c
 | **Text Only** | Your template text only. |
 | **Text with Image** | Your template text with the picture the **Image** option chooses (JPEG or PNG). |
 
-- **Text limit:** 500 characters, counted the way Threads counts them. An emoji counts as several characters. When the text is too long, RevivePress shortens only the `%post_content%` part, so the link and hashtags stay in place.
+- **Text limit:** 500 characters, counted the way Threads counts them. An emoji counts as several characters. When the text is too long, RevivePress shortens the `%post_content%` part first, so the link and hashtags stay in place.
 - **Public site needed:** Threads downloads images and link previews from your site, so your site must be reachable from the internet.
 - **No usable image:** when **Text with Image** is selected but the post has no usable image, the post is shared as text. The Event Logs say why.
 - **Processing time:** Threads processes each post before it is published. If that takes longer than a moment, RevivePress checks again once a minute for up to five minutes. Posts still processing after that are not published, and the Event Logs say so.
